@@ -63,6 +63,20 @@ assert(custom.blend>.85&&custom.frame>express2.frame&&custom.energy>0&&!custom.o
 assert(custom.layers[4]!==express.layers[4],"Custom planes did not update");
 assert(await page.locator("#custom [data-atz-id='ATZ-MOT-008'] .ty-unit").count()>0);
 assert(await page.locator("#custom .mi-cta").isVisible());await page.waitForFunction(()=>[...document.querySelectorAll("#custom img[data-depth]")].every(x=>x.complete&&x.naturalWidth>0));
+
+// Owner-authorized Custom composition revision. DOM order and mobile layout stay unchanged.
+const composition=await page.evaluate(()=>{
+ const rect=(id,sel)=>{const r=document.querySelector(id+" "+sel).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}};
+ return {expressCopy:rect("#express",".atz-v07-copy"),expressArt:rect("#express",".atz-v07-art"),customCopy:rect("#custom",".atz-v07-copy"),customArt:rect("#custom",".atz-v07-art"),viewport:innerWidth};
+});
+if(width>=768){
+ assert(composition.customArt.right<=composition.customCopy.left+2,"Custom artwork must be left of its copy: "+JSON.stringify(composition));
+ assert(composition.expressCopy.right<=composition.expressArt.left+2,"Express composition must remain unchanged");
+ assert(composition.customArt.left>=-2&&composition.customCopy.right<=width+2,"Custom composition outside viewport");
+}else{
+ assert(composition.customCopy.bottom<=composition.customArt.top+2,"Mobile must retain copy-first reading order");
+}
+console.log("H03D COMPOSITION PASS",JSON.stringify({name,lang,width,artLeft:width>=768}));
 await page.screenshot({path:`qa-v08/${name}-${lang}-${width}-custom.png`});
 await gotoScene("express");await page.waitForTimeout(900);const reverse=await sample();
 assert(reverse.blend<.3&&reverse.frame>custom.frame&&reverse.energy>0,"Reverse handoff failed: "+JSON.stringify(reverse));
