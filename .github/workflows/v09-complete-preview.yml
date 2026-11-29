@@ -1,0 +1,73 @@
+name: V09 full website acceptance
+on:
+  push:
+    branches: [preview-v09-complete]
+    paths:
+      - 'public/preview/v09/**'
+      - 'tests/v09-complete-gate.mjs'
+      - '.github/workflows/v09-complete-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        lang: [en, es]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ATREZZO_BROWSER: ${{ matrix.browser }}
+      ATREZZO_LANG: ${{ matrix.lang }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check protected versions and route graph
+        run: |
+          git diff --exit-code 2be2bf93931627c698c9a1f9670d82ccd2f7fc5b HEAD -- public/index.html public/preview/v06-original public/preview/v06-native public/preview/v07
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          root=Path('public/preview/v09')
+          pages=list(root.glob('*/**/index.html'))
+          assert len(pages)==12, len(pages)
+          prefix='/ATREZZO-STUDIOS-AI/'
+          class P(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.urls=[]; self.ids=set(); self.h1=0
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='h1': self.h1+=1
+                  if 'id' in a: self.ids.add(a['id'])
+                  for k in ('src','href'):
+                      if a.get(k): self.urls.append(a[k])
+          for p in pages:
+              h=p.read_text(); a=P(); a.feed(h)
+              assert a.h1==1,(p,a.h1)
+              assert 'noindex,nofollow' in h and '__BODY__' not in h
+              assert (b'tri'+b'onn') not in h.lower().encode()
+              for u in a.urls:
+                  if u.startswith('#'):
+                      assert u[1:] in a.ids,(p,u)
+                  elif u.startswith(prefix):
+                      q=Path(urlsplit(u).path[len(prefix):])
+                      if q.is_dir(): q=q/'index.html'
+                      assert q.exists(),(p,u)
+          print('12 commercial pages, local route graph and previous versions verified')
+          PY
+      - run: npm install --no-save playwright@1.56.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/v09-complete-gate.mjs public/preview/v09 /ATREZZO-STUDIOS-AI/public/preview/v09/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-qa-${{ matrix.browser }}-${{ matrix.lang }}
+          path: qa-v09/
+          if-no-files-found: ignore
