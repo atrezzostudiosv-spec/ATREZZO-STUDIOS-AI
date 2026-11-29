@@ -6,6 +6,12 @@ on:
       - 'public/preview/v08/**'
       - 'tests/v08-h04-gate.mjs'
       - '.github/workflows/v08-h04.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/**'
+      - 'tests/v08-h04-gate.mjs'
+      - '.github/workflows/v08-h04.yml'
   workflow_dispatch:
 permissions:
   contents: read
