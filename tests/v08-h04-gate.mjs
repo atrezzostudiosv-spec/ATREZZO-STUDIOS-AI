@@ -82,8 +82,13 @@ console.log("H03 PASS",JSON.stringify({name,lang,width,expressEnergy:express.ene
     assert(await page.locator("#method [data-am-journey-step]").nth(i).locator(".am-step-image").isVisible(),"Mobile chapter image hidden");
    }
    await page.waitForTimeout(1050);
+   await page.waitForFunction(i=>{
+     const step=document.querySelectorAll("#method [data-am-journey-step]")[i];
+     const art=innerWidth>1100?document.querySelectorAll("#method [data-am-journey-frame]")[i]:step.querySelector(".am-step-image");
+     return !!art&&[...art.querySelectorAll("img")].every(img=>img.complete&&img.naturalWidth>0);
+   },i,{timeout:15000});
    const state=await page.evaluate(i=>{const step=document.querySelectorAll("#method [data-am-journey-step]")[i],art=innerWidth>1100?document.querySelectorAll("#method [data-am-journey-frame]")[i]:step.querySelector(".am-step-image");const r=art.getBoundingClientRect();return {title:step.querySelector("h3").textContent,art:[r.width,r.height],ready:[...art.querySelectorAll("img")].every(x=>x.complete&&x.naturalWidth>0),overflow:document.documentElement.scrollWidth>innerWidth+2,sticky:getComputedStyle(document.querySelector("#method .am-journey__sticky")).position,active:document.querySelector("#method [data-am-journey-counter]").textContent};},i);
-   assert(state.art[0]>0&&state.art[1]>0&&!state.overflow,JSON.stringify(state));
+   assert(state.art[0]>0&&state.art[1]>0&&state.ready&&!state.overflow,JSON.stringify(state));
    if(width>1100)assert(state.sticky==="sticky"&&state.active===String(i+1).padStart(2,"0"));
    return state;
  };
@@ -96,6 +101,25 @@ console.log("H03 PASS",JSON.stringify({name,lang,width,expressEnergy:express.ene
  assert.equal(await page.locator("#method .mi-cta").getAttribute("href"),"#websites");
  assert(await page.locator("#websites").count()>0);
  console.log("H04 PASS",JSON.stringify({name,lang,width,chapters:3,reversible:true}));
+ // Additional short-height checks only at desktop/mobile extremes. Preserve the approved runtime.
+ if(width===375||width===1440){
+   const height=width===375?600:560;
+   await page.setViewportSize({width,height});
+   await page.waitForTimeout(800);
+   for(const i of [0,1,2,0]){
+     await seekChapter(i);
+     const geometry=await page.evaluate(i=>{
+       const step=document.querySelectorAll("#method [data-am-journey-step]")[i];
+       const art=innerWidth>1100?document.querySelectorAll("#method [data-am-journey-frame]")[i]:step.querySelector(".am-step-image");
+       const board=art.querySelector(".h04-board"),h=step.querySelector("h3");
+       const a=art.getBoundingClientRect(),b=board.getBoundingClientRect(),t=h.getBoundingClientRect();
+       return {artWidth:a.width,artHeight:a.height,boardWidth:b.width,boardHeight:b.height,titleWidth:t.width,titleHeight:t.height,withinHorizontal:a.left>=-2&&a.right<=innerWidth+2&&t.left>=-2&&t.right<=innerWidth+2,overflow:document.documentElement.scrollWidth>innerWidth+2};
+     },i);
+     assert(geometry.artWidth>0&&geometry.artHeight>0&&geometry.boardWidth>0&&geometry.boardHeight>0&&geometry.titleWidth>0&&geometry.titleHeight>0&&geometry.withinHorizontal&&!geometry.overflow,JSON.stringify(geometry));
+     await page.screenshot({path:`qa-v08/${name}-${lang}-${width}x${height}-h04-${i+1}.png`});
+   }
+   console.log("H04 SHORT HEIGHT PASS",JSON.stringify({name,lang,width,height,chapters:3,reversible:true}));
+ }
 
  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(external,[]);
  assert.deepEqual(consoleErrors,[]);
@@ -104,10 +128,13 @@ console.log("H03 PASS",JSON.stringify({name,lang,width,expressEnergy:express.ene
  }catch(e){console.error("FAIL",name,lang,width,JSON.stringify({errors,failed,external,consoleErrors,status:await page.locator("#preview-state").textContent().catch(()=>null),dom:await page.evaluate(()=>({canvas:[...document.querySelectorAll("canvas")].map(c=>[c.id,c.width,c.height]),work:!!document.querySelector("#work-section"),text:document.body.innerText.slice(0,1000)})).catch(()=>null)}));throw e}
  finally{await page.close()}
  }
+ for(const fallbackLang of ["en","es"].filter(lang=>!process.env.ATREZZO_LANG||lang===process.env.ATREZZO_LANG)){
  const reduced=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
- try{await reduced.goto(base+"en/");await reduced.waitForFunction(()=>document.querySelector("#preview-state")?.textContent.includes("Reduced motion"));assert(await reduced.locator("h1").isVisible());assert(await reduced.locator("#atz-work-fallback").isVisible());assert(await reduced.locator("#atz-offers").isVisible());assert(await reduced.locator("#express h3").isVisible());assert(await reduced.locator("#custom .mi-cta").isVisible());for(const el of await reduced.locator("#method .am-step-image").all())assert(await el.isVisible());assert.equal(await reduced.locator("#atz-v07-field").isVisible(),false)}finally{await reduced.close()}
+ try{await reduced.goto(base+fallbackLang+"/");await reduced.waitForFunction(()=>document.querySelector("#preview-state")?.textContent.includes("Reduced motion"));assert(await reduced.locator("h1").isVisible());assert(await reduced.locator("#atz-work-fallback").isVisible());assert(await reduced.locator("#atz-offers").isVisible());assert(await reduced.locator("#express h3").isVisible());assert(await reduced.locator("#custom .mi-cta").isVisible());for(const el of await reduced.locator("#method .am-step-image").all())assert(await el.isVisible());assert.equal(await reduced.locator("#atz-v07-field").isVisible(),false)}finally{await reduced.close()}
  const nojs=await browser.newPage({viewport:{width:1440,height:900},javaScriptEnabled:false});
- try{await nojs.goto(base+"en/");assert(await nojs.locator("h1").isVisible());assert(await nojs.locator(".atz-nav-fallback").isVisible());for(const el of await nojs.locator("#method .am-step-image").all())assert(await el.isVisible());assert(await nojs.locator("#atz-offers").isVisible());assert(await nojs.locator("#express h3").isVisible());assert(await nojs.locator("#custom .mi-cta").isVisible())}finally{await nojs.close()}
+ try{await nojs.goto(base+fallbackLang+"/");assert(await nojs.locator("h1").isVisible());assert(await nojs.locator(".atz-nav-fallback").isVisible());for(const el of await nojs.locator("#method .am-step-image").all())assert(await el.isVisible());assert(await nojs.locator("#atz-offers").isVisible());assert(await nojs.locator("#express h3").isVisible());assert(await nojs.locator("#custom .mi-cta").isVisible())}finally{await nojs.close()}
+ console.log("H04 FALLBACK PASS",JSON.stringify({name,lang:fallbackLang,reducedMotion:true,noJS:true}));
+ }
  }finally{await browser.close()}
 }
 console.log("V08 H04 integration gate passed",results.length);
