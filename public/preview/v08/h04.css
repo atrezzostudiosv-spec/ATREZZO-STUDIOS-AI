@@ -103,3 +103,26 @@
 @media(max-width:767px){#method .journey-intro{grid-template-columns:1fr;gap:16px}#method .journey-intro h2{font-size:clamp(48px,11vw,82px)}#method .journey-intro>.eyebrow{margin:0}#method .am-step-image{aspect-ratio:1.16}#method .h04-board{padding:13px}#method .h04-board-top,#method .h04-board-bottom{font-size:8px;letter-spacing:.045em}#method .h04-board-top{padding-bottom:8px}#method .h04-board-bottom{padding-top:8px}#method .h04-step-copy{gap:14px}#method [data-am-journey-step] h3{font-size:clamp(42px,9vw,60px)}#method [data-am-journey-step] p{font-size:18px}#method .h04-ending{align-items:flex-start;flex-direction:column}#method .h04-ending .mi-cta{max-width:100%;white-space:normal}}
 @media(max-height:620px) and (min-width:1101px){#method .h04-board{padding:15px 22px}#method .h04-visual{max-width:min(100%,65svh);width:100%;justify-self:center}#method .h04-board-top,#method .h04-board-bottom{font-size:9px}#method .h04-board-top{padding-bottom:6px}#method .h04-board-bottom{padding-top:6px}#method [data-am-journey-counter]{display:none}#method .h04-step-copy{gap:14px}}
 @media(prefers-reduced-motion:reduce){#method [data-am-journey]{display:block}#method .am-journey__sticky{display:none}#method .am-step-image{display:block;width:100%}#method [data-am-journey-step]{min-height:0;padding:0 0 64px;gap:28px}}
+
+/* V08-only owner revision, 2026-11-29: H03D Custom Websites.
+   Keep V07 assets, copy, DOM reading order, typography and the shared atmospheric renderer.
+   Express and H04 are deliberately outside these selectors. */
+@media(min-width:768px){
+  .atz-v07-offers #custom.atz-v07-scene{
+    grid-template-columns:minmax(0,1.21fr) minmax(0,.79fr);
+    background:radial-gradient(ellipse at 23% 49%,#7436f53b,transparent 61%),linear-gradient(90deg,transparent 48%,#09081280 100%);
+  }
+  .atz-v07-offers #custom .atz-v07-custom-art{
+    grid-column:1;grid-row:1;min-width:0;width:100%;
+  }
+  .atz-v07-offers #custom .atz-v07-copy{
+    grid-column:2;grid-row:1;justify-self:start;text-align:left;
+  }
+  .atz-v07-offers #custom .atz-v07-custom-art .atz-v07-stage{
+    width:100%;margin-left:0;
+  }
+  .atz-v07-offers #custom .atz-study-caption{text-align:left}
+  html:not(.motion-active) .atz-v07-offers #custom{
+    background:radial-gradient(ellipse at 23% 49%,#7436f54d,transparent 64%);
+  }
+}
