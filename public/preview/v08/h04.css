@@ -358,14 +358,14 @@ html,body{font-family:var(--atz-body-font);font-weight:400}
 #hero-section .home-about #s2-text{width:100%;max-width:1440px}
 #site-main #hero-section .home-about .manifesto-title{width:100%;max-width:none;line-height:1.04}
 #hero-section .manifesto-line{display:block}
-#hero-section .manifesto-line--primary{max-width:16ch}
-#hero-section .manifesto-line--accent{color:#c39af4;font-weight:700;font-size:.84em;letter-spacing:-.035em;margin-top:.16em}
+#hero-section .manifesto-line--primary{max-width:16ch;font-size:.85em;font-weight:500}
+#hero-section .manifesto-line--accent{color:#c39af4;font-weight:800;font-size:1.008em;letter-spacing:-.035em;margin-top:.08em}
 #site-main #hero-section .home-about #s2-text>p{font-family:var(--atz-accent-font);font-weight:400;font-size:clamp(12px,1.05vw,16px);letter-spacing:.025em;line-height:1.65;width:min(100%,38ch);max-width:none;margin:clamp(8px,2vw,30px) 0 0 auto}
 @media(min-width:1024px){
  #hero-section .manifesto-line--accent{white-space:nowrap}
 }
 @media(max-width:767px){
  #hero-section .manifesto-line--primary{max-width:none}
- #hero-section .manifesto-line--accent{font-size:.83em;white-space:normal}
+ #hero-section .manifesto-line--accent{font-size:.996em;white-space:normal}
  #site-main #hero-section .home-about #s2-text>p{width:min(100%,34ch);margin-left:auto}
 }
