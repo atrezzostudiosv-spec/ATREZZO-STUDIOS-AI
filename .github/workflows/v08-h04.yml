@@ -38,7 +38,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import subprocess,re
+          import subprocess,re,json
           base='bf9a911eadb0a19016b7888ed5d4e81022c66117'
           assert not subprocess.check_output(['git','diff','--name-only',base,'HEAD','--','public/preview/v07','public/preview/v06-original','public/index.html','public/preview/v06-native']).strip()
           v7=Path('public/preview/v07'); v8=Path('public/preview/v08')
@@ -56,9 +56,16 @@ jobs:
                   return re.sub(r'<section id="studio"[\s\S]*?(?=<section id="contact")','',s,count=1)
               def without_h07(s):
                   return re.sub(r'<section id="contact"[\s\S]*?</section></main><footer[\s\S]*?</footer>','</main>',s,count=1)
+              def normalize_first_work(s):
+                  def config(m):
+                      value=json.loads(m.group(1))
+                      value['projects'][0]={'approved_first_project':True}
+                      return json.dumps(value,sort_keys=True,ensure_ascii=False)
+                  s=re.sub(r'<script type="application/json" id="atz-work-config">([\s\S]*?)</script>',config,s,count=1)
+                  return re.sub(r'(<div class="atz-work-static-grid">)<article>[\s\S]*?</article>',r'\1FIRST_PROJECT',s,count=1)
               def without_manifesto(s):
                   s=re.sub(r'<section class="home-about"[\s\S]*?</section>','',s,count=1)
-                  return s.replace('/public/preview/v08/host.js','/public/preview/v07/host.js')
+                  return normalize_first_work(s.replace('/public/preview/v08/host.js','/public/preview/v07/host.js'))
               assert without_manifesto(without_h07(without_h06(without_h05(outside(old)))))==without_manifesto(without_h07(without_h06(without_h05(outside(new))))),lang
               previous=subprocess.check_output(['git','show',f'{approved}:public/preview/v08/{lang}/index.html']).decode()
               assert without_manifesto(without_h07(without_h06(without_h05(previous))))==without_manifesto(without_h07(without_h06(without_h05(new)))),f'{lang}: changes outside H05/H06/H07'
@@ -68,6 +75,10 @@ jobs:
               assert without_manifesto(without_h07(approved_h06))==without_manifesto(without_h07(new)),f'{lang}: changes outside H07/footer and authorized manifesto'
               current_base=subprocess.check_output(['git','show',f'4b0d07aea13aaf6d2bad9bcba735a7b85cbf2382:public/preview/v08/{lang}/index.html']).decode()
               assert without_manifesto(current_base)==without_manifesto(new),f'{lang}: unauthorized changes outside manifesto'
+              last=subprocess.check_output(['git','show',f'446153fa58ad68d261c79a51130a3e07d2a86e35:public/preview/v08/{lang}/index.html']).decode()
+              assert normalize_first_work(last)==normalize_first_work(new),f'{lang}: unauthorized change outside first portfolio project'
+              project=json.loads(re.search(r'<script type="application/json" id="atz-work-config">([\s\S]*?)</script>',new).group(1))['projects'][0]
+              assert project['title']=='The Legacy Group' and project['href']=='https://www.dfwlegacygroup.com/' and project['image'].endswith('/the-legacy-group-cover.svg')
               assert new.count('manifesto-line--accent')==1 and new.count('manifesto-line--primary')==1
               assert new.count('class="h07-plane"')==5 and new.count('id="h07-title"')==1
               assert new.count('class="h05-live"')==8 and new.count('id="h05-title"')==1
