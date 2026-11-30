@@ -59,10 +59,10 @@ jobs:
               def normalize_first_work(s):
                   def config(m):
                       value=json.loads(m.group(1))
-                      value['projects'][0]={'approved_first_project':True}
+                      value['projects']=[{'approved_portfolio_projects':True}]
                       return json.dumps(value,sort_keys=True,ensure_ascii=False)
                   s=re.sub(r'<script type="application/json" id="atz-work-config">([\s\S]*?)</script>',config,s,count=1)
-                  return re.sub(r'(<div class="atz-work-static-grid">)<article>[\s\S]*?</article>',r'\1FIRST_PROJECT',s,count=1)
+                  return re.sub(r'(<div class="atz-work-static-grid">)[\s\S]*?</div>',r'\1PORTFOLIO_PROJECTS</div>',s,count=1)
               def without_manifesto(s):
                   s=re.sub(r'<section class="home-about"[\s\S]*?</section>','',s,count=1)
                   return normalize_first_work(s.replace('/public/preview/v08/host.js','/public/preview/v07/host.js'))
@@ -76,9 +76,13 @@ jobs:
               current_base=subprocess.check_output(['git','show',f'4b0d07aea13aaf6d2bad9bcba735a7b85cbf2382:public/preview/v08/{lang}/index.html']).decode()
               assert without_manifesto(current_base)==without_manifesto(new),f'{lang}: unauthorized changes outside manifesto'
               last=subprocess.check_output(['git','show',f'446153fa58ad68d261c79a51130a3e07d2a86e35:public/preview/v08/{lang}/index.html']).decode()
-              assert normalize_first_work(last)==normalize_first_work(new),f'{lang}: unauthorized change outside first portfolio project'
+              assert normalize_first_work(last)==normalize_first_work(new),f'{lang}: unauthorized change outside portfolio projects'
               project=json.loads(re.search(r'<script type="application/json" id="atz-work-config">([\s\S]*?)</script>',new).group(1))['projects'][0]
               assert project['title']=='The Legacy Group' and project['href']=='https://www.dfwlegacygroup.com/' and project['image'].endswith('/the-legacy-group-cover.svg')
+              projects=json.loads(re.search(r'<script type="application/json" id="atz-work-config">([\s\S]*?)</script>',new).group(1))['projects']
+              assert [p['title'] for p in projects]==['The Legacy Group','Print Dept. USA','Premium Energy Solutions']
+              assert [p['href'] for p in projects]==['https://www.dfwlegacygroup.com/','https://printdeptusa.com/','https://www.premiumenergysolutionsinc.com/']
+              for p in projects: assert (v8/p['image'].rsplit('/',1)[1]).is_file()
               assert new.count('manifesto-line--accent')==1 and new.count('manifesto-line--primary')==1
               assert new.count('class="h07-plane"')==5 and new.count('id="h07-title"')==1
               assert new.count('class="h05-live"')==8 and new.count('id="h05-title"')==1
