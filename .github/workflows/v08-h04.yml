@@ -56,16 +56,28 @@ jobs:
                   return re.sub(r'<section id="studio"[\s\S]*?(?=<section id="contact")','',s,count=1)
               def without_h07(s):
                   return re.sub(r'<section id="contact"[\s\S]*?</section></main><footer[\s\S]*?</footer>','</main>',s,count=1)
-              assert without_h07(without_h06(without_h05(outside(old))))==without_h07(without_h06(without_h05(outside(new)))),lang
+              def without_manifesto(s):
+                  s=re.sub(r'<section class="home-about"[\s\S]*?</section>','',s,count=1)
+                  return s.replace('/public/preview/v08/host.js','/public/preview/v07/host.js')
+              assert without_manifesto(without_h07(without_h06(without_h05(outside(old)))))==without_manifesto(without_h07(without_h06(without_h05(outside(new))))),lang
               previous=subprocess.check_output(['git','show',f'{approved}:public/preview/v08/{lang}/index.html']).decode()
-              assert without_h07(without_h06(without_h05(previous)))==without_h07(without_h06(without_h05(new))),f'{lang}: changes outside H05/H06/H07'
+              assert without_manifesto(without_h07(without_h06(without_h05(previous))))==without_manifesto(without_h07(without_h06(without_h05(new)))),f'{lang}: changes outside H05/H06/H07'
               accepted=subprocess.check_output(['git','show',f'63684f150bcfec2866bdc6f47d38c2b554d03838:public/preview/v08/{lang}/index.html']).decode()
-              assert without_h07(without_h06(accepted))==without_h07(without_h06(new)),f'{lang}: changes outside H06/H07'
+              assert without_manifesto(without_h07(without_h06(accepted)))==without_manifesto(without_h07(without_h06(new))),f'{lang}: changes outside H06/H07'
               approved_h06=subprocess.check_output(['git','show',f'10eb1281af1090d18acc50fc10af9ab4b796bcd3:public/preview/v08/{lang}/index.html']).decode()
-              assert without_h07(approved_h06)==without_h07(new),f'{lang}: changes outside H07/footer'
+              assert without_manifesto(without_h07(approved_h06))==without_manifesto(without_h07(new)),f'{lang}: changes outside H07/footer and authorized manifesto'
+              current_base=subprocess.check_output(['git','show',f'4b0d07aea13aaf6d2bad9bcba735a7b85cbf2382:public/preview/v08/{lang}/index.html']).decode()
+              assert without_manifesto(current_base)==without_manifesto(new),f'{lang}: unauthorized changes outside manifesto'
+              assert new.count('manifesto-line--accent')==1 and new.count('manifesto-line--primary')==1
               assert new.count('class="h07-plane"')==5 and new.count('id="h07-title"')==1
               assert new.count('class="h05-live"')==8 and new.count('id="h05-title"')==1
+          host_old=(v7/'host.js').read_text()
+          host_new=(v8/'host.js').read_text()
+          def strip_manifesto_host(s):
+              return re.sub(r"h\('section',\{className:'home-about'\}[^\n]*","MANIFESTO_HOST",s,count=1)
+          assert strip_manifesto_host(host_old)==strip_manifesto_host(host_new),'Original host changed outside manifesto'
           css=(v8/'h04.css').read_text()
+          assert css.startswith(subprocess.check_output(['git','show','4b0d07aea13aaf6d2bad9bcba735a7b85cbf2382:public/preview/v08/h04.css']).decode()),'Previous styles changed'
           prior_css=subprocess.check_output(['git','show',f'{approved}:public/preview/v08/h04.css']).decode()
           assert css.startswith(prior_css),'Approved H03/H04 styles changed'
           accepted_css=subprocess.check_output(['git','show','63684f150bcfec2866bdc6f47d38c2b554d03838:public/preview/v08/h04.css']).decode()
