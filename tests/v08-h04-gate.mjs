@@ -88,8 +88,17 @@ console.log("H03 PASS",JSON.stringify({name,lang,width,expressEnergy:express.ene
  // H04: exact Editorial Journey selects the nearest chapter, forward and reverse.
  await page.waitForFunction(()=>document.querySelector("#method [data-am-journey]")?.hasAttribute("data-am-ready"));
  const seekChapter=async(i)=>{
-   await page.evaluate(i=>{const el=document.querySelectorAll("#method [data-am-journey-step]")[i];window.scrollTo(0,el.getBoundingClientRect().top+scrollY-innerHeight*.4)},i);
-   await page.waitForFunction(i=>{const el=document.querySelectorAll("#method [data-am-journey-step]")[i];return Math.abs(el.getBoundingClientRect().top-innerHeight*.4)<80},i,{timeout:15000});
+   // A viewport resize can change the preceding sticky sections' heights during
+   // layout. Recalculate the native scroll target, without weakening the assertion.
+   let reached=false;
+   for(let attempt=0;attempt<3&&!reached;attempt++){
+     await page.evaluate(i=>{const el=document.querySelectorAll("#method [data-am-journey-step]")[i];window.scrollTo(0,el.getBoundingClientRect().top+scrollY-innerHeight*.4)},i);
+     try{
+       await page.waitForFunction(i=>{const el=document.querySelectorAll("#method [data-am-journey-step]")[i];return Math.abs(el.getBoundingClientRect().top-innerHeight*.4)<80},i,{timeout:5000});
+       reached=true;
+     }catch(e){if(e.name!=="TimeoutError")throw e;}
+   }
+   assert(reached,"Chapter scroll target not reached: "+JSON.stringify(await page.evaluate(i=>({chapter:i,top:document.querySelectorAll("#method [data-am-journey-step]")[i].getBoundingClientRect().top,scrollY,innerHeight}),i)));
    if(width>1100){
     await page.waitForFunction(i=>{const frames=[...document.querySelectorAll("#method [data-am-journey-frame]")];return frames[i].classList.contains("am-active")&&frames.filter(x=>x.classList.contains("am-active")).length===1&&document.querySelector("#method [data-am-journey-counter]").textContent===String(i+1).padStart(2,"0")},i,{timeout:10000});
    }else{
@@ -144,7 +153,7 @@ console.log("H03 PASS",JSON.stringify({name,lang,width,expressEnergy:express.ene
  }
  for(const fallbackLang of ["en","es"].filter(lang=>!process.env.ATREZZO_LANG||lang===process.env.ATREZZO_LANG)){
  const reduced=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
- try{await reduced.goto(base+fallbackLang+"/");await reduced.waitForFunction(()=>document.querySelector("#preview-state")?.textContent.includes("Reduced motion"));assert(await reduced.locator("h1").isVisible());assert(await reduced.locator("#atz-work-fallback").isVisible());assert(await reduced.locator("#atz-offers").isVisible());assert(await reduced.locator("#express h3").isVisible());assert(await reduced.locator("#custom .mi-cta").isVisible());for(const el of await reduced.locator("#method .am-step-image").all())assert(await el.isVisible());assert.equal(await reduced.locator("#atz-v07-field").isVisible(),false)}finally{await reduced.close()}
+ try{await reduced.goto(base+fallbackLang+"/");await reduced.waitForFunction(expected=>document.querySelector("#preview-state")?.textContent.includes(expected),fallbackLang==="es"?"Movimiento reducido":"Reduced motion");assert(await reduced.locator("h1").isVisible());assert(await reduced.locator("#atz-work-fallback").isVisible());assert(await reduced.locator("#atz-offers").isVisible());assert(await reduced.locator("#express h3").isVisible());assert(await reduced.locator("#custom .mi-cta").isVisible());for(const el of await reduced.locator("#method .am-step-image").all())assert(await el.isVisible());assert.equal(await reduced.locator("#atz-v07-field").isVisible(),false)}finally{await reduced.close()}
  const nojs=await browser.newPage({viewport:{width:1440,height:900},javaScriptEnabled:false});
  try{await nojs.goto(base+fallbackLang+"/");assert(await nojs.locator("h1").isVisible());assert(await nojs.locator(".atz-nav-fallback").isVisible());for(const el of await nojs.locator("#method .am-step-image").all())assert(await el.isVisible());assert(await nojs.locator("#atz-offers").isVisible());assert(await nojs.locator("#express h3").isVisible());assert(await nojs.locator("#custom .mi-cta").isVisible())}finally{await nojs.close()}
  console.log("H04 FALLBACK PASS",JSON.stringify({name,lang:fallbackLang,reducedMotion:true,noJS:true}));
