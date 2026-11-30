@@ -86,14 +86,44 @@
    if(intro)intro.insertBefore(note,intro.lastElementChild);
    const edges=[...scene.querySelectorAll('.js-work-card-inner>div:has(>.atz-project-image)')].map((card,i)=>{
     const svg=document.createElementNS(ns,'svg');svg.setAttribute('class','h02-live-edge');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('preserveAspectRatio','none');
-    const paths=[];
-    for(const [kind,color,width,dash] of [['glow','#ac5cff',7,'85 915'],['core','#ddbcff',2.2,'55 945'],['spark','#f9edff',2.8,'10 990'],['glow','#4d8cff',7,'80 920'],['core','#a8ccff',2.2,'50 950'],['spark','#eff9ff',2.8,'10 990']]){
-     const line=document.createElementNS(ns,'rect');line.setAttribute('class','h02-edge-'+kind);line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width',String(width));line.setAttribute('stroke-linecap','round');line.setAttribute('pathLength','1000');line.setAttribute('stroke-dasharray',dash);svg.append(line);paths.push(line);
+    const defs=document.createElementNS(ns,'defs');svg.append(defs);
+    const geometry=document.createElementNS(ns,'rect');defs.append(geometry);
+    const paths=[],gradients=[];
+    // Each light is a continuous radial falloff painted directly on the same
+    // rounded vector contour. No dashed segments, raster filters or hard ends.
+    for(const [color,j] of [['#bc83ff',0],['#76b5ff',1]]){
+     const pair=[];
+     for(const [kind,width,alpha] of [['glow',4.2,.36],['core',1.25,.95]]){
+      const id='h02-light-'+i+'-'+j+'-'+kind;
+      const gradient=document.createElementNS(ns,'radialGradient');gradient.setAttribute('id',id);gradient.setAttribute('gradientUnits','userSpaceOnUse');
+      for(const [offset,opacity] of [[0,alpha],[.18,alpha*.88],[.42,alpha*.46],[.72,alpha*.12],[1,0]]){
+       const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',String(offset));stop.setAttribute('stop-color',kind==='core'&&offset===0?'#f0e7ff':color);stop.setAttribute('stop-opacity',String(opacity));gradient.append(stop);
+      }
+      defs.append(gradient);pair.push({gradient,kind});
+      const line=document.createElementNS(ns,'rect');line.setAttribute('class','h02-edge-'+kind);line.setAttribute('fill','none');line.setAttribute('stroke','url(#'+id+')');line.setAttribute('stroke-width',String(width));svg.append(line);paths.push(line);
+     }
+     gradients.push(pair);
     }
-    card.append(svg);return {card,svg,paths,i,w:0,h:0};
+    card.append(svg);return {card,svg,paths,geometry,gradients,i,w:0,h:0,length:0};
    });
    let trigger=null,last=-1,mode='',visible=false;
-   const size=edge=>{const w=edge.card.clientWidth,h=edge.card.clientHeight;if(!w||!h||w===edge.w&&h===edge.h)return;edge.w=w;edge.h=h;const rx=Math.max(0,parseFloat(getComputedStyle(edge.card).borderRadius)-2);edge.svg.setAttribute('viewBox','0 0 '+w+' '+h);edge.paths.forEach(p=>{p.setAttribute('x','2');p.setAttribute('y','2');p.setAttribute('width',String(w-4));p.setAttribute('height',String(h-4));p.setAttribute('rx',String(rx));});};
+   const position=(edge,p)=>{
+    if(!edge.length)return;
+    const phase=265+edge.i*118+p*1500;edge.svg.dataset.h02Phase=phase.toFixed(2);
+    edge.gradients.forEach((pair,j)=>{
+     const point=edge.geometry.getPointAtLength(edge.length*((phase+j*500)%1000)/1000);
+     pair.forEach(({gradient})=>{gradient.setAttribute('cx',point.x.toFixed(2));gradient.setAttribute('cy',point.y.toFixed(2));});
+    });
+   };
+   const size=edge=>{
+    const w=edge.card.clientWidth,h=edge.card.clientHeight;if(!w||!h||w===edge.w&&h===edge.h)return;
+    edge.w=w;edge.h=h;const rx=Math.max(0,parseFloat(getComputedStyle(edge.card).borderRadius)-2);
+    edge.svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    [edge.geometry,...edge.paths].forEach(p=>{p.setAttribute('x','1.5');p.setAttribute('y','1.5');p.setAttribute('width',String(w-3));p.setAttribute('height',String(h-3));p.setAttribute('rx',String(rx));});
+    edge.length=edge.geometry.getTotalLength();
+    edge.gradients.flat().forEach(({gradient,kind})=>gradient.setAttribute('r',String(Math.min(64,Math.max(28,w*.073))*(kind==='glow'?1:.72))));
+    position(edge,Math.max(0,last));
+   };
    const ro=new ResizeObserver(()=>edges.forEach(size));edges.forEach(x=>{ro.observe(x.card);size(x)});
    const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false},{rootMargin:'100px'});io.observe(scene);
    const clamp=v=>Math.max(0,Math.min(1,v));
@@ -106,7 +136,7 @@
     const p=media.matches?0:mobile?clamp(-rect.top/Math.max(1,rect.height-innerHeight)):clamp(trigger?.progress||0);
     if(!force&&Math.abs(p-last)<.00015)return;last=p;
     scene.dataset.h02Progress=p.toFixed(5);scene.style.setProperty('--h02-progress',p.toFixed(5));
-    edges.forEach(({paths,i})=>paths.forEach((path,j)=>{const trail=[0,12,42,0,12,42][j],offset=-(265+(j>=3?500:0)+i*118+p*1500+trail);path.setAttribute('stroke-dashoffset',offset.toFixed(2));}));
+    edges.forEach(edge=>position(edge,p));
    };
    const tick=()=>render();const change=()=>render(true);
    ticker.add(tick);media.addEventListener('change',change);render(true);
