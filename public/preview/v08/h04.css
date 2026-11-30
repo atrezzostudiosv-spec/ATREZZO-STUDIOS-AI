@@ -467,3 +467,34 @@ html,body{font-family:var(--atz-body-font);font-weight:400}
  #keyfacts-section #work-section>div:first-child::after,#keyfacts-section .atz-work-fallback::after{transform:rotate(31deg)}
  #keyfacts-section .h02-live-edge{display:none}
 }
+
+/* H02 Glass Portfolio V2.3 — restore the closing statement's atmosphere.
+   Local decorative layers only: no change to the original track, text or cards.
+   Feathered edges merge with the existing scene, rather than forming another block. */
+#keyfacts-section #work-section .js-work-card:has(.atz-work-end-title){isolation:isolate;overflow:hidden}
+#keyfacts-section #work-section .js-work-card:has(.atz-work-end-title)::before,
+#keyfacts-section #work-section .js-work-card:has(.atz-work-end-title)::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+#keyfacts-section #work-section .js-work-card:has(.atz-work-end-title)::before{
+ inset:0;
+ background:radial-gradient(ellipse at 68% 28%,#254b9c68 0%,#1e2d6d40 32%,transparent 68%),radial-gradient(ellipse at 32% 76%,#7137bd65 0%,#35205c44 32%,transparent 70%);
+ -webkit-mask-image:radial-gradient(ellipse closest-side,#000 38%,#000c 65%,transparent 100%);
+ mask-image:radial-gradient(ellipse closest-side,#000 38%,#000c 65%,transparent 100%);
+ transform:translate3d(calc((var(--h02-progress,0) - .55)*-36px),calc((var(--h02-progress,0) - .55)*54px),0) scale(1.08)
+}
+#keyfacts-section #work-section .js-work-card:has(.atz-work-end-title)::after{
+ width:35%;height:100%;right:5%;top:-12%;
+ background:linear-gradient(145deg,#334b9d1c,#6254b52c 50%,#a16afa12);
+ border-inline:1px solid #a48afa32;
+ transform:translate3d(calc(var(--h02-progress,0)*-65px),calc(var(--h02-progress,0)*48px),0) rotate(31deg);
+ -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 29%,#000 67%,transparent 100%);
+ mask-image:linear-gradient(180deg,transparent 0%,#000 29%,#000 67%,transparent 100%);
+}
+#keyfacts-section #work-section .js-work-card:has(.atz-work-end-title) .js-work-card-inner{position:relative;z-index:1}
+@media(max-width:767px){
+ #keyfacts-section #work-section .js-work-card:has(.atz-work-end-title)::before{transform:none}
+ #keyfacts-section #work-section .js-work-card:has(.atz-work-end-title)::after{width:44%;right:8%;opacity:.75}
+}
+@media(prefers-reduced-motion:reduce){
+ #keyfacts-section #work-section .js-work-card:has(.atz-work-end-title)::before{transform:none}
+ #keyfacts-section #work-section .js-work-card:has(.atz-work-end-title)::after{transform:rotate(31deg)}
+}
