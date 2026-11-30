@@ -106,6 +106,41 @@
     }
     card.append(svg);return {card,svg,paths,geometry,gradients,i,w:0,h:0,length:0};
    });
+   // A stationary stage for the two narrative beats, using the existing pin.
+   // Preserve the original DOM in the horizontal track for geometry and fallback.
+   const field=document.createElement('div');field.className='h02-film-field';field.setAttribute('aria-hidden','true');
+   for(const cls of ['h02-film-blue','h02-film-feather']){const el=document.createElement('div');el.className=cls;field.append(el);}
+   const film=document.createElement('div');film.className='h02-film-copy';
+   const makeFrame=(kind,tag,copy,label)=>{
+    const frame=document.createElement('div');frame.className='h02-film-frame h02-film-'+kind;frame.setAttribute('aria-hidden','true');frame.inert=true;
+    if(label){const eyebrow=document.createElement('span');eyebrow.className='eyebrow';eyebrow.textContent=label;frame.append(eyebrow);}
+    const heading=document.createElement(tag);heading.textContent=copy;frame.append(heading);
+    const link=document.createElement('a');link.className='atz-work-link';link.href='#websites';link.textContent=globalThis.__ATZ_WORK_COPY.cta+' ↗';frame.append(link);
+    film.append(frame);return frame;
+   };
+   const endFrame=makeFrame('end','h3',globalThis.__ATZ_WORK_COPY.end);
+   const nextFrame=makeFrame('next','h2',globalThis.__ATZ_WORK_COPY.bridge,'03 / ATREZZO');
+   scene.append(field,film);
+   const trackLayer=scene.firstElementChild,originalEnd=scene.querySelector('.js-work-card:has(.atz-work-end-title) .js-work-card-inner'),originalBridge=scene.querySelector('.atz-work-bridge');
+   const setFrame=(frame,alpha)=>{
+    frame.toggleAttribute('data-visible',alpha>.001);frame.toggleAttribute('data-interactive',alpha>.55);
+    frame.setAttribute('aria-hidden',String(alpha<=.55));frame.inert=alpha<=.55;
+   };
+   const smooth=(a,b,p)=>{const x=Math.max(0,Math.min(1,(p-a)/(b-a)));return x*x*(3-2*x)};
+   const filmUpdate=(p,active)=>{
+    scene.toggleAttribute('data-h02-film',active);
+    if(originalEnd)originalEnd.inert=active;
+    if(originalBridge)originalBridge.inert=active;
+    if(!active){trackLayer.inert=false;setFrame(endFrame,0);setFrame(nextFrame,0);return;}
+    const track=1-smooth(.585,.715,p),end=smooth(.655,.745,p)*(1-smooth(.815,.885,p)),next=smooth(.88,.975,p);
+    scene.style.setProperty('--h02-track-alpha',track.toFixed(5));
+    scene.style.setProperty('--h02-handoff',smooth(.58,1,p).toFixed(5));
+    scene.style.setProperty('--h02-end-alpha',end.toFixed(5));scene.style.setProperty('--h02-next-alpha',next.toFixed(5));
+    scene.style.setProperty('--h02-end-y',(12*(1-smooth(.655,.745,p))-8*smooth(.815,.885,p)).toFixed(2)+'px');
+    scene.style.setProperty('--h02-next-y',(16*(1-next)).toFixed(2)+'px');
+    trackLayer.inert=track<.06;
+    setFrame(endFrame,end);setFrame(nextFrame,next);
+   };
    let trigger=null,last=-1,mode='',visible=false;
    const position=(edge,p)=>{
     if(!edge.length)return;
@@ -137,10 +172,11 @@
     if(!force&&Math.abs(p-last)<.00015)return;last=p;
     scene.dataset.h02Progress=p.toFixed(5);scene.style.setProperty('--h02-progress',p.toFixed(5));
     edges.forEach(edge=>position(edge,p));
+    filmUpdate(p,!mobile&&!media.matches&&!!trigger);
    };
    const tick=()=>render();const change=()=>render(true);
    ticker.add(tick);media.addEventListener('change',change);render(true);
-   return()=>{ticker.remove(tick);ro.disconnect();io.disconnect();media.removeEventListener('change',change);edges.forEach(x=>x.svg.remove());note.remove();scene.style.removeProperty('--h02-progress');delete scene.dataset.h02Progress;delete scene.dataset.h02Start;delete scene.dataset.h02End;workFallback.hidden=false};
+   return()=>{ticker.remove(tick);ro.disconnect();io.disconnect();media.removeEventListener('change',change);edges.forEach(x=>x.svg.remove());note.remove();filmUpdate(0,false);field.remove();film.remove();for(const name of ['--h02-track-alpha','--h02-handoff','--h02-end-alpha','--h02-next-alpha','--h02-end-y','--h02-next-y'])scene.style.removeProperty(name);scene.style.removeProperty('--h02-progress');delete scene.dataset.h02Progress;delete scene.dataset.h02Start;delete scene.dataset.h02End;workFallback.hidden=false};
   },[]);
   return h(Work);
  }
