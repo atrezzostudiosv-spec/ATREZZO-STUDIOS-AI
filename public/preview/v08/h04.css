@@ -302,3 +302,10 @@ body.h07-continuous>#footer.h07-footer{z-index:2;background:linear-gradient(180d
  #contact.h07-threshold[data-h07-continuous] .h07-space{top:0;bottom:0;height:auto}
  body.h07-continuous>#footer.h07-footer{background:#050509}
 }
+
+/* Owner-authorized final presentation: hide only diagnostic display and Hero action group.
+   The original motion host still mounts its expected nodes and writes diagnostic state. */
+.preview-label{display:none!important}
+#hero-section .hero-top .atz-mi{display:none!important}
+#footer .h07-email{font-size:clamp(12px,1vw,15px);overflow-wrap:anywhere;max-width:100%}
+#contact .h07-preview-label{font-size:12px;overflow-wrap:anywhere}
