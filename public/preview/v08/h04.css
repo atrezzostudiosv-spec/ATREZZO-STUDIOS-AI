@@ -169,9 +169,6 @@
    Original MOT-003 remains the single scroll source. No second canvas or animation loop. */
 #creative [data-am-parallax]{background:radial-gradient(ellipse 52% 47% at 38% 49%,#153b9d42,transparent 100%),radial-gradient(ellipse 47% 47% at 68% 54%,#7436f545,transparent 100%)}
 #creative .h05-depth{pointer-events:none}
-#creative .h05-depth-symbol{transform-box:fill-box;transform-origin:center;transform:translateY(calc((var(--am-scale,1.1) - 1.1) * -140px)) scale(calc(1.04 - (var(--am-scale,1.1) - 1.1) * .45));opacity:.38}
-#creative .h05-depth-shadow{filter:brightness(.42) saturate(.7) drop-shadow(0 0 12px #7436f5)}
-#creative .h05-depth-face{filter:brightness(.72) saturate(.76) drop-shadow(0 0 14px #b967ef44)}
 #creative .h05-dust{transform-box:fill-box;transform-origin:center}
 #creative .h05-dust--far{transform:translateY(calc((var(--am-scale,1.1) - 1.1) * -210px));opacity:.65}
 #creative .h05-dust--near{transform:translateY(calc((var(--am-scale,1.1) - 1.1) * 120px));opacity:.82}
@@ -179,5 +176,23 @@
 #creative [data-am-ready] .h05-live{stroke-dashoffset:calc(1 - var(--h05-progress))}
 #creative .h05-pulse{fill:none;stroke:#e9d6ff;stroke-width:2.3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.12 2;stroke-dashoffset:calc(.12 - var(--h05-progress));opacity:0;filter:drop-shadow(0 0 3px #b967ef) drop-shadow(0 0 6px #5478ef);pointer-events:none}
 #creative [data-am-ready] .h05-pulse{opacity:clamp(0,min(calc(var(--h05-progress) * 12),calc((1 - var(--h05-progress)) * 12)),1)}
-@media(max-width:767px){#creative .h05-depth-symbol{opacity:.27}#creative .h05-pulse{stroke-width:1.7}}
-@media(prefers-reduced-motion:reduce){#creative .h05-depth-symbol,#creative .h05-dust{transform:none}#creative [data-am-ready] .h05-live{stroke-dashoffset:0}#creative [data-am-ready] .h05-pulse{opacity:0}}
+@media(max-width:767px){#creative .h05-pulse{stroke-width:1.7}}
+@media(prefers-reduced-motion:reduce){#creative .h05-dust{transform:none}#creative [data-am-ready] .h05-live{stroke-dashoffset:0}#creative [data-am-ready] .h05-pulse{opacity:0}}
+
+/* H05 V1.2 — open starfield: no background monogram. Keep the central brand and luminous connections. */
+#creative[data-atz-id="ATZ-MOT-003"] .am-parallax-stage{
+ background:radial-gradient(ellipse 76% 36% at 24% 51%,#153b9d40,transparent 100%),radial-gradient(ellipse 72% 36% at 79% 54%,#7436f538,transparent 100%),linear-gradient(180deg,#090812 0%,#0b1024 29%,#12102a 54%,#0b1021 77%,#090812 100%);
+}
+#creative [data-am-parallax]{
+ background:radial-gradient(ellipse 55% 48% at 35% 47%,#335dd959,transparent 100%),radial-gradient(ellipse 54% 48% at 69% 55%,#8648f55c,transparent 100%);
+}
+#creative .h05-dust--far{transform:translate(calc((var(--am-scale,1.1) - 1.1) * -90px),calc((var(--am-scale,1.1) - 1.1) * -310px));opacity:.88}
+#creative .h05-dust--near{transform:translate(calc((var(--am-scale,1.1) - 1.1) * 135px),calc((var(--am-scale,1.1) - 1.1) * 190px));opacity:.96}
+#creative [data-am-ready] .h05-dust--far .h05-drift{animation:h05-stars-far 19s ease-in-out infinite alternate}
+#creative [data-am-ready] .h05-dust--near .h05-drift{animation:h05-stars-near 13s ease-in-out infinite alternate;filter:drop-shadow(0 0 1.7px #a99aff66)}
+@keyframes h05-stars-far{from{transform:translate(-5px,9px)}to{transform:translate(14px,-12px)}}
+@keyframes h05-stars-near{from{transform:translate(10px,-11px)}to{transform:translate(-15px,17px)}}
+@media(prefers-reduced-motion:reduce){
+ #creative .h05-dust{transform:none}
+ #creative [data-am-ready] .h05-dust .h05-drift{animation:none;transform:none}
+}
