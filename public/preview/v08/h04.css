@@ -196,3 +196,24 @@
  #creative .h05-dust{transform:none}
  #creative [data-am-ready] .h05-dust .h05-drift{animation:none;transform:none}
 }
+
+/* H06 — Nothing by accident. Original MOT-002 text scrub; local illustrative composition. */
+#studio[data-atz-id="ATZ-MOT-002"]{--am-bg:#090812;--am-fg:#f5f5fa;--am-accent:#b967ef;padding:0;isolation:isolate;background:#090812;color:#f5f5fa}
+#studio .h06-composition{padding:clamp(68px,9vw,144px) var(--gutter) 0;background:radial-gradient(ellipse 65% 45% at 65% 65%,#25134966,transparent 100%),linear-gradient(#090812,#05050b);--h06-align:1;--h06-guide:0;--h06-light:1}
+#studio .h06-header{display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(100%,1280px);margin:auto;color:#c39af4}
+#studio .h06-header .h06-note{color:#aaa2be;font:11px/1.5 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;text-align:right}
+#studio .h06-figure{margin:clamp(30px,5vw,70px) auto 0;width:min(100%,1280px);position:relative}
+#studio .h06-graph{width:100%;height:auto;display:block;overflow:hidden;font-family:Arial,Helvetica,sans-serif}
+#studio .h06-graph--mobile{display:none}
+#studio .h06-piece{transform-box:fill-box;transform-origin:center;transform:translate(calc(var(--dx,0px) * (1 - var(--h06-align))),calc(var(--dy,0px) * (1 - var(--h06-align)))) rotate(calc(var(--angle,0deg) * (1 - var(--h06-align))));opacity:calc(.72 + .28 * var(--h06-align))}
+#studio .h06-guide{opacity:var(--h06-guide);pointer-events:none}
+#studio .h06-result{opacity:var(--h06-light)}
+#studio .h06-guide line,#studio .h06-guide path{vector-effect:non-scaling-stroke}
+#studio .h06-manifesto{background:linear-gradient(#05050b,#090812);padding:clamp(65px,10vw,170px) var(--gutter) clamp(85px,12vw,190px)}
+#studio .h06-manifesto .am-reveal-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,3vw,40px);min-height:0;padding:0;background:transparent;color:#f5f5fa;text-align:center}
+#studio .h06-manifesto h2{font:500 clamp(47px,8vw,128px)/.99 Arial,Helvetica,sans-serif;letter-spacing:-.065em;max-width:14ch;margin:0 auto;color:#f5f5fa}
+#studio .h06-manifesto .am-word:nth-of-type(n+4){color:#c69cf5}
+#studio .h06-manifesto p{font-size:clamp(16px,1.7vw,23px);line-height:1.55;color:#c2bbd3;margin:0;max-width:43ch}
+#studio .h06-manifesto .h06-signature{font:11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:#c39af4;margin-top:12px}
+@media(max-width:767px){#studio .h06-graph--desktop{display:none}#studio .h06-graph--mobile{display:block}#studio .h06-header{align-items:flex-start}#studio .h06-header .h06-note{font-size:9px;max-width:14ch}#studio .h06-manifesto h2{font-size:clamp(46px,10.5vw,75px)}}
+@media(prefers-reduced-motion:reduce){#studio .h06-piece{transform:none;opacity:1}#studio .h06-guide{opacity:0}#studio .h06-result{opacity:1}#studio .am-char{opacity:1!important;transform:none!important}}
