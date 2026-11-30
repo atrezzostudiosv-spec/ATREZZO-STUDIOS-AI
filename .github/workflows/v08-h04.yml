@@ -60,6 +60,7 @@ jobs:
           prior_css=subprocess.check_output(['git','show',f'{approved}:public/preview/v08/h04.css']).decode()
           assert css.startswith(prior_css),'Approved H03/H04 styles changed'
           for lang in ('en','es'):
+              new=(v8/lang/'index.html').read_text()
               assert new.count('data-am-journey-frame')==3 and new.count('data-am-journey-step')==3
               assert b'tri'+b'onn' not in new.lower().encode()
           for name,sha in [('ATZ-MOT-003.js','042747e293eda691521df5493e29006c8958fd67'),('ATZ-MOT-006.js','e97104b360f325cbfdab486baee44ad6c103014a'),('runtime.js','d4fc5105b346c52cf947f53be8a822c98abefaa4'),('atrezzo-motion-v1.css','7fb9ccf2eade5aa061425ca3c10169b3136d5a90')]:
