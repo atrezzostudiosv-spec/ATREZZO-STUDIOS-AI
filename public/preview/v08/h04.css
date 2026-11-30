@@ -337,3 +337,19 @@ html,body{font-family:var(--atz-body-font);font-weight:400}
  #site-main :is(.hero-title,.manifesto-title,#atz-services-heading,#h04-heading,#h05-title,#h06-title,#h07-title){letter-spacing:-.024em;line-height:1.08}
  #site-main .atz-work-bridge h2,#site-main .atz-work-sequence .atz-work-end-title{line-height:1.15;max-width:16ch}
 }
+
+/* H01 — owner-approved vertical centering after removal of hero CTAs.
+   Shift only the text group; keep the header, footer cues, and motion host untouched. */
+#hero-section .main-banner>.hero-top{margin-top:clamp(56px,11svh,112px)}
+@media(max-width:767px){
+ #hero-section .main-banner>.hero-top{margin-top:clamp(20px,5svh,44px)}
+}
+@media(max-height:700px) and (min-width:768px){
+ #hero-section .main-banner>.hero-top{margin-top:clamp(12px,4svh,32px)}
+}
+@media(max-height:650px) and (max-width:767px){
+ #hero-section .main-banner>.hero-top{margin-top:12px}
+}
+@media(max-height:500px){
+ #hero-section .main-banner>.hero-top{margin-top:0}
+}
