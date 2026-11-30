@@ -1,4 +1,4 @@
-name: HOME V08 — H05 Living Website
+name: HOME V08 — H06 Intentional Composition
 on:
   push:
     branches: [preview-v08-h04, main]
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Protect closed scenes and verify isolated H05
+      - name: Protect closed scenes and verify isolated H06
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -52,20 +52,26 @@ jobs:
                   return s.replace('<link rel="stylesheet" href="/ATREZZO-STUDIOS-AI/public/preview/v08/h04.css">','')
               def without_h05(s):
                   return re.sub(r'<section id="creative"[\s\S]*?(?=<section id="studio")','',s,count=1)
-              assert without_h05(outside(old))==without_h05(outside(new)),lang
+              def without_h06(s):
+                  return re.sub(r'<section id="studio"[\s\S]*?(?=<section id="contact")','',s,count=1)
+              assert without_h06(without_h05(outside(old)))==without_h06(without_h05(outside(new))),lang
               previous=subprocess.check_output(['git','show',f'{approved}:public/preview/v08/{lang}/index.html']).decode()
-              assert without_h05(previous)==without_h05(new),f'{lang}: changes outside H05'
+              assert without_h06(without_h05(previous))==without_h06(without_h05(new)),f'{lang}: changes outside H05/H06'
+              accepted=subprocess.check_output(['git','show',f'63684f150bcfec2866bdc6f47d38c2b554d03838:public/preview/v08/{lang}/index.html']).decode()
+              assert without_h06(accepted)==without_h06(new),f'{lang}: changes outside H06'
               assert new.count('class="h05-live"')==8 and new.count('id="h05-title"')==1
           css=(v8/'h04.css').read_text()
           prior_css=subprocess.check_output(['git','show',f'{approved}:public/preview/v08/h04.css']).decode()
           assert css.startswith(prior_css),'Approved H03/H04 styles changed'
+          accepted_css=subprocess.check_output(['git','show','63684f150bcfec2866bdc6f47d38c2b554d03838:public/preview/v08/h04.css']).decode()
+          assert css.startswith(accepted_css),'Approved H05 styles changed'
           for lang in ('en','es'):
               new=(v8/lang/'index.html').read_text()
               assert new.count('data-am-journey-frame')==3 and new.count('data-am-journey-step')==3
               assert b'tri'+b'onn' not in new.lower().encode()
-          for name,sha in [('ATZ-MOT-003.js','042747e293eda691521df5493e29006c8958fd67'),('ATZ-MOT-006.js','e97104b360f325cbfdab486baee44ad6c103014a'),('runtime.js','d4fc5105b346c52cf947f53be8a822c98abefaa4'),('atrezzo-motion-v1.css','7fb9ccf2eade5aa061425ca3c10169b3136d5a90')]:
+          for name,sha in [('ATZ-MOT-002.js','15a4322a568c20139af4b0bcbcf5b51e4d63c659'),('ATZ-MOT-003.js','042747e293eda691521df5493e29006c8958fd67'),('ATZ-MOT-006.js','e97104b360f325cbfdab486baee44ad6c103014a'),('runtime.js','d4fc5105b346c52cf947f53be8a822c98abefaa4'),('atrezzo-motion-v1.css','7fb9ccf2eade5aa061425ca3c10169b3136d5a90')]:
               assert subprocess.check_output(['git','hash-object',str(v7/'components/motion'/name)]).decode().strip()==sha
-          print('V07 immutable; H01-H04/H06-H07 protected; original MOT-003/MOT-006 exact')
+          print('V07 immutable; H01-H05/H07 protected; original MOT-002/MOT-003/MOT-006 exact')
           PY
       - run: npm install --no-save --no-audit --no-fund --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps $ATREZZO_BROWSER
