@@ -401,16 +401,20 @@ html,body{font-family:var(--atz-body-font);font-weight:400}
 @media(max-width:767px){#keyfacts-section .js-work-card-inner:has(.atz-project-image){padding-inline:0}#keyfacts-section .js-work-card:has(.atz-project-image){margin-bottom:28px}#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image),#keyfacts-section .atz-work-static-grid article{border-radius:14px}#keyfacts-section .js-work-card-inner .content-top>div:last-child{align-items:flex-start;gap:12px}#keyfacts-section .js-work-card-inner .content-top h3{font-size:clamp(26px,7vw,38px)}}
 @media(prefers-reduced-motion:reduce){#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image),#keyfacts-section .atz-work-static-grid article{transition:none}}
 
-/* H02 Glass Portfolio V2.0 — asymmetric cinematic composition / moving glass field.
+/* H02 Glass Portfolio V2.1 — asymmetric cinematic composition / moving glass field.
    Original ScrollTrigger track, pin, panel count and runtime are preserved.
    All additions scoped to H02, including the static fallback. */
-#keyfacts-section #work-section{--h02-progress:0;isolation:isolate}
+#keyfacts-section #work-section{--h02-progress:0;isolation:isolate;background:#090812}
 #keyfacts-section #work-section>div:first-child,#keyfacts-section .atz-work-fallback{isolation:isolate;background:radial-gradient(ellipse at 82% 17%,#25206480 0%,transparent 42%),radial-gradient(ellipse at 25% 92%,#24206188 0%,transparent 43%),radial-gradient(ellipse at 90% 92%,#53208070 0%,transparent 45%),#090812}
 #keyfacts-section #work-section>div:first-child::before,#keyfacts-section #work-section>div:first-child::after,#keyfacts-section .atz-work-fallback::before,#keyfacts-section .atz-work-fallback::after{content:"";position:absolute;pointer-events:none;z-index:-1;transform-origin:center;border:1px solid #a68aff66;background:linear-gradient(135deg,#4942a942,#20184250 56%,#6a35c77a);box-shadow:inset 0 0 52px #7249cf18}
 #keyfacts-section #work-section>div:first-child::before,#keyfacts-section .atz-work-fallback::before{width:clamp(170px,20vw,370px);height:145%;top:-65%;right:15%;transform:translate3d(calc(var(--h02-progress,0)*-140px),calc(var(--h02-progress,0)*180px),0) rotate(31deg)}
 #keyfacts-section #work-section>div:first-child::after,#keyfacts-section .atz-work-fallback::after{width:clamp(120px,15vw,280px);height:95%;bottom:-66%;left:5%;transform:translate3d(calc(var(--h02-progress,0)*185px),calc(var(--h02-progress,0)*-95px),0) rotate(31deg);background:linear-gradient(150deg,#382c9255,#120e2c70 65%,#8052eb50)}
-#keyfacts-section .atz-work-fallback{position:relative;overflow:hidden}
-#keyfacts-section #work-section>div:first-child>div{background:transparent}
+#keyfacts-section .atz-work-fallback{position:relative;overflow:hidden;background:linear-gradient(180deg,#090812 0%,#09081200 18%,#09081200 75%,#090812 100%),radial-gradient(ellipse at 82% 17%,#25206480 0%,transparent 42%),radial-gradient(ellipse at 25% 92%,#24206188 0%,transparent 43%),radial-gradient(ellipse at 90% 92%,#53208070 0%,transparent 45%),#090812}
+#keyfacts-section .atz-work-fallback::before,#keyfacts-section .atz-work-fallback::after{display:none}
+/* Fade the atmospheric layer, including its moving planes, behind the z-10 track.
+   No mask or veil over text, project images, or perimeter lights. */
+#keyfacts-section #work-section>div:first-child>div{background:linear-gradient(180deg,#090812 0%,#090812e0 6%,#09081200 28%,#09081200 68%,#090812cc 94%,#090812 100%)}
+#keyfacts-section .atz-work-bridge{background:linear-gradient(180deg,#090812 0%,#09081200 25%,#09081200 65%,#090812 100%),radial-gradient(ellipse at 85% 60%,#153b9d55,transparent 55%),#090812}
 #keyfacts-section .atz-work-intro .title-block{gap:clamp(20px,3vw,48px);padding:0;text-align:left;align-items:flex-start}
 #keyfacts-section .atz-work-intro .title-block h2{font-size:clamp(42px,5.65vw,98px);line-height:1.04}
 #keyfacts-section .h02-intro-note{max-width:29ch;color:#d0ccdf;font:400 clamp(14px,1.3vw,20px)/1.55 var(--atz-body-font)}
@@ -434,6 +438,8 @@ html,body{font-family:var(--atz-body-font);font-weight:400}
  #keyfacts-section .atz-work-intro{width:32%;max-width:32cqw;padding-inline:5.2vw 1.5vw}
  #keyfacts-section .js-work-card:has(.atz-project-image){width:68%;max-width:68cqw}
  #keyfacts-section .js-work-card-inner:has(.atz-project-image){padding-inline:1.1vw 4.5vw}
+ #keyfacts-section .js-work-card-inner>div:has(>.atz-project-image){width:100%;max-width:54vw;margin-inline:auto}
+ #keyfacts-section .js-work-card-inner>div:has(>.atz-project-image)>div{padding:clamp(18px,2vw,36px) clamp(20px,3vw,52px)}
 }
 @media(min-width:768px) and (max-width:1023px){
  #keyfacts-section .atz-work-intro{padding-inline:3.6vw 1vw}
