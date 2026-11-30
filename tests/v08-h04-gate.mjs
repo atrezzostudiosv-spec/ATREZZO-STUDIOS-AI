@@ -144,6 +144,30 @@ console.log("H03 PASS",JSON.stringify({name,lang,width,expressEnergy:express.ene
    console.log("H04 SHORT HEIGHT PASS",JSON.stringify({name,lang,width,height,chapters:3,reversible:true}));
  }
 
+
+ // H05: the approved native parallax supplies the same scroll progress to four SVG connections.
+ await page.setViewportSize({width,height:900});
+ const h05state=async()=>page.evaluate(()=>{
+   const root=document.querySelector("#creative"),media=root.querySelector("[data-am-parallax]"),art=media.firstElementChild;
+   const svg=[...art.querySelectorAll("svg.h05-graph")].find(s=>getComputedStyle(s).display!=="none");
+   return {scale:Number(art.style.getPropertyValue("--am-scale")),offsets:[...svg.querySelectorAll(".h05-live")].map(p=>parseFloat(getComputedStyle(p).strokeDashoffset)),visible:!!svg.getBoundingClientRect().width,overflow:document.documentElement.scrollWidth>innerWidth+2,ready:media.hasAttribute("data-am-ready")};
+ });
+ await page.waitForFunction(()=>document.querySelector("#creative [data-am-parallax]")?.hasAttribute("data-am-ready"));
+ const h05seek=async(fraction)=>{
+   await page.evaluate(f=>{const m=document.querySelector("#creative [data-am-parallax]");const r=m.getBoundingClientRect();window.scrollTo(0,r.top+scrollY-innerHeight+f*(innerHeight+r.height))},fraction);
+   await page.waitForTimeout(900);
+   return h05state();
+ };
+ const early=await h05seek(.1),late=await h05seek(.8),back=await h05seek(.1);
+ assert(early.ready&&early.visible&&!early.overflow&&late.visible&&!late.overflow,"H05 geometry failed");
+ assert(late.scale>early.scale&&back.scale<late.scale,"H05 parallax not reversible");
+ assert(early.offsets.length===4&&early.offsets.every(Number.isFinite)&&late.offsets.every(Number.isFinite)&&back.offsets.every(Number.isFinite),"H05 SVG traces missing");
+ assert(late.offsets.every((v,i)=>v<early.offsets[i])&&back.offsets.every((v,i)=>v>late.offsets[i]),"H05 connections not reversible: "+JSON.stringify({early,late,back}));
+ await h05seek(.65);
+ assert(await page.locator("#creative .h05-end a[href='#websites']").isVisible());
+ await page.screenshot({path:`qa-v08/${name}-${lang}-${width}-h05.png`});
+ console.log("H05 PASS",JSON.stringify({name,lang,width,early,late,back}));
+
  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(external,[]);
  assert.deepEqual(consoleErrors,[]);
  results.push({name,lang,width,hero:initial.hero,work:initial.work,service:initial.service,frame});
@@ -153,9 +177,9 @@ console.log("H03 PASS",JSON.stringify({name,lang,width,expressEnergy:express.ene
  }
  for(const fallbackLang of ["en","es"].filter(lang=>!process.env.ATREZZO_LANG||lang===process.env.ATREZZO_LANG)){
  const reduced=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
- try{await reduced.goto(base+fallbackLang+"/");await reduced.waitForFunction(expected=>document.querySelector("#preview-state")?.textContent.includes(expected),fallbackLang==="es"?"Movimiento reducido":"Reduced motion");assert(await reduced.locator("h1").isVisible());assert(await reduced.locator("#atz-work-fallback").isVisible());assert(await reduced.locator("#atz-offers").isVisible());assert(await reduced.locator("#express h3").isVisible());assert(await reduced.locator("#custom .mi-cta").isVisible());for(const el of await reduced.locator("#method .am-step-image").all())assert(await el.isVisible());assert.equal(await reduced.locator("#atz-v07-field").isVisible(),false)}finally{await reduced.close()}
+ try{await reduced.goto(base+fallbackLang+"/");await reduced.waitForFunction(expected=>document.querySelector("#preview-state")?.textContent.includes(expected),fallbackLang==="es"?"Movimiento reducido":"Reduced motion");assert(await reduced.locator("h1").isVisible());assert(await reduced.locator("#atz-work-fallback").isVisible());assert(await reduced.locator("#atz-offers").isVisible());assert(await reduced.locator("#express h3").isVisible());assert(await reduced.locator("#custom .mi-cta").isVisible());assert(await reduced.locator("#creative .h05-graph--desktop").isVisible());assert.equal(await reduced.locator("#creative .h05-graph--desktop .h05-live").first().evaluate(el=>parseFloat(getComputedStyle(el).strokeDashoffset)),0);for(const el of await reduced.locator("#method .am-step-image").all())assert(await el.isVisible());assert.equal(await reduced.locator("#atz-v07-field").isVisible(),false)}finally{await reduced.close()}
  const nojs=await browser.newPage({viewport:{width:1440,height:900},javaScriptEnabled:false});
- try{await nojs.goto(base+fallbackLang+"/");assert(await nojs.locator("h1").isVisible());assert(await nojs.locator(".atz-nav-fallback").isVisible());for(const el of await nojs.locator("#method .am-step-image").all())assert(await el.isVisible());assert(await nojs.locator("#atz-offers").isVisible());assert(await nojs.locator("#express h3").isVisible());assert(await nojs.locator("#custom .mi-cta").isVisible())}finally{await nojs.close()}
+ try{await nojs.goto(base+fallbackLang+"/");assert(await nojs.locator("h1").isVisible());assert(await nojs.locator(".atz-nav-fallback").isVisible());for(const el of await nojs.locator("#method .am-step-image").all())assert(await el.isVisible());assert(await nojs.locator("#atz-offers").isVisible());assert(await nojs.locator("#express h3").isVisible());assert(await nojs.locator("#custom .mi-cta").isVisible());assert(await nojs.locator("#creative .h05-graph--desktop").isVisible());assert.equal(await nojs.locator("#creative .h05-graph--desktop .h05-live").first().evaluate(el=>parseFloat(getComputedStyle(el).strokeDashoffset)),0)}finally{await nojs.close()}
  console.log("H04 FALLBACK PASS",JSON.stringify({name,lang:fallbackLang,reducedMotion:true,noJS:true}));
  }
  }finally{await browser.close()}
