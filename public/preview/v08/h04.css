@@ -266,21 +266,28 @@
 @media(max-height:600px) and (min-width:768px){#contact.h07-threshold{min-height:680px;padding-block:80px}#contact h2{font-size:clamp(54px,8vw,105px)}}
 @media(prefers-reduced-motion:reduce){#contact .h07-plane{transform:translate(-50%,-50%) translateZ(var(--static-z))!important;opacity:var(--static-alpha)!important}}
 
-/* Preserve V1.1 approved footer layout only. */
+/* Footer V1.3 — full-width editorial grid, independent of H07 motion. */
 #footer.h07-footer::before{left:0;right:0;background:linear-gradient(90deg,transparent 2%,#5478ef66 26%,#b967ef8c 74%,transparent 98%)}
-#footer.h07-footer{padding-top:clamp(58px,8vw,120px);gap:clamp(38px,6vw,84px);padding-bottom:40px}
-#footer .h07-footer-main{grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr) minmax(0,1fr);gap:clamp(24px,5vw,84px)}
-#footer .h07-brand .brandmark{width:min(100%,360px)}
+#footer.h07-footer{width:100%;min-width:0;align-items:stretch;justify-content:stretch;justify-items:stretch;padding-top:clamp(58px,8vw,120px);gap:clamp(38px,6vw,84px);padding-bottom:40px}
+#footer .h07-footer-main{width:100%;min-width:0;grid-template-columns:minmax(0,1.55fr) minmax(0,.9fr) minmax(0,.85fr) minmax(0,.6fr);gap:clamp(20px,4vw,68px);align-items:start}
+#footer .h07-brand .brandmark{width:min(100%,300px)}
 #footer .h07-brand>span{font-size:11px;letter-spacing:.13em}
-#footer .h07-footer-links{gap:14px}
+#footer .h07-footer-links{gap:14px;min-width:0}
 #footer .h07-footer-label{margin-bottom:4px}
 #footer .h07-language{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #footer .h07-language [aria-current="true"]{color:#c39af4;font-size:14px}
-#footer .h07-footer-bottom{padding-bottom:14px}
+#footer .h07-social{display:inline-flex;align-items:center;gap:9px}
+#footer .h07-social svg{flex:none;color:#c39af4}
+#footer .h07-footer-bottom{width:100%;min-width:0;padding-bottom:14px}
+@media(min-width:768px) and (max-width:1023px){
+ #footer .h07-footer-main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.85fr) minmax(0,.55fr);gap:20px}
+}
 @media(max-width:767px){
- #footer .h07-footer-main{grid-template-columns:1fr 1fr;gap:34px 22px}
+ #footer .h07-footer-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px 22px}
  #footer .h07-brand{grid-column:1/-1}
- #footer .h07-brand .brandmark{width:min(100%,270px)}
+ #footer .h07-brand .brandmark{width:min(100%,250px)}
+ #footer .h07-footer-languages{grid-column:1/-1}
+ #footer .h07-footer-bottom{row-gap:16px;justify-content:space-between}
 }
 
 /* H07 V1.2 — preserve original local perspective and five-plane geometry.
