@@ -39,6 +39,11 @@ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]].filter(([na
  assert(heroLayout.margin>0&&!heroLayout.overlap&&heroLayout.top>=0&&heroLayout.cueTop<heroLayout.heroHeight,"Hero text alignment / cue separation failed: "+JSON.stringify(heroLayout));
  await page.screenshot({path:`qa-v08/${name}-${lang}-${width}-hero-position.png`});
  console.log("H01 POSITION PASS",JSON.stringify({name,lang,width,heroLayout}));
+ const manifesto=await page.evaluate(()=>{const a=document.querySelector("#hero-section .manifesto-line--primary"),b=document.querySelector("#hero-section .manifesto-line--accent"),p=document.querySelector("#hero-section .home-about #s2-text>p");if(!a||!b||!p)return null;const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect(),pr=p.getBoundingClientRect(),parent=b.closest("h2").getBoundingClientRect();return {a:a.textContent,b:b.textContent,weight:getComputedStyle(b).fontWeight,color:getComputedStyle(b).color,display:getComputedStyle(b).display,wrap:getComputedStyle(b).whiteSpace,captionFont:getComputedStyle(p).fontFamily,captionRight:pr.right,parentRight:parent.right,below:br.top>=ar.bottom-2,overflow:b.scrollWidth>b.clientWidth+3};});
+ assert(manifesto&&manifesto.weight==="700"&&manifesto.captionFont.includes("monospace")&&manifesto.display==="block"&&manifesto.below&&!manifesto.overflow,"Manifesto layout failed: "+JSON.stringify(manifesto));
+ assert(width<1024||manifesto.wrap==="nowrap","Desktop accent must stay on a separate line");
+ assert(Math.abs(manifesto.captionRight-manifesto.parentRight)<3,"Caption not aligned right");
+ console.log("H01 MANIFESTO PASS",JSON.stringify({name,lang,width,manifesto}));
  assert(!initial.overflow,"Horizontal overflow at entry");
  assert(!new RegExp(['tri','onn'].join(''),'i').test(initial.copy),"Original studio name in visible page");
  assert.equal(await page.locator("html").getAttribute("lang"),lang);
