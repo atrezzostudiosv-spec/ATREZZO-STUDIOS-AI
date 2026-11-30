@@ -35,6 +35,10 @@ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]].filter(([na
  assert(typeState.heroWeight==="500"&&typeState.closingWeight==="700","Typography weight mismatch: "+JSON.stringify(typeState));
  assert(typeState.body.includes('Inter')&&typeState.accent.includes('monospace')&&!typeState.overflow,"Typography geometry failed");
  console.log("TYPOGRAPHY PASS",JSON.stringify({name,lang,width,typeState}));
+ const heroLayout=await page.evaluate(()=>{const b=document.querySelector("#hero-section .main-banner"),t=b.querySelector(".hero-top"),f=b.querySelector(".hero-bottom"),r=b.getBoundingClientRect(),tr=t.getBoundingClientRect(),fr=f.getBoundingClientRect();return {margin:parseFloat(getComputedStyle(t).marginTop),left:tr.left-r.left,top:tr.top-r.top,bottom:tr.bottom-r.top,cueTop:fr.top-r.top,heroHeight:r.height,h:innerHeight,overlap:tr.bottom>fr.top+1};});
+ assert(heroLayout.margin>0&&!heroLayout.overlap&&heroLayout.top>=0&&heroLayout.cueTop<heroLayout.heroHeight,"Hero text alignment / cue separation failed: "+JSON.stringify(heroLayout));
+ await page.screenshot({path:`qa-v08/${name}-${lang}-${width}-hero-position.png`});
+ console.log("H01 POSITION PASS",JSON.stringify({name,lang,width,heroLayout}));
  assert(!initial.overflow,"Horizontal overflow at entry");
  assert(!new RegExp(['tri','onn'].join(''),'i').test(initial.copy),"Original studio name in visible page");
  assert.equal(await page.locator("html").getAttribute("lang"),lang);
