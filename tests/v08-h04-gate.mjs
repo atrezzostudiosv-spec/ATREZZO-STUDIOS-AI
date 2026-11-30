@@ -55,6 +55,16 @@ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]].filter(([na
  const menu=page.locator("[data-azn1-menu-trigger]");await menu.click();await page.waitForFunction(()=>document.querySelector("[data-azn1-menu-trigger]").getAttribute("aria-expanded")==="true");
  await page.keyboard.press("Escape");await page.waitForFunction(()=>document.querySelector("[data-azn1-menu-trigger]").getAttribute("aria-expanded")==="false");
  await page.waitForTimeout(900);
+ const h02Initial=await page.evaluate(()=>{const s=document.querySelector("#work-section"),cards=[...s.querySelectorAll(".h02-live-edge")],intro=s.querySelector(".atz-work-intro"),first=s.querySelector(".js-work-card:has(.atz-project-image)");return {edges:cards.length,paths:cards.map(c=>c.querySelectorAll("rect").length),intro:intro.offsetWidth/innerWidth,first:first.offsetWidth/innerWidth,note:!!intro.querySelector(".h02-intro-note"),start:Number(s.dataset.h02Start),end:Number(s.dataset.h02End)}});
+ assert(h02Initial.edges===3&&h02Initial.paths.every(n=>n===6)&&h02Initial.note,"H02 perimeter missing");
+ if(width>=768){
+  assert(h02Initial.intro>.30&&h02Initial.intro<.34&&h02Initial.first>.66&&h02Initial.first<.70,"H02 composition: "+JSON.stringify(h02Initial));
+  assert(Number.isFinite(h02Initial.start)&&h02Initial.end>h02Initial.start,"Original work scroll trigger missing");
+  const seekWork=async p=>{await page.evaluate(y=>scrollTo(0,y),h02Initial.start+(h02Initial.end-h02Initial.start)*p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector("#work-section").dataset.h02Progress)-p)<.035,p,{timeout:15000});await page.waitForTimeout(700);return page.evaluate(()=>{const s=document.querySelector("#work-section"),a=s.querySelector(".h02-live-edge rect"),plane=getComputedStyle(s.firstElementChild,"::before");return {p:Number(s.dataset.h02Progress),offset:Number(a.getAttribute("stroke-dashoffset")),plane:plane.transform,overflow:document.documentElement.scrollWidth>innerWidth+2}})};
+  const first=await seekWork(.025);await page.screenshot({path:`qa-v08/${name}-${lang}-${width}-glass-portfolio.png`});
+  const advance=await seekWork(.19),back=await seekWork(.025);
+  assert(advance.offset<first.offset-50&&advance.plane!==first.plane&&Math.abs(back.offset-first.offset)<55&&!advance.overflow,"H02 scroll and reverse: "+JSON.stringify({first,advance,back}));
+ }
  const service=await page.locator(".atz-service-kinetic").evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,height:el.offsetHeight}));
  await page.evaluate(y=>window.scrollTo(0,y),service.top+900*3);
  await page.waitForTimeout(1800);

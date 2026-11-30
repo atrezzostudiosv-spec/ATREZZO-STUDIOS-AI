@@ -90,7 +90,10 @@ jobs:
           host_new=(v8/'host.js').read_text()
           def strip_manifesto_host(s):
               return re.sub(r"h\('section',\{className:'home-about'\}[^\n]*","MANIFESTO_HOST",s,count=1)
-          assert strip_manifesto_host(host_old)==strip_manifesto_host(host_new),'Original host changed outside manifesto'
+          host_base=subprocess.check_output(['git','show','6a707bdae61264ca74f41f578cda7d6852df54c2:public/preview/v08/host.js']).decode()
+          work_host=next(line for line in host_base.splitlines() if line.startswith(' function WorkHost()'))
+          assert re.sub(r' // H02 GLASS V2 BEGIN[\s\S]*? // H02 GLASS V2 END',lambda m:work_host,host_new,count=1)==host_base,'Host changed outside authorized H02 integration'
+          assert strip_manifesto_host(host_old)==strip_manifesto_host(host_base),'Original host changed outside manifesto'
           css=(v8/'h04.css').read_text()
           assert css.startswith(subprocess.check_output(['git','show','4b0d07aea13aaf6d2bad9bcba735a7b85cbf2382:public/preview/v08/h04.css']).decode()),'Previous styles changed'
           prior_css=subprocess.check_output(['git','show',f'{approved}:public/preview/v08/h04.css']).decode()

@@ -71,7 +71,50 @@
  const config=JSON.parse(document.getElementById('atz-work-config').textContent);
  globalThis.__ATZ_WORK_PROJECTS=config.projects;globalThis.__ATZ_WORK_COPY=config.copy;
  class WorkBoundary extends React.Component {constructor(p){super(p);this.state={failed:false}}static getDerivedStateFromError(){return {failed:true}}componentDidCatch(err){console.error('Selected Work:',err);workFallback.hidden=false;workMount.hidden=true;requestAnimationFrame(()=>ScrollTrigger.refresh())}render(){return this.state.failed?null:this.props.children}}
- function WorkHost(){const Work=e.i(28236).default;React.useEffect(()=>{workFallback.hidden=true;return()=>{workFallback.hidden=false}},[]);return h(Work)}
+ // H02 GLASS V2 BEGIN — original Work geometry/tween source remains unmodified.
+ function WorkHost(){
+  const Work=e.i(28236).default;
+  React.useEffect(()=>{
+   workFallback.hidden=true;
+   const scene=workMount.querySelector('#work-section');
+   const ticker=e.i(89970).default.ticker;
+   if(!scene){return()=>{workFallback.hidden=false}}
+   const media=matchMedia('(prefers-reduced-motion: reduce)'), ns='http://www.w3.org/2000/svg';
+   const intro=scene.querySelector('.atz-work-intro .title-block');
+   const note=document.createElement('p');note.className='h02-intro-note';
+   note.textContent=t('A selection of real projects that showcase our work.','Una selección de proyectos reales que muestran nuestro trabajo.');
+   if(intro)intro.insertBefore(note,intro.lastElementChild);
+   const edges=[...scene.querySelectorAll('.js-work-card-inner>div:has(>.atz-project-image)')].map((card,i)=>{
+    const svg=document.createElementNS(ns,'svg');svg.setAttribute('class','h02-live-edge');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('preserveAspectRatio','none');
+    const paths=[];
+    for(const [kind,color,width,dash] of [['glow','#ac5cff',7,'85 915'],['core','#ddbcff',2.2,'55 945'],['spark','#f9edff',2.8,'10 990'],['glow','#4d8cff',7,'80 920'],['core','#a8ccff',2.2,'50 950'],['spark','#eff9ff',2.8,'10 990']]){
+     const line=document.createElementNS(ns,'rect');line.setAttribute('class','h02-edge-'+kind);line.setAttribute('fill','none');line.setAttribute('stroke',color);line.setAttribute('stroke-width',String(width));line.setAttribute('stroke-linecap','round');line.setAttribute('pathLength','1000');line.setAttribute('stroke-dasharray',dash);svg.append(line);paths.push(line);
+    }
+    card.append(svg);return {card,svg,paths,i,w:0,h:0};
+   });
+   let trigger=null,last=-1,mode='',visible=false;
+   const size=edge=>{const w=edge.card.clientWidth,h=edge.card.clientHeight;if(!w||!h||w===edge.w&&h===edge.h)return;edge.w=w;edge.h=h;const rx=Math.max(0,parseFloat(getComputedStyle(edge.card).borderRadius)-2);edge.svg.setAttribute('viewBox','0 0 '+w+' '+h);edge.paths.forEach(p=>{p.setAttribute('x','2');p.setAttribute('y','2');p.setAttribute('width',String(w-4));p.setAttribute('height',String(h-4));p.setAttribute('rx',String(rx));});};
+   const ro=new ResizeObserver(()=>edges.forEach(size));edges.forEach(x=>{ro.observe(x.card);size(x)});
+   const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false},{rootMargin:'100px'});io.observe(scene);
+   const clamp=v=>Math.max(0,Math.min(1,v));
+   const render=(force=false)=>{
+    if(!force&&!visible)return;
+    const mobile=innerWidth<768,newMode=mobile?'mobile':'desktop';if(newMode!==mode){mode=newMode;trigger=null;last=-1;}
+    if(!mobile&&!trigger)trigger=ScrollTrigger.getAll().find(x=>x.trigger===scene);
+    const rect=scene.getBoundingClientRect();
+    const p=media.matches?0:mobile?clamp(-rect.top/Math.max(1,rect.height-innerHeight)):clamp(trigger?.progress||0);
+    if(trigger){scene.dataset.h02Start=String(trigger.start);scene.dataset.h02End=String(trigger.end)}
+    if(!force&&Math.abs(p-last)<.00015)return;last=p;
+    scene.dataset.h02Progress=p.toFixed(5);scene.style.setProperty('--h02-progress',p.toFixed(5));
+    edges.forEach(({paths,i})=>paths.forEach((path,j)=>{const trail=[0,12,42,0,12,42][j],offset=-(265+(j>=3?500:0)+i*118+p*1500+trail);path.setAttribute('stroke-dashoffset',offset.toFixed(2));}));
+   };
+   const tick=()=>render();const change=()=>render(true);
+   ticker.add(tick);media.addEventListener('change',change);render(true);
+   return()=>{ticker.remove(tick);ro.disconnect();io.disconnect();media.removeEventListener('change',change);edges.forEach(x=>x.svg.remove());note.remove();scene.style.removeProperty('--h02-progress');delete scene.dataset.h02Progress;delete scene.dataset.h02Start;delete scene.dataset.h02End;workFallback.hidden=false};
+  },[]);
+  return h(Work);
+ }
+ // H02 GLASS V2 END
  const mount=document.getElementById('experience');
  const fallback=mount.innerHTML;
  function fail(err){console.error('ATREZZO preview:',err);document.documentElement.classList.remove('motion-active');document.documentElement.style.overflow='';document.body.style.overflow='';document.getElementById('preview-state').textContent=t('WebGL preview unavailable · accessible content retained','Vista WebGL no disponible · contenido accesible conservado');try{root?.unmount()}catch{};mount.innerHTML=fallback;document.getElementById('keyfacts-section').style.marginTop='';}
