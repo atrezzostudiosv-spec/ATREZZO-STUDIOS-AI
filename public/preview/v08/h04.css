@@ -310,19 +310,18 @@ body.h07-continuous>#footer.h07-footer{z-index:2;background:linear-gradient(180d
 #footer .h07-email{font-size:clamp(12px,1vw,15px);overflow-wrap:anywhere;max-width:100%}
 #contact .h07-preview-label{font-size:12px;overflow-wrap:anywhere}
 
-/* ATREZZO Typography System V1.0 — owner approved, local OFL assets.
+/* ATREZZO Typography System V1.1 — Inter + original monospace — owner approved, local OFL assets.
    Scope: V08 presentation only. No changes to original animation geometry or engines. */
-@font-face{font-family:"Jost";src:url("./fonts/Jost-Variable.ttf") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}
 @font-face{font-family:"Inter";src:url("./fonts/InterVariable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
-:root{--atz-heading-font:"Jost",Arial,Helvetica,sans-serif;--atz-body-font:"Inter",Arial,Helvetica,sans-serif;--atz-accent-font:ui-monospace,SFMono-Regular,Consolas,monospace;--font-neue:var(--atz-body-font);--font-familjen:var(--atz-heading-font);--font-martian:var(--atz-accent-font);--font-ppeditorial:var(--atz-heading-font)}
+:root{--atz-heading-font:"Inter",Arial,Helvetica,sans-serif;--atz-body-font:"Inter",Arial,Helvetica,sans-serif;--atz-accent-font:ui-monospace,SFMono-Regular,Consolas,monospace;--font-neue:var(--atz-body-font);--font-familjen:var(--atz-heading-font);--font-martian:var(--atz-accent-font);--font-ppeditorial:var(--atz-heading-font)}
 html,body{font-family:var(--atz-body-font);font-weight:400}
 #site-main :is(.atz-motion-v1,.atz-mi,.atz-ty),#private-nav,#footer{font-family:var(--atz-body-font)}
-#site-main :is(h1,h2),#private-nav :is(h1,h2){font-family:var(--atz-heading-font)!important;font-weight:400;letter-spacing:-.028em;line-height:1.06}
+#site-main :is(h1,h2),#private-nav :is(h1,h2){font-family:var(--atz-heading-font)!important;font-weight:500;letter-spacing:-.028em;line-height:1.06}
 #site-main h3,#private-nav h3,#private-nav .atz-nav-dialog-links strong{font-family:var(--atz-heading-font)!important;font-weight:500;letter-spacing:-.018em;line-height:1.1}
-#site-main :is(.hero-title,.manifesto-title,#atz-services-heading,#h04-heading,#h05-title,#h06-title,#h07-title),#site-main .atz-work-sequence :is(.title-block h2,.atz-work-end-title),#site-main .atz-work-bridge h2,#site-main .atz-work-fallback h2{font-family:var(--atz-heading-font)!important;font-weight:400;letter-spacing:-.028em;line-height:1.06}
+#site-main :is(.hero-title,.manifesto-title,#atz-services-heading,#h04-heading,#h05-title,#h06-title,#h07-title),#site-main .atz-work-sequence :is(.title-block h2,.atz-work-end-title),#site-main .atz-work-bridge h2,#site-main .atz-work-fallback h2{font-family:var(--atz-heading-font)!important;font-weight:500;letter-spacing:-.028em;line-height:1.06}
 #site-main .atz-work-bridge h2,#site-main .atz-work-sequence .atz-work-end-title{line-height:1.15;letter-spacing:-.018em;max-width:17ch}
 #site-main :is(.atz-v07-offers .atz-v07-copy h3,.atz-service-kinetic .svc-card h3,#method [data-am-journey-step] h3,.atz-work-sequence .js-work-card-inner h3){font-family:var(--atz-heading-font)!important;font-weight:500;letter-spacing:-.018em;line-height:1.1}
-#vision-section .mrquee-text,#site-main .atz-service-kinetic .mrquee-text{font-family:var(--atz-heading-font)!important;font-weight:400;letter-spacing:-.018em}
+#vision-section .mrquee-text,#site-main .atz-service-kinetic .mrquee-text{font-family:var(--atz-heading-font)!important;font-weight:500;letter-spacing:-.018em}
 #site-main :is(p,.mi-cta,.atz-work-link,.studio-cta,.atz-market),#private-nav :is(a,button),#footer :is(a,p){font-family:var(--atz-body-font)}
 #site-main :is(.mi-cta,.atz-work-link,.studio-cta),#private-nav :is(a,button),#footer a{font-weight:500}
 #site-main :is(.eyebrow,.am-small,.h04-chapter-count,.h04-board-top,.h04-board-bottom,.h04-browserbar,.h04-pagehead,.h04-pagefoot,.h04-mini,.h04-wire-annotation,.h04-palette,.h06-note,.h06-signature,.h07-index,.atz-study-caption),#footer .h07-footer-label{font-family:var(--atz-accent-font);font-weight:400}
@@ -330,8 +329,10 @@ html,body{font-family:var(--atz-body-font);font-weight:400}
 #site-main #method .h04-mini-actions span{font-family:var(--atz-body-font)}
 #site-main #method [data-am-journey-counter]{font-family:var(--atz-heading-font)}
 #site-main #creative .h05-graph,#site-main #studio .h06-graph{font-family:var(--atz-body-font)}
-#site-main #studio .h06-piece--title{font-family:var(--atz-heading-font);font-weight:400}
+#site-main #studio .h06-piece--title{font-family:var(--atz-heading-font);font-weight:500}
 #site-main .atz-service-copy p.atz-service-price{font-family:var(--atz-heading-font);font-weight:400;letter-spacing:-.02em}
+/* Reserve the stronger editorial weight for the closing commercial headline. */
+#site-main #h07-title{font-weight:700;letter-spacing:-.035em}
 @media(max-width:767px){
  #site-main :is(.hero-title,.manifesto-title,#atz-services-heading,#h04-heading,#h05-title,#h06-title,#h07-title){letter-spacing:-.024em;line-height:1.08}
  #site-main .atz-work-bridge h2,#site-main .atz-work-sequence .atz-work-end-title{line-height:1.15;max-width:16ch}
