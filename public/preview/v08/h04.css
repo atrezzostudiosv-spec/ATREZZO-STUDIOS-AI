@@ -369,3 +369,34 @@ html,body{font-family:var(--atz-body-font);font-weight:400}
  #hero-section .manifesto-line--accent{font-size:.996em;white-space:normal}
  #site-main #hero-section .home-about #s2-text>p{width:min(100%,34ch);margin-left:auto}
 }
+
+/* H02 Glass Portfolio V1.0 — approved composition, existing Work engine untouched.
+   Glass is applied to the existing card containing the project image and copy, not the motion wrapper. */
+#keyfacts-section.atz-work-shell .atz-work-sequence{background:radial-gradient(ellipse at 75% 45%,#22134340 0%,transparent 62%),#090812}
+#keyfacts-section .atz-work-sequence :is(.atz-work-intro,.js-work-card){background:transparent}
+#keyfacts-section .js-work-card:has(.atz-project-image) .js-card-line,
+#keyfacts-section .js-work-card:has(.atz-project-image) .js-card-line-horizontal{opacity:.3}
+#keyfacts-section .js-work-card-inner:has(.atz-project-image){padding-inline:clamp(16px,2.4vw,48px)}
+#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image),
+#keyfacts-section .atz-work-static-grid article{isolation:isolate;position:relative;min-width:0;padding:0!important;overflow:hidden;border:1px solid #ac8af080;border-radius:20px;background:linear-gradient(135deg,#26263a95,#0d0e18e6 52%,#1d1732d9);box-shadow:0 20px 60px #0006,inset 0 0 24px #a284e30b,0 0 24px #8f53ec12;backdrop-filter:blur(16px);transition:border-color .4s,box-shadow .4s;max-height:none}
+#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image)::before,
+#keyfacts-section .atz-work-static-grid article::before{content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 32% 1px at 76% 0%,#e0c3ff 0%,#ad74f5 42%,transparent 100%),radial-gradient(ellipse 28% 2px at 28% 100%,#e5cbff 0%,#a65eff 38%,transparent 100%);box-shadow:inset 0 1px 0 #c4a4ff38,inset 0 -1px 0 #c4a4ff40}
+#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image):is(:hover,:focus-within),
+#keyfacts-section .atz-work-static-grid article:is(:hover,:focus-within){border-color:#c3a0ffe0;box-shadow:0 22px 65px #0008,0 0 32px #8e51f334,inset 0 0 22px #b084fb12}
+#keyfacts-section .atz-project-image{aspect-ratio:16/9;max-height:none;border:0;border-radius:0;box-shadow:none;background:#151523}
+#keyfacts-section .atz-work-image{object-fit:cover}
+#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image)>div{margin:0;padding:clamp(18px,2.2vw,40px);background:linear-gradient(145deg,#171824a6,#10111bd9 65%,#281b3f55)}
+#keyfacts-section .js-work-card-inner .content-top{gap:clamp(12px,1vw,20px)}
+#keyfacts-section .js-work-card-inner .content-top::before{content:"";display:block;width:46px;height:2px;background:#b967ef}
+#keyfacts-section .js-work-card-inner .content-top h3{font-size:clamp(27px,2.6vw,46px);line-height:1.08;letter-spacing:-.03em}
+#keyfacts-section .js-work-card-inner .content-top>div:last-child{gap:12px;align-items:flex-end}
+#keyfacts-section .js-work-card-inner .content-top p{max-width:29ch;font-size:clamp(12px,1.05vw,16px);line-height:1.45}
+#keyfacts-section .js-work-card-inner .content-top .atz-work-link{white-space:nowrap;flex-shrink:0}
+#keyfacts-section .atz-work-static-grid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:0;background:#151523}
+#keyfacts-section .atz-work-static-grid :is(h3,p){margin-inline:24px}
+#keyfacts-section .atz-work-static-grid h3{font-size:clamp(27px,3vw,44px);line-height:1.1;margin-top:24px}
+#keyfacts-section .atz-work-static-grid article>.atz-work-link{margin:0 24px 24px}
+@media(min-width:768px) and (max-width:1100px){#keyfacts-section .js-work-card-inner .content-top>div:last-child{flex-direction:column;align-items:flex-start}}
+@media(max-height:700px) and (min-width:768px){#keyfacts-section .atz-project-image{max-height:46svh}#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image)>div{padding:16px 22px}#keyfacts-section .js-work-card-inner .content-top h3{font-size:clamp(25px,2.7vw,37px)}}
+@media(max-width:767px){#keyfacts-section .js-work-card-inner:has(.atz-project-image){padding-inline:0}#keyfacts-section .js-work-card:has(.atz-project-image){margin-bottom:28px}#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image),#keyfacts-section .atz-work-static-grid article{border-radius:14px}#keyfacts-section .js-work-card-inner .content-top>div:last-child{align-items:flex-start;gap:12px}#keyfacts-section .js-work-card-inner .content-top h3{font-size:clamp(26px,7vw,38px)}}
+@media(prefers-reduced-motion:reduce){#keyfacts-section .js-work-card-inner>div:has(>.atz-project-image),#keyfacts-section .atz-work-static-grid article{transition:none}}
