@@ -98,12 +98,12 @@
    const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false},{rootMargin:'100px'});io.observe(scene);
    const clamp=v=>Math.max(0,Math.min(1,v));
    const render=(force=false)=>{
-    if(!force&&!visible)return;
     const mobile=innerWidth<768,newMode=mobile?'mobile':'desktop';if(newMode!==mode){mode=newMode;trigger=null;last=-1;}
     if(!mobile&&!trigger)trigger=ScrollTrigger.getAll().find(x=>x.trigger===scene);
+    if(trigger){const start=String(trigger.start),end=String(trigger.end);if(scene.dataset.h02Start!==start)scene.dataset.h02Start=start;if(scene.dataset.h02End!==end)scene.dataset.h02End=end;}
+    if(!force&&!visible)return;
     const rect=scene.getBoundingClientRect();
     const p=media.matches?0:mobile?clamp(-rect.top/Math.max(1,rect.height-innerHeight)):clamp(trigger?.progress||0);
-    if(trigger){scene.dataset.h02Start=String(trigger.start);scene.dataset.h02End=String(trigger.end)}
     if(!force&&Math.abs(p-last)<.00015)return;last=p;
     scene.dataset.h02Progress=p.toFixed(5);scene.style.setProperty('--h02-progress',p.toFixed(5));
     edges.forEach(({paths,i})=>paths.forEach((path,j)=>{const trail=[0,12,42,0,12,42][j],offset=-(265+(j>=3?500:0)+i*118+p*1500+trail);path.setAttribute('stroke-dashoffset',offset.toFixed(2));}));

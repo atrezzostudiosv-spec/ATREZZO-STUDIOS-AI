@@ -55,6 +55,7 @@ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]].filter(([na
  const menu=page.locator("[data-azn1-menu-trigger]");await menu.click();await page.waitForFunction(()=>document.querySelector("[data-azn1-menu-trigger]").getAttribute("aria-expanded")==="true");
  await page.keyboard.press("Escape");await page.waitForFunction(()=>document.querySelector("[data-azn1-menu-trigger]").getAttribute("aria-expanded")==="false");
  await page.waitForTimeout(900);
+ if(width>=768)await page.waitForFunction(()=>{const s=document.querySelector('#work-section');return Number(s.dataset.h02End)>Number(s.dataset.h02Start)},{},{timeout:20000});
  const h02Initial=await page.evaluate(()=>{const s=document.querySelector("#work-section"),cards=[...s.querySelectorAll(".h02-live-edge")],intro=s.querySelector(".atz-work-intro"),first=s.querySelector(".js-work-card:has(.atz-project-image)");return {edges:cards.length,paths:cards.map(c=>c.querySelectorAll("rect").length),intro:intro.offsetWidth/innerWidth,first:first.offsetWidth/innerWidth,note:!!intro.querySelector(".h02-intro-note"),start:Number(s.dataset.h02Start),end:Number(s.dataset.h02End)}});
  assert(h02Initial.edges===3&&h02Initial.paths.every(n=>n===6)&&h02Initial.note,"H02 perimeter missing");
  if(width>=768){
