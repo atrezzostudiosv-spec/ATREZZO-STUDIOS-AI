@@ -120,7 +120,8 @@
    };
    const endFrame=makeFrame('end','h3',globalThis.__ATZ_WORK_COPY.end);
    const nextFrame=makeFrame('next','h2',globalThis.__ATZ_WORK_COPY.bridge,'03 / ATREZZO');
-   scene.append(field,film);
+   // Keep the original first and last children for the responsive layout rules.
+   const originalLast=scene.lastElementChild;scene.insertBefore(field,originalLast);scene.insertBefore(film,originalLast);
    const trackLayer=scene.firstElementChild,originalEnd=scene.querySelector('.js-work-card:has(.atz-work-end-title) .js-work-card-inner'),originalBridge=scene.querySelector('.atz-work-bridge');
    const setFrame=(frame,alpha)=>{
     frame.toggleAttribute('data-visible',alpha>.001);frame.toggleAttribute('data-interactive',alpha>.55);
