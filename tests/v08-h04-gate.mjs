@@ -213,6 +213,10 @@ console.log("H03 PASS",JSON.stringify({name,lang,width,expressEnergy:express.ene
  await closingCTA.press("Enter");await page.waitForTimeout(500);
  assert(await page.locator("#h07-contact-preview").isVisible());
  assert.equal(await page.evaluate(()=>location.hash),"#h07-contact-preview");
+ const footerState=await page.evaluate(()=>{const f=document.querySelector("#footer"),m=f.querySelector(".h07-footer-main"),b=f.querySelector(".h07-footer-bottom"),s=getComputedStyle(f),inner=f.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);return {inner,main:m.getBoundingClientRect().width,bottom:b.getBoundingClientRect().width,links:[...f.querySelectorAll(".h07-social")].map(a=>({href:a.getAttribute("href"),target:a.target,rel:a.rel})),overflow:document.documentElement.scrollWidth>innerWidth+2,text:f.textContent};});
+ assert(Math.abs(footerState.main-footerState.inner)<3&&Math.abs(footerState.bottom-footerState.inner)<3&&!footerState.overflow,"Footer must fill content width: "+JSON.stringify(footerState));
+ assert.deepEqual(footerState.links.map(a=>a.href),["https://www.instagram.com/atrezzostudios/","https://www.facebook.com/atrezzostudios"]);
+ assert(footerState.links.every(a=>a.target==="_blank"&&a.rel.includes("noopener"))&&!/contact details will be connected|datos de contacto se conectarán/.test(footerState.text),"Footer social links and copy");
  await page.screenshot({path:`qa-v08/${name}-${lang}-${width}-footer.png`});
  console.log("H07 PASS",JSON.stringify({name,lang,width,enter,through,nearEnd,atEnd,returning}));
 
