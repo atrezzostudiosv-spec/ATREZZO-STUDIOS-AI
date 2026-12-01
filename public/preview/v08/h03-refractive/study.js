@@ -1,0 +1,1 @@
+const symbol=document.getElementById('symbol'),buttons=[...document.querySelectorAll('[data-frame]')];for(const b of buttons)b.addEventListener('click',()=>{symbol.src='frame-'+b.dataset.frame+'.svg';for(const other of buttons)other.setAttribute('aria-pressed',String(other===b))});
