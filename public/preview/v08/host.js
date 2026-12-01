@@ -91,13 +91,13 @@
     const paths=[],gradients=[];
     // Each light is a continuous radial falloff painted directly on the same
     // rounded vector contour. No dashed segments, raster filters or hard ends.
-    for(const [color,j] of [['#bc83ff',0],['#76b5ff',1]]){
+    for(const [color,j] of [['#c595ff',0],['#94baff',1]]){
      const pair=[];
-     for(const [kind,width,alpha] of [['glow',4.2,.36],['core',1.25,.95]]){
+     for(const [kind,width,alpha] of [['glow',7.0,.62],['core',1.6,1]]){
       const id='h02-light-'+i+'-'+j+'-'+kind;
       const gradient=document.createElementNS(ns,'radialGradient');gradient.setAttribute('id',id);gradient.setAttribute('gradientUnits','userSpaceOnUse');
-      for(const [offset,opacity] of [[0,alpha],[.18,alpha*.88],[.42,alpha*.46],[.72,alpha*.12],[1,0]]){
-       const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',String(offset));stop.setAttribute('stop-color',kind==='core'&&offset===0?'#f0e7ff':color);stop.setAttribute('stop-opacity',String(opacity));gradient.append(stop);
+      for(const [offset,opacity] of [[0,alpha],[.18,alpha*.94],[.42,alpha*.52],[.72,alpha*.14],[1,0]]){
+       const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',String(offset));stop.setAttribute('stop-color',kind==='core'&&offset<=.18?'#f7eeff':color);stop.setAttribute('stop-opacity',String(opacity));gradient.append(stop);
       }
       defs.append(gradient);pair.push({gradient,kind});
       const line=document.createElementNS(ns,'rect');line.setAttribute('class','h02-edge-'+kind);line.setAttribute('fill','none');line.setAttribute('stroke','url(#'+id+')');line.setAttribute('stroke-width',String(width));svg.append(line);paths.push(line);
@@ -157,7 +157,7 @@
     edge.svg.setAttribute('viewBox','0 0 '+w+' '+h);
     [edge.geometry,...edge.paths].forEach(p=>{p.setAttribute('x','1.5');p.setAttribute('y','1.5');p.setAttribute('width',String(w-3));p.setAttribute('height',String(h-3));p.setAttribute('rx',String(rx));});
     edge.length=edge.geometry.getTotalLength();
-    edge.gradients.flat().forEach(({gradient,kind})=>gradient.setAttribute('r',String(Math.min(64,Math.max(28,w*.073))*(kind==='glow'?1:.72))));
+    edge.gradients.flat().forEach(({gradient,kind})=>gradient.setAttribute('r',String(Math.min(80,Math.max(32,w*.085))*(kind==='glow'?1:.76))));
     position(edge,Math.max(0,last));
    };
    const ro=new ResizeObserver(()=>edges.forEach(size));edges.forEach(x=>{ro.observe(x.card);size(x)});
