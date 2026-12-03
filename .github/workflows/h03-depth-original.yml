@@ -1,0 +1,61 @@
+name: H03 — Atmospheric Depth original baseline
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'vendor/atmospheric-depth-gallery/**'
+      - '.github/workflows/h03-depth-original.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover pinned reference for transient test
+        run: |
+          git init "$RUNNER_TEMP/depth-original"
+          git -C "$RUNNER_TEMP/depth-original" remote add origin https://github.com/houmahani/codrops-depth-gallery.git
+          git -C "$RUNNER_TEMP/depth-original" fetch --depth=1 origin 28190e0920df887f069524c3863db397af34c1c8
+          git -C "$RUNNER_TEMP/depth-original" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/depth-original" rev-parse HEAD)" = "28190e0920df887f069524c3863db397af34c1c8"
+      - name: Verify identical source and reference assets
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os, hashlib
+          root=pathlib.Path('vendor/atmospheric-depth-gallery')
+          upstream=pathlib.Path(os.environ['RUNNER_TEMP'])/'depth-original'
+          m=json.loads((root/'manifest.json').read_text())
+          def oid(b):
+              return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+          for f in m['source_blobs']:
+              p=f['path']; a=(root/'original'/p).read_bytes(); b=(upstream/p).read_bytes()
+              assert a==b and oid(a)==f['sha'],p
+          for f in m['reference_assets']:
+              assert oid((upstream/f['path']).read_bytes())==f['sha'],f['path']
+          print('Exact original source and reference texture hashes verified.')
+          PY
+      - name: Compile exact original with lockfile
+        run: |
+          cd "$RUNNER_TEMP/depth-original"
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code
+      - name: Install browser harness outside original source
+        run: |
+          mkdir -p "$RUNNER_TEMP/depth-qa"
+          cd "$RUNNER_TEMP/depth-qa"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Original runtime smoke test
+        run: |
+          cp vendor/atmospheric-depth-gallery/verify-runtime.mjs "$RUNNER_TEMP/depth-qa/"
+          cd "$RUNNER_TEMP/depth-original"
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/depth-preview.log" 2>&1 &
+          cd "$RUNNER_TEMP/depth-qa"
+          node verify-runtime.mjs

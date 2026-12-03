@@ -1,0 +1,187 @@
+{
+  "component": "Atmospheric Depth Gallery",
+  "status": "external source, validation pending; no ATZ ID assigned",
+  "upstream": {
+    "repository": "https://github.com/houmahani/codrops-depth-gallery",
+    "commit": "28190e0920df887f069524c3863db397af34c1c8",
+    "tree": "239cd57e2403c51db8e5266564acf901efbed745",
+    "demo": "https://tympanus.net/Tutorials/DepthGallery/",
+    "license": "MIT"
+  },
+  "source_blobs": [
+    {
+      "path": ".gitignore",
+      "sha": "a547bf36d8d11a4f89c59c144f24795749086dd1",
+      "bytes": 253
+    },
+    {
+      "path": ".prettierignore",
+      "sha": "de4d1f007dd195ea685034cbda7209013105044b",
+      "bytes": 18
+    },
+    {
+      "path": ".prettierrc.json",
+      "sha": "8486671742597a5e1eee4abf2787be5a8e83e4a0",
+      "bytes": 90
+    },
+    {
+      "path": "LICENSE",
+      "sha": "a106bb6950403e20f09e542342280b77411b9300",
+      "bytes": 1094
+    },
+    {
+      "path": "README.md",
+      "sha": "671c25c218a0fd528d9e6fa37f4e2b4b080561b5",
+      "bytes": 1391
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha": "17255ed79babf5b6a2f63e3b237a7972021badbb",
+      "bytes": 309
+    },
+    {
+      "path": "index.html",
+      "sha": "86b49ad4badbd082fb55698bd92799d1740f4d97",
+      "bytes": 2099
+    },
+    {
+      "path": "package-lock.json",
+      "sha": "568ec2d7ba2ef93a0ca2dc46b0771a1f546f7429",
+      "bytes": 67355
+    },
+    {
+      "path": "package.json",
+      "sha": "bc08026ad4e28ef4de5addb68ae5356691c4b23c",
+      "bytes": 978
+    },
+    {
+      "path": "src/Experience/Background/index.js",
+      "sha": "684802a8f388e03faa7e535c1e3c7856db80da57",
+      "bytes": 6583
+    },
+    {
+      "path": "src/Experience/Background/shaders/fragment.glsl",
+      "sha": "055a6672ddf3475a4e1ef041ebdab5b958095c2c",
+      "bytes": 1639
+    },
+    {
+      "path": "src/Experience/Background/shaders/vertex.glsl",
+      "sha": "58a95768cd77f101f90ce61bde11f7e0332f388c",
+      "bytes": 92
+    },
+    {
+      "path": "src/Experience/Debug.js",
+      "sha": "fef7fc575be03f9c0ea62d27c94f3cfecf2b3cf4",
+      "bytes": 1289
+    },
+    {
+      "path": "src/Experience/Engine.js",
+      "sha": "693072629626068b2f92db86f1ba56ad5f4cea3e",
+      "bytes": 5507
+    },
+    {
+      "path": "src/Experience/Gallery.js",
+      "sha": "e37d18b493b98aa3574b0cce3f6931e30df0e326",
+      "bytes": 15176
+    },
+    {
+      "path": "src/Experience/Label.js",
+      "sha": "9613006116d4a8d255d3f6a7343ee7ff8fa7056f",
+      "bytes": 6527
+    },
+    {
+      "path": "src/Experience/Scroll.js",
+      "sha": "7afdbdb6393d7caa0530ddbab4a7eee2d80b60ea",
+      "bytes": 8547
+    },
+    {
+      "path": "src/Experience/Trail.js",
+      "sha": "7afee80ac743a974bcff1ca7a646dfdf30aba8ad",
+      "bytes": 5473
+    },
+    {
+      "path": "src/Experience/TrailController.js",
+      "sha": "b825eec4c11f7afa882e34faa3de3212015d5759",
+      "bytes": 12660
+    },
+    {
+      "path": "src/Experience/TrailHeadParticles.js",
+      "sha": "4335527d681a43e526f0c5312f271a7da988804c",
+      "bytes": 4670
+    },
+    {
+      "path": "src/Experience/index.js",
+      "sha": "81eef68bde24bef27e70d4660cb4a447dab37a79",
+      "bytes": 3217
+    },
+    {
+      "path": "src/css/base.css",
+      "sha": "3a11b4dd2df46843308faed05854731e702c367c",
+      "bytes": 4241
+    },
+    {
+      "path": "src/css/canvas.css",
+      "sha": "2b9cca2dcb34a84e42811a6d4751cccba06b69c7",
+      "bytes": 3955
+    },
+    {
+      "path": "src/data/galleryData.js",
+      "sha": "b46e5e31080eef2942c045b02b83f279d766ba31",
+      "bytes": 1805
+    },
+    {
+      "path": "src/main.js",
+      "sha": "a047c7129d96dd1d57ce2a789509f100114f01c3",
+      "bytes": 386
+    },
+    {
+      "path": "vite.config.js",
+      "sha": "4f882b335e6850290857ae4474d71ab83faa44a1",
+      "bytes": 286
+    }
+  ],
+  "reference_assets": [
+    {
+      "path": "src/assets/flower-01.webp",
+      "sha": "ec737f1eadb2ef2f7ae1ee21b5f99fda79690dcc",
+      "bytes": 52310,
+      "license": "Lummi; evaluation only, not vendored"
+    },
+    {
+      "path": "src/assets/flower-02.webp",
+      "sha": "d68a510142b9f41bf63fd3dcff67dbdf13bf6d7c",
+      "bytes": 38980,
+      "license": "Lummi; evaluation only, not vendored"
+    },
+    {
+      "path": "src/assets/flower-03.webp",
+      "sha": "118f86106c62a2533b13ecb11739d335ae2caae0",
+      "bytes": 41584,
+      "license": "Lummi; evaluation only, not vendored"
+    },
+    {
+      "path": "src/assets/flower-04.webp",
+      "sha": "9a9b27d29c1e3663676be5dd31ce217d5d1bc68e",
+      "bytes": 40938,
+      "license": "Lummi; evaluation only, not vendored"
+    },
+    {
+      "path": "src/assets/flower-05.webp",
+      "sha": "c4fa37f16c798d1d87ec0d94475c14e981f553e2",
+      "bytes": 28546,
+      "license": "Lummi; evaluation only, not vendored"
+    }
+  ],
+  "excluded": "resources/ (documentation media); src/assets/ (third-party reference images not redistributed)",
+  "dependencies": {
+    "node": "22 (>=22.12)",
+    "three": "0.183.0",
+    "tweakpane": "4.0.5",
+    "vite": "7.3.1",
+    "vite-plugin-glsl": "1.5.5"
+  },
+  "adaptation": "none",
+  "integration": "none",
+  "verified": "26 copied source blobs match upstream",
+  "pending": "CI build and runtime baseline; visual approval"
+}
