@@ -16,7 +16,7 @@ const problems=[]
 // Avoid testing an old Pages artifact while its new directory is being deployed.
 let deployed=false
 for(let attempt=0;attempt<30;attempt++){
- try{const response=await fetch(root+'index.html?qa='+rev+'-'+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(response.ok&&(await response.text()).includes('h03-sequence-v1')){deployed=true;break}}catch{}
+ try{const response=await fetch(root+'index.html?qa='+rev+'-'+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(response.ok&&(await response.text()).includes('h03-sequence-type-v2')){deployed=true;break}}catch{}
  await new Promise(resolve=>setTimeout(resolve,5000))
 }
 assert(deployed,'Colour-study revision not deployed')
@@ -48,7 +48,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert.equal(response.status(),200)
     await page.waitForFunction(()=>!document.body.classList.contains('loading')&&document.querySelector('.webgl')?.width>0&&document.querySelector('.velocity-visualizer'),{},{timeout:20000})
     await page.waitForTimeout(1000)
-    assert.equal(await page.locator('meta[name="atrezzo-study"]').getAttribute('content'),'h03-sequence-v1')
+    assert.equal(await page.locator('meta[name="atrezzo-study"]').getAttribute('content'),'h03-sequence-type-v2')
     assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).color),'rgb(245, 245, 250)')
     const readStars=()=>page.evaluate(async()=>{
       const {world}=await import('@/Experience/index.js')
@@ -65,6 +65,18 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       assert.equal(await page.locator('.plane-label-card__description').textContent(),labels[lang][index][1])
       assert(await page.locator('.plane-label-card__description').isVisible())
       assert(!(await page.locator('.plane-label-card__specs').isVisible()))
+      const typography=await page.evaluate(async()=>{
+        await document.fonts.load('500 21px Inter')
+        await document.fonts.load('400 13px Inter')
+        const title=getComputedStyle(document.querySelector('.plane-label-card__word'))
+        const body=getComputedStyle(document.querySelector('.plane-label-card__description'))
+        const index=getComputedStyle(document.querySelector('.plane-label-overlay__index'))
+        return {heading:title.fontFamily,weight:title.fontWeight,tracking:title.letterSpacing,body:body.fontFamily,bodyWeight:body.fontWeight,index:index.fontFamily,loaded:[...document.fonts].some(f=>f.family.replace(/"/g,'')==='Inter'&&f.status==='loaded')}
+      })
+      assert(typography.loaded && typography.heading.replace(/"/g,'').startsWith('Inter') && typography.body.replace(/"/g,'').startsWith('Inter'),JSON.stringify(typography))
+      assert.equal(typography.weight,'500')
+      assert.equal(typography.bodyWeight,'400')
+      assert(typography.index.includes('monospace'))
       const bounds=await page.evaluate(()=>{const canvas=document.querySelector('.webgl').getBoundingClientRect();const l=document.querySelector('.plane-label-overlay__left').getBoundingClientRect();const r=document.querySelector('.plane-label-overlay__right').getBoundingClientRect();return {canvasBottom:canvas.bottom,top:Math.min(l.top,r.top),bottom:Math.max(l.bottom,r.bottom),right:Math.max(l.right,r.right),left:Math.min(l.left,r.left),w:innerWidth,h:innerHeight,docked:matchMedia('(max-width:1100px), (max-aspect-ratio:3/2)').matches}})
       assert(bounds.left>=-1 && bounds.right<=bounds.w+1 && bounds.bottom<=bounds.h+1)
       if(bounds.docked)assert(bounds.top>=bounds.canvasBottom-1,'Caption overlaps canvas in compact layout')

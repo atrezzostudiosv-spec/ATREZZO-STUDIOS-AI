@@ -214,12 +214,10 @@
 
 
 /* Editorial captions are independent DOM, never embedded in the artwork. */
-@font-face {
-  font-family: ATREZZO Inter;
-  src: url('../../../fonts/InterVariable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
+/* V08 typography contract, sourced from ../h04.css and V07 services.css.
+   Font path adjusted only for this isolated preview directory. */
+@font-face{font-family:"Inter";src:url("../../../fonts/InterVariable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+:root{--atz-heading-font:"Inter",Arial,Helvetica,sans-serif;--atz-body-font:"Inter",Arial,Helvetica,sans-serif;--atz-accent-font:ui-monospace,SFMono-Regular,Consolas,monospace;--font-neue:var(--atz-body-font);--font-familjen:var(--atz-heading-font);--font-martian:var(--atz-accent-font);--font-ppeditorial:var(--atz-heading-font)}
 .plane-label-overlay--semantic .plane-label-overlay__left {
   left: max(2vw, 18px); top: 50%; transform: translateY(-50%);
   width: min(15vw, 210px);
@@ -230,27 +228,22 @@
 }
 .plane-label-overlay--semantic .plane-label-overlay__index {
   color: #c39af4;
-  font-size: 11px;
+  font: 400 11px/1.5 var(--atz-accent-font);
+  letter-spacing: .13em;
   font-variant-numeric: tabular-nums;
 }
 .plane-label-overlay--semantic .plane-label-card__word {
-  font-family: ATREZZO Inter, Arial, sans-serif;
-  font-size: clamp(17px, 1.65vw, 29px);
-  font-weight: 450;
-  letter-spacing: -.045em;
-  line-height: 1.14;
+  font: 500 clamp(19px, 2vw, 34px)/1.1 var(--atz-heading-font);
+  letter-spacing: -.018em;
   text-transform: none;
   white-space: normal;
   overflow-wrap: break-word;
 }
 .plane-label-card__description {
   margin: 0;
-  font-family: ATREZZO Inter, Arial, sans-serif;
-  font-size: clamp(13px, 1.05vw, 17px);
-  font-weight: 400;
-  line-height: 1.55;
+  font: 400 clamp(12px, 1.12vw, 17px)/1.55 var(--atz-body-font);
   text-transform: none;
-  letter-spacing: -.012em;
+  letter-spacing: normal;
   color: #e2d9f4;
 }
 .plane-label-overlay [hidden] { display: none !important; }
@@ -272,8 +265,12 @@
   }
   .plane-label-overlay--semantic .plane-label-overlay__left {grid-column:1; gap:7px;}
   .plane-label-overlay--semantic .plane-label-overlay__right {grid-column:2;}
-  .plane-label-overlay--semantic .plane-label-card__word {font-size: clamp(16px, 3.2vw, 25px);}
-  .plane-label-card__description {font-size: clamp(12px, 2.3vw, 15px); line-height:1.45;}
+  .plane-label-overlay--semantic .plane-label-card__word {font-size: clamp(19px, 2vw, 34px);}
+  .plane-label-card__description {font-size: clamp(12px, 1.12vw, 17px);}
+}
+@media (max-width: 767px) {
+  .plane-label-overlay--semantic .plane-label-card__word {font-size: 21px;}
+  .plane-label-card__description {font-size: 13px;}
 }
 @media (max-width: 420px) {
   :root { --atz-caption-band: clamp(190px, 30vh, 245px); }
@@ -284,8 +281,8 @@
 @media (prefers-reduced-motion: reduce) {.plane-label-overlay {transition:none;}}
 
 .sequence-frame {position:fixed;inset:18px 22px auto;z-index:1000;display:flex;align-items:center;gap:15px;pointer-events:none;font-size:10px;}
-.sequence-frame h1 {margin:0;font:500 11px/1.35 ATREZZO Inter,Arial,sans-serif;letter-spacing:.13em;}
+.sequence-frame h1 {margin:0;font:500 11px/1.35 var(--atz-heading-font);letter-spacing:.13em;}
 .sequence-frame h1 span {color:#c39af4;}
-.sequence-frame a {pointer-events:auto;}
+ .sequence-frame a {pointer-events:auto;font-family:var(--atz-body-font);font-weight:400;}
 .sequence-frame .sequence-credit {margin-left:auto;font-size:9px;opacity:.7;}
 @media(max-width:600px){.sequence-frame {inset:13px 15px auto;flex-wrap:wrap;gap:6px 12px}.sequence-frame .sequence-credit{flex:1 0 100%;margin-left:0;}}
