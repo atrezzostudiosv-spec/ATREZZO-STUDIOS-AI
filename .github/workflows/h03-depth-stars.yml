@@ -1,0 +1,55 @@
+name: H03 — ATREZZO ambient stars QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/h03-depth-atrezzo-v2/**'
+      - 'vendor/atmospheric-depth-gallery/verify-stars-study.mjs'
+      - '.github/workflows/h03-depth-stars.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stars-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify additive background scope
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          a=pathlib.Path('public/preview/v08/h03-depth-atrezzo')
+          b=pathlib.Path('public/preview/v08/h03-depth-atrezzo-v2')
+          changed='src/Experience/Background/index.js'
+          for path in (a/'src').rglob('*'):
+              if not path.is_file(): continue
+              p=path.relative_to(a)
+              if p.as_posix()==changed: continue
+              assert path.read_bytes()==(b/p).read_bytes(),str(p)
+          for path in (a/'loader').rglob('*'):
+              if path.is_file(): assert path.read_bytes()==(b/path.relative_to(a)).read_bytes()
+          assert (b/'src/Experience/Background/AmbientStars.js').exists()
+          print('Camera, scroll, gallery, images, palette, original shaders, CSS and loader unchanged.')
+          PY
+      - name: Install browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/depth-stars-qa"
+          cd "$RUNNER_TEMP/depth-stars-qa"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Test deployed preview
+        run: |
+          cp vendor/atmospheric-depth-gallery/verify-stars-study.mjs "$RUNNER_TEMP/depth-stars-qa/"
+          cd "$RUNNER_TEMP/depth-stars-qa"
+          QA_OUTPUT="$RUNNER_TEMP/depth-stars-evidence" node verify-stars-study.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h03-stars-study-evidence
+          path: ${{ runner.temp }}/depth-stars-evidence/
+          if-no-files-found: warn
+          retention-days: 7
