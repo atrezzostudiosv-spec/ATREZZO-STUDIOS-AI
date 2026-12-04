@@ -1,0 +1,60 @@
+name: H03 — ATREZZO six-principle sequence QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/h03-depth-sequence/**'
+      - 'vendor/atmospheric-depth-gallery/verify-sequence.mjs'
+      - '.github/workflows/h03-depth-sequence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sequence-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify protected motion and all six concept assets
+        run: |
+          python3 - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          a=pathlib.Path('public/preview/v08/h03-depth-piece01')
+          b=pathlib.Path('public/preview/v08/h03-depth-sequence')
+          changed={'src/data/galleryData.js','src/css/canvas.css'}
+          for path in (a/'src').rglob('*'):
+              if not path.is_file(): continue
+              p=path.relative_to(a)
+              if p.as_posix() in changed: continue
+              assert path.read_bytes()==(b/p).read_bytes(),str(p)
+          for path in (a/'loader').rglob('*'):
+              if path.is_file(): assert path.read_bytes()==(b/path.relative_to(a)).read_bytes()
+          files=list((b/'assets').glob('*.svg'))
+          assert len(files)==6
+          for p in files:
+              root=ET.parse(p).getroot()
+              assert root.attrib['width']=='960' and root.attrib['height']=='1200',str(p)
+          assert (a/'assets/business-first.svg').read_bytes()==(b/'assets/business-first.svg').read_bytes()
+          print('Six SVG prototypes; original motion, stars, labels engine and shaders preserved.')
+          PY
+      - name: Install browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/depth-sequence-qa"
+          cd "$RUNNER_TEMP/depth-sequence-qa"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Test deployed preview
+        run: |
+          cp vendor/atmospheric-depth-gallery/verify-sequence.mjs "$RUNNER_TEMP/depth-sequence-qa/"
+          cd "$RUNNER_TEMP/depth-sequence-qa"
+          QA_OUTPUT="$RUNNER_TEMP/depth-sequence-evidence" node verify-sequence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h03-sequence-study-evidence
+          path: ${{ runner.temp }}/depth-sequence-evidence/
+          if-no-files-found: warn
+          retention-days: 7
