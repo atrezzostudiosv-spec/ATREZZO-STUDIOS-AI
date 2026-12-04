@@ -1,0 +1,289 @@
+.webgl {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 0;
+}
+
+.debug-pane {
+  position: fixed;
+  right: 1rem;
+  top: 4rem;
+  z-index: 2000;
+}
+
+.fps-stats {
+  position: fixed !important;
+  left: max(1.5rem, env(safe-area-inset-left)) !important;
+  top: max(3.5rem, env(safe-area-inset-top)) !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: 2000 !important;
+  pointer-events: none;
+}
+
+@media (max-width: 53em) {
+  .debug-pane {
+    top: auto;
+    right: max(1.2rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+.velocity-visualizer {
+  position: fixed;
+  left: max(1.52rem, env(safe-area-inset-left));
+  bottom: max(4.75rem, env(safe-area-inset-bottom));
+  z-index: 2000;
+  width: 220px;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(4, 10, 18, 0.8);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-family: var(--ui-font);
+  text-transform: uppercase;
+  letter-spacing: var(--ui-tracking);
+  pointer-events: none;
+}
+
+.velocity-visualizer__label,
+.velocity-visualizer__value {
+  margin: 0;
+  font-size: 10px;
+}
+
+.velocity-visualizer__value {
+  margin-top: 0.25rem;
+}
+
+.velocity-visualizer__track {
+  position: relative;
+  margin-top: 0.5rem;
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.velocity-visualizer__fill {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 100%;
+  background: #7fffd4;
+}
+
+.plane-label-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+  color: rgba(244, 244, 244, 0.92);
+}
+
+.plane-label-overlay__left {
+  position: absolute;
+  left: clamp(2.5rem, 8vw, 12rem);
+  top: 50%;
+  transform: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.plane-label-overlay__index {
+  margin: 0;
+  font-size: 9px;
+  opacity: 1;
+}
+
+.plane-label-overlay__chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.plane-label-overlay__right {
+  position: absolute;
+  right: clamp(2.5rem, 7vw, 10rem);
+  top: 50%;
+  transform: none;
+}
+
+.plane-label-card {
+  width: min(28vw, 360px);
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  pointer-events: none;
+  opacity: 1;
+  color: inherit;
+  font-family: var(--ui-font);
+  text-transform: uppercase;
+  letter-spacing: var(--ui-tracking);
+  line-height: 1.15;
+}
+
+.plane-label-card__word {
+  margin: 0;
+  font-size: clamp(9px, 0.78vw, 11px);
+  white-space: nowrap;
+}
+
+.plane-label-card__specs {
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.plane-label-card__row {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+
+.plane-label-card__row dt,
+.plane-label-card__row dd {
+  margin: 0;
+}
+
+.plane-label-card__row dt {
+  font-size: 9px;
+  opacity: 1;
+}
+
+.plane-label-card__value {
+  font-size: clamp(9px, 0.72vw, 11px);
+  opacity: 1;
+}
+
+@media (max-width: 53em) {
+  .plane-label-overlay {
+    inset: auto 0 max(6.25rem, env(safe-area-inset-bottom)) 0;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    align-items: start;
+    column-gap: 1.5rem;
+    row-gap: 0.55rem;
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+  }
+
+  .plane-label-overlay__left {
+    position: static;
+    transform: none;
+    gap: 0.5rem;
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .plane-label-overlay__right {
+    position: static;
+    transform: none;
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .plane-label-card {
+    width: auto;
+    max-width: min(58vw, 270px);
+  }
+
+  .plane-label-card__word {
+    font-size: 10px;
+  }
+
+  .plane-label-card__row {
+    grid-template-columns: 2.8rem 1fr;
+    gap: 0.6rem;
+  }
+
+  .plane-label-card__value {
+    font-size: 9px;
+  }
+}
+
+
+/* Editorial captions are independent DOM, never embedded in the artwork. */
+/* V08 typography contract, sourced from ../h04.css and V07 services.css.
+   Font path adjusted only for this isolated preview directory. */
+@font-face{font-family:"Inter";src:url("../../../fonts/InterVariable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+:root{--atz-heading-font:"Inter",Arial,Helvetica,sans-serif;--atz-body-font:"Inter",Arial,Helvetica,sans-serif;--atz-accent-font:ui-monospace,SFMono-Regular,Consolas,monospace;--font-neue:var(--atz-body-font);--font-familjen:var(--atz-heading-font);--font-martian:var(--atz-accent-font);--font-ppeditorial:var(--atz-heading-font)}
+.plane-label-overlay--semantic .plane-label-overlay__left {
+  left: max(4vw, 24px); top: 50%; transform: translateY(-50%);
+  width: min(23vw, 420px);
+}
+.plane-label-overlay--semantic .plane-label-overlay__right {
+  right: max(4vw, 24px); top: 50%; transform: translateY(-50%);
+  width: min(17.55vw, 311px);
+}
+.plane-label-overlay--semantic .plane-label-overlay__index {
+  color: #c39af4;
+  font: 400 11px/1.5 var(--atz-accent-font);
+  letter-spacing: .13em;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.plane-label-overlay--semantic .plane-label-card__word {
+  font: 700 clamp(44px, 3.4vw, 52px)/1.1 var(--atz-heading-font);
+  letter-spacing: -.018em;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.plane-label-card__description {
+  margin: 0;
+  font: 400 clamp(11px, .88vw, 14px)/1.65 var(--atz-accent-font);
+  text-transform: none;
+  letter-spacing: .025em;
+  color: #e2d9f4;
+}
+.plane-label-overlay [hidden] { display: none !important; }
+/* Keep image composition and side captions separate when horizontal space is limited.
+   The renderer follows its existing resize() path; no camera/scroll formula is changed. */
+@media (max-width: 1100px), (max-aspect-ratio: 3/2) {
+  :root { --atz-caption-band: clamp(155px, 24vh, 228px); }
+  .webgl { height: calc(100% - var(--atz-caption-band)); }
+  .plane-label-overlay--semantic {
+    inset: auto 0 0; height: var(--atz-caption-band);
+    padding: 18px max(16px, env(safe-area-inset-right)) max(34px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: linear-gradient(180deg,#0d0d1b,#090812);
+    display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: clamp(14px, 3vw, 36px); align-content: center; align-items: start;
+  }
+  .plane-label-overlay--semantic .plane-label-overlay__left,
+  .plane-label-overlay--semantic .plane-label-overlay__right {
+    position: static; transform: none; width: auto; max-width: none; grid-row: 1;
+  }
+  .plane-label-overlay--semantic .plane-label-overlay__left {grid-column:1; gap:7px;}
+  .plane-label-overlay--semantic .plane-label-overlay__right {grid-column:2;}
+  .plane-label-overlay--semantic .plane-label-card__word {font-size: clamp(21px, calc(2vw + 2px), 36px);}
+  .plane-label-card__description {font-size: clamp(11px, .88vw, 14px);}
+}
+@media (max-width: 767px) {
+  .plane-label-overlay--semantic .plane-label-card__word {font-size: 23px;}
+  .plane-label-card__description {font-size: 12px;}
+}
+@media (max-width: 420px) {
+  :root { --atz-caption-band: clamp(190px, 30vh, 245px); }
+  .plane-label-overlay--semantic {grid-template-columns: minmax(0,1fr); gap:8px; align-content:start; padding-top:16px;}
+  .plane-label-overlay--semantic .plane-label-overlay__left {display:flex; align-items:baseline; gap:9px;}
+  .plane-label-overlay--semantic .plane-label-overlay__right {grid-column:1; grid-row:2;}
+}
+@media (prefers-reduced-motion: reduce) {.plane-label-overlay {transition:none;}}
+
+.sequence-frame {position:fixed;inset:18px 22px auto;z-index:1000;display:flex;align-items:center;gap:15px;pointer-events:none;font-size:10px;}
+.sequence-frame h1 {margin:0;font:500 11px/1.35 var(--atz-heading-font);letter-spacing:.13em;}
+.sequence-frame h1 span {color:#c39af4;}
+ .sequence-frame a {pointer-events:auto;font-family:var(--atz-body-font);font-weight:400;}
+.sequence-frame .sequence-credit {margin-left:auto;font-size:9px;opacity:.7;}
+@media(max-width:600px){.sequence-frame {inset:13px 15px auto;flex-wrap:wrap;gap:6px 12px}.sequence-frame .sequence-credit{flex:1 0 100%;margin-left:0;}}

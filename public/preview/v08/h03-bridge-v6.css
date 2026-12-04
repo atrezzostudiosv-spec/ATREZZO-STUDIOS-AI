@@ -1,0 +1,13 @@
+/* Candidate H03A only. Existing H02, offers, and original pin/particle source unchanged. */
+.atz-h03-v6{isolation:isolate}
+.atz-h03-v6-layer{position:absolute;inset:0;z-index:90;pointer-events:none;opacity:0;background:#090812;overflow:hidden}
+.atz-h03-v6-layer iframe{width:100%;height:100%;border:0;display:block;pointer-events:none;background:#090812}
+.atz-h03-v6[data-h03-ready] .atz-h03-v6-layer{opacity:1}
+.atz-h03-v6[data-h03-ready] #atrezzo-services{visibility:hidden}
+.atz-h03-v6-layer::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#090812 0%,transparent 9%,transparent 91%,#090812 100%)}
+.atz-h03-v6-text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;padding:48px max(4vw,24px);background:#090812;color:#f5f5fa}
+.atz-h03-v6-text h2{grid-column:1/-1;font:700 clamp(28px,4vw,52px)/1.08 var(--atz-heading-font);margin:0;color:#c39af4}
+.atz-h03-v6-text article{min-width:0}.atz-h03-v6-text h3{font:500 24px/1.1 var(--atz-heading-font);margin:0 0 12px}.atz-h03-v6-text p{font:400 15px/1.6 var(--atz-body-font);margin:0}
+.motion-active .atz-h03-v6-text{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);padding:0;white-space:nowrap}
+@media(max-width:767px){.atz-h03-v6-text{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.atz-h03-v6-layer{display:none}.atz-h03-v6[data-h03-ready] #atrezzo-services{visibility:visible}}

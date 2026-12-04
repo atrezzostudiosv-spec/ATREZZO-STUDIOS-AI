@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es" class="no-js">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATREZZO — Atmospheric Depth · Design in Motion · Six Principles</title>
+  <meta
+        name="description"
+        content="A Three.js depth gallery where images shape their own environment — mood-driven GLSL backgrounds, parallax motion, and velocity-reactive effects." />
+  <meta
+        name="keywords"
+        content="three.js, webgl, codrops, scroll, 3d gallery, depth, z-axis, mood, motion" />
+  <meta name="author" content="Codrops" />
+  <link rel="icon" type="image/svg+xml" href="https://tympanus.net/favicon/favicon.svg" />
+  <link rel="shortcut icon" href="https://tympanus.net/favicon/favicon.ico" />
+  <script>
+    document.documentElement.className = 'js'
+  </script>
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="atrezzo-study" content="h03-sequence-bridge-v6-r1" />
+  <link rel="stylesheet" href="./src/css/base.css?v=bridge-v6-r1" />
+  <link rel="stylesheet" href="./src/css/canvas-v6.css?v=bridge-v6-r1" />
+  <script type="importmap">{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js",
+    "three/": "https://cdn.jsdelivr.net/npm/three@0.183.0/",
+    "tweakpane": "https://cdn.jsdelivr.net/npm/tweakpane@4.0.5/dist/tweakpane.js",
+    "@/Experience/index.js": "./src/Experience/index.js?v=bridge-v6-r1",
+    "@/Experience/Background": "./src/Experience/Background/index.js?v=bridge-v6-r1",
+    "@/data/galleryData": "./src/data/galleryData-v6.js?v=bridge-v6-r1",
+    "@/css/base.css": "./loader/css.js?v=bridge-v6-r1",
+    "@/css/canvas.css": "./loader/css.js?v=bridge-v6-r1",
+    "@/Experience/Background/shaders/vertex.glsl": "./loader/vertex.js?v=bridge-v6-r1",
+    "@/Experience/Background/shaders/fragment.glsl": "./loader/fragment.js?v=bridge-v6-r1",
+    "@/Experience/Engine": "./src/Experience/Engine.js?v=bridge-v6-r1",
+    "@/Experience/Gallery": "./src/Experience/Gallery.js?v=bridge-v6-r1",
+    "@/Experience/Debug": "./src/Experience/Debug.js?v=bridge-v6-r1",
+    "@/Experience/Label": "./src/Experience/Label.js?v=bridge-v6-r1",
+    "@/Experience/Scroll": "./src/Experience/Scroll.js?v=bridge-v6-r1",
+    "@/Experience/Trail": "./src/Experience/Trail.js?v=bridge-v6-r1",
+    "@/Experience/TrailController": "./src/Experience/TrailController.js?v=bridge-v6-r1",
+    "@/Experience/TrailHeadParticles": "./src/Experience/TrailHeadParticles.js?v=bridge-v6-r1"
+  }
+}</script>
+<style>html,body{overflow:hidden}.webgl{touch-action:auto;pointer-events:none}.content{padding:0}.sequence-frame{display:none}</style></head>
+
+<body class="demo-1">
+  <main>
+    <p class="sequence-credit" hidden>Original engine: Houmahani Kane / Codrops</p>
+    <div class="content">
+      <canvas class="webgl"></canvas>
+    </div>
+  </main>
+  <script type="module">
+    import('./src/embed-v6.js?v=bridge-v6-r1').catch(error => {
+      console.error('Atmospheric Depth preview module load failed', error);
+      const notice = document.createElement('p');
+      notice.setAttribute('role', 'alert');
+      notice.style.cssText = 'position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:9999;background:#fff;color:#161616;padding:1rem;font:14px/1.5 system-ui';
+      notice.textContent = 'Preview failed to initialize. ' + error.message;
+      document.body.append(notice);
+    });
+  </script>
+</body>
+
+</html>
