@@ -10,13 +10,13 @@ const out=process.env.QA_OUTPUT || 'depth-live-evidence'
 await mkdir(out,{recursive:true})
 const assetNames=["business-first","visual-direction","purposeful-interaction","next-action","responsive-design","defined-scope"]
 const labels={"es":[["El negocio primero.","La estructura responde a la oferta, al público y a la acción que necesita realizar el visitante."],["Una dirección visual propia.","Adaptamos el diseño a la identidad y al contenido del proyecto, no aplicamos una misma plantilla a todos."],["Interacción con sentido.","El movimiento apoya la narrativa y no sustituye información importante ni una navegación clara."],["Un camino claro hacia la siguiente acción.","Tu web debe explicar lo que haces, reflejar la calidad de tu trabajo y ayudar a las personas adecuadas a dar el siguiente paso."],["Un diseño revisado en distintos dispositivos.","Consideramos el comportamiento responsive, legibilidad, accesibilidad y funcionamiento antes del lanzamiento."],["Un alcance definido para tu proyecto.","La propuesta define páginas, entregables, integraciones, rondas de revisión, lanzamiento y precio antes de comenzar."]],"en":[["Business first.","The structure follows the offer, audience and action the visitor needs to take."],["A distinct visual direction.","Design is adapted to the identity and content of the project, not applied as an identical template."],["Purposeful interaction.","Motion supports the narrative and does not replace important information or clear navigation."],["A clear path to the next action.","Your website should explain what you do, reflect the quality of your work and help the right people take the next step."],["A design reviewed across devices.","We consider responsive behavior, legibility, accessibility and functionality before launch."],["A scope defined for your project.","The proposal defines pages, deliverables, integrations, review rounds, launch and price before work begins."]]}
-const paths=['caption-v4.html','caption-v4-en.html','index.html','en.html','src/main.js','src/Experience/Engine.js','src/Experience/Gallery.js','src/Experience/index.js','src/data/galleryData.js','src/Experience/TrailController.js','src/Experience/Background/index.js','src/Experience/Background/AmbientStars.js','src/Experience/Label.js','src/css/base.css','src/css/canvas.css','src/Experience/CaptionOverlap.js','loader/css.js','loader/vertex.js','loader/fragment.js',...assetNames.map(n=>'assets/'+n+'.svg')]
+const paths=['caption-v5.html','caption-v5-en.html','index.html','en.html','src/main.js','src/Experience/Engine.js','src/Experience/Gallery.js','src/Experience/index.js','src/data/galleryData.js','src/Experience/TrailController.js','src/Experience/Background/index.js','src/Experience/Background/AmbientStars.js','src/Experience/Label.js','src/css/base.css','src/css/canvas-v5.css','src/Experience/CaptionOverlap.js','loader/css.js','loader/vertex.js','loader/fragment.js',...assetNames.map(n=>'assets/'+n+'.svg')]
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const problems=[]
 // Avoid testing an old Pages artifact while its new directory is being deployed.
 let deployed=false
 for(let attempt=0;attempt<30;attempt++){
- try{const response=await fetch(root+'caption-v4.html?qa='+rev+'-'+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(response.ok&&(await response.text()).includes('h03-sequence-caption-v4-r1')){deployed=true;break}}catch{}
+ try{const response=await fetch(root+'caption-v5.html?qa='+rev+'-'+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(response.ok&&(await response.text()).includes('h03-sequence-caption-v5-r1')){deployed=true;break}}catch{}
  await new Promise(resolve=>setTimeout(resolve,5000))
 }
 assert(deployed,'Colour-study revision not deployed')
@@ -45,14 +45,14 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    page.on('requestfailed',r=>{console.log(name,width,'REQUESTFAIL',r.url(),r.failure()?.errorText);if(['script','image'].includes(r.resourceType())&&!/favicon/.test(r.url()))errors.push(r.url()+' '+r.failure()?.errorText)})
    page.on('response',r=>{if(r.status()>=400)console.log(name,width,'HTTP',r.status(),r.url());if(assetNames.some(n=>r.url().includes('/assets/'+n+'.svg'))&&r.ok())textures.add(r.url())})
    try{
-    const response=await page.goto(root+'caption-v4.html'+stamp,{waitUntil:'load',timeout:45000})
+    const response=await page.goto(root+'caption-v5.html'+stamp,{waitUntil:'load',timeout:45000})
     assert.equal(response.status(),200)
     await page.waitForFunction(()=>!document.body.classList.contains('loading')&&document.querySelector('.webgl')?.width>0&&document.querySelector('.velocity-visualizer'),{},{timeout:20000})
     await page.waitForTimeout(1000)
-    assert.equal(await page.locator('meta[name="atrezzo-study"]').getAttribute('content'),'h03-sequence-caption-v4-r1')
+    assert.equal(await page.locator('meta[name="atrezzo-study"]').getAttribute('content'),'h03-sequence-caption-v5-r1')
     assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).color),'rgb(245, 245, 250)')
-    assert([...requests].some(url=>url.includes('/src/Experience/Label.js?v=caption-v4-r1')),'Versioned Label module not loaded')
-    assert([...requests].some(url=>url.includes('/src/css/canvas.css?v=caption-v4-r1')),'Versioned CSS not loaded')
+    assert([...requests].some(url=>url.includes('/src/Experience/Label.js?v=caption-v5-r1')),'Versioned Label module not loaded')
+    assert([...requests].some(url=>url.includes('/src/css/canvas-v5.css?v=caption-v5-r1')),'Versioned CSS not loaded')
     assert(![...requests].some(url=>url.includes('/components/typography/ATZ-MOT-008.js')||url.includes('/components/typography/atrezzo-typography.css')),'Rejected reveal still requested')
     const readStars=()=>page.evaluate(async()=>{
       const {world}=await import('@/Experience/index.js')
@@ -79,18 +79,20 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       })
       assert(typography.loaded && typography.heading.replace(/"/g,'').startsWith('Inter') && typography.body===typography.index,JSON.stringify(typography))
       assert.equal(typography.weight,'500')
-      const expectedSize=width<=767?23:Math.min(36,Math.max(21,width*.02+2))
+      const docked=await page.evaluate(()=>matchMedia('(max-width:1100px), (max-aspect-ratio:3/2)').matches)
+      const expectedSize=width<=767?23:docked?Math.min(36,Math.max(21,width*.02+2)):Math.min(52,Math.max(44,width*.034))
       assert(Math.abs(typography.size-expectedSize)<.1,'Title actual size '+typography.size+' expected '+expectedSize)
       assert.equal(typography.bodyWeight,'400')
+      console.log(JSON.stringify({name,width,index,lang,titleSize:typography.size,expectedSize}))
       assert(typography.index.includes('monospace'))
       assert.equal(await page.locator('.plane-label-card__word .ty-unit').count(),0)
       assert.equal(await page.locator('[data-atz-id="ATZ-MOT-008"]').count(),0)
       const fade=await page.evaluate(()=>[...document.querySelectorAll('.plane-label-overlay__left,.plane-label-overlay__right')].map(el=>Number(getComputedStyle(el).opacity)))
       assert(fade.every(n=>n>=0.299 && n<=1),JSON.stringify(fade))
-      const bounds=await page.evaluate(()=>{const canvas=document.querySelector('.webgl').getBoundingClientRect();const l=document.querySelector('.plane-label-overlay__left').getBoundingClientRect();const r=document.querySelector('.plane-label-overlay__right').getBoundingClientRect();return {descriptionWidth:r.width,canvasBottom:canvas.bottom,top:Math.min(l.top,r.top),bottom:Math.max(l.bottom,r.bottom),right:Math.max(l.right,r.right),left:Math.min(l.left,r.left),w:innerWidth,h:innerHeight,docked:matchMedia('(max-width:1100px), (max-aspect-ratio:3/2)').matches}})
+      const bounds=await page.evaluate(()=>{const canvas=document.querySelector('.webgl').getBoundingClientRect();const l=document.querySelector('.plane-label-overlay__left').getBoundingClientRect();const r=document.querySelector('.plane-label-overlay__right').getBoundingClientRect();return {titleWidth:l.width,descriptionWidth:r.width,columnsSeparated:l.right<=r.left,canvasBottom:canvas.bottom,top:Math.min(l.top,r.top),bottom:Math.max(l.bottom,r.bottom),right:Math.max(l.right,r.right),left:Math.min(l.left,r.left),w:innerWidth,h:innerHeight,docked:matchMedia('(max-width:1100px), (max-aspect-ratio:3/2)').matches}})
       assert(bounds.left>=-1 && bounds.right<=bounds.w+1 && bounds.bottom<=bounds.h+1)
       if(bounds.docked)assert(bounds.top>=bounds.canvasBottom-1,'Caption overlaps canvas in compact layout')
-      else {assert(Math.abs(bounds.descriptionWidth-Math.min(width*.1755,311))<1,'Right caption actual width '+bounds.descriptionWidth);assert(bounds.left>=bounds.w*.039 && bounds.right<=bounds.w*.961,'Desktop caption margins');assert(fade.every(n=>n>=0.299),'Readable opacity floor')}
+      else {assert(Math.abs(bounds.titleWidth-Math.min(width*.23,420))<1,'Left caption actual width '+bounds.titleWidth);assert(bounds.columnsSeparated,'Caption columns intersect');assert(Math.abs(bounds.descriptionWidth-Math.min(width*.1755,311))<1,'Right caption actual width '+bounds.descriptionWidth);assert(bounds.left>=bounds.w*.039 && bounds.right<=bounds.w*.961,'Desktop caption margins');assert(fade.every(n=>n>=0.299),'Readable opacity floor')}
       if(bounds.docked)assert(fade.every(n=>n===1),'Compact captions must not fade')
     }
     await checkLabel(0)
@@ -137,7 +139,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     console.log(JSON.stringify({name,width,stars:start.count,ambientMotion:true,parallax:true,reducedMotion:true}))
     assert.equal(textures.size,6)
     assert.deepEqual(errors,[])
-    if(width===1440){await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(root+'caption-v4-en.html'+stamp,{waitUntil:'load',timeout:45000});await checkLabel(0,'en');for(let i=1;i<6;i++){await page.mouse.wheel(0,500);await checkLabel(i,'en')} console.log(name,'English labels verified')}
+    if(width===1440){await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(root+'caption-v5-en.html'+stamp,{waitUntil:'load',timeout:45000});await checkLabel(0,'en');for(let i=1;i<6;i++){await page.mouse.wheel(0,500);await checkLabel(i,'en')} console.log(name,'English labels verified')}
     console.log(JSON.stringify({name,width,visible:true,textures:textures.size,scroll:true}))
    }catch(e){problems.push(name+' '+width+': '+e.message);console.log('FAIL',name,width,e.message,JSON.stringify({errors,messages}));try{await page.screenshot({path:out+'/'+name+'-'+width+'-failure.png'})}catch{}}
    finally{await page.close()}
