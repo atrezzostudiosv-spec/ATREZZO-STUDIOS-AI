@@ -1,0 +1,37 @@
+name: H03 — Published URL diagnostic
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'vendor/atmospheric-depth-gallery/verify-published.mjs'
+      - '.github/workflows/h03-depth-live.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-url:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/depth-live"
+          cd "$RUNNER_TEMP/depth-live"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Inspect deployed HTML, module bytes, network and actual rendering
+        run: |
+          cp vendor/atmospheric-depth-gallery/verify-published.mjs "$RUNNER_TEMP/depth-live/"
+          cd "$RUNNER_TEMP/depth-live"
+          QA_OUTPUT="$RUNNER_TEMP/depth-live-evidence" node verify-published.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h03-published-browser-evidence
+          path: ${{ runner.temp }}/depth-live-evidence/
+          if-no-files-found: warn
+          retention-days: 7
