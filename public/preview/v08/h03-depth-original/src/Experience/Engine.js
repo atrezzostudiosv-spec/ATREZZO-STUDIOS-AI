@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import Stats from 'three/examples/jsm/libs/stats.module.js'
-import { world } from '@/Experience/'
+import { world } from '@/Experience/index.js'
 import { Scroll } from '@/Experience/Scroll'
 
 class Engine {

@@ -1,0 +1,50 @@
+name: H03 — Static preview browser QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/h03-depth-original/**'
+      - 'vendor/atmospheric-depth-gallery/verify-static-preview.mjs'
+      - '.github/workflows/h03-depth-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify native browser adapter and original engine
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re
+          root=pathlib.Path('public/preview/v08/h03-depth-original')
+          original=pathlib.Path('vendor/atmospheric-depth-gallery/original')
+          for file in (original/'src').rglob('*'):
+              if not file.is_file(): continue
+              relative=file.relative_to(original)
+              expected=file.read_bytes()
+              if relative.as_posix()=='src/Experience/Engine.js':
+                  expected=expected.replace(b"from '@/Experience/'",b"from '@/Experience/index.js'")
+              assert (root/relative).read_bytes()==expected,str(relative)
+          html=(root/'index.html').read_text()
+          imports=json.loads(re.search(r'<script type="importmap">(.*?)</script>',html,re.S).group(1))['imports']
+          assert all(not k.endswith('/') or v.endswith('/') for k,v in imports.items())
+          print('Only one module resolution line differs from original; no engine behavior changes.')
+          PY
+      - name: Install browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/depth-preview-qa"
+          cd "$RUNNER_TEMP/depth-preview-qa"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Test actual static preview with CDN modules and reference textures
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/depth-static.log" 2>&1 &
+          cp vendor/atmospheric-depth-gallery/verify-static-preview.mjs "$RUNNER_TEMP/depth-preview-qa/"
+          cd "$RUNNER_TEMP/depth-preview-qa"
+          node verify-static-preview.mjs
