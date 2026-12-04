@@ -219,18 +219,21 @@
 @font-face{font-family:"Inter";src:url("../../../fonts/InterVariable.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
 :root{--atz-heading-font:"Inter",Arial,Helvetica,sans-serif;--atz-body-font:"Inter",Arial,Helvetica,sans-serif;--atz-accent-font:ui-monospace,SFMono-Regular,Consolas,monospace;--font-neue:var(--atz-body-font);--font-familjen:var(--atz-heading-font);--font-martian:var(--atz-accent-font);--font-ppeditorial:var(--atz-heading-font)}
 .plane-label-overlay--semantic .plane-label-overlay__left {
-  left: max(2vw, 18px); top: 50%; transform: translateY(-50%);
-  width: min(15vw, 210px);
+  left: max(4vw, 24px); top: 50%; transform: translateY(-50%);
+  width: min(11vw, 200px);
+  --ty-fg: #f5f5fa;
+  overflow: visible;
 }
 .plane-label-overlay--semantic .plane-label-overlay__right {
-  right: max(2vw, 18px); top: 50%; transform: translateY(-50%);
-  width: min(15vw, 220px);
+  right: max(4vw, 24px); top: 50%; transform: translateY(-50%);
+  width: min(13vw, 230px);
 }
 .plane-label-overlay--semantic .plane-label-overlay__index {
   color: #c39af4;
   font: 400 11px/1.5 var(--atz-accent-font);
   letter-spacing: .13em;
   font-variant-numeric: tabular-nums;
+  margin: 0;
 }
 .plane-label-overlay--semantic .plane-label-card__word {
   font: 500 clamp(19px, 2vw, 34px)/1.1 var(--atz-heading-font);
@@ -241,9 +244,9 @@
 }
 .plane-label-card__description {
   margin: 0;
-  font: 400 clamp(12px, 1.12vw, 17px)/1.55 var(--atz-body-font);
+  font: 400 clamp(11px, .88vw, 14px)/1.65 var(--atz-accent-font);
   text-transform: none;
-  letter-spacing: normal;
+  letter-spacing: .025em;
   color: #e2d9f4;
 }
 .plane-label-overlay [hidden] { display: none !important; }
@@ -266,11 +269,11 @@
   .plane-label-overlay--semantic .plane-label-overlay__left {grid-column:1; gap:7px;}
   .plane-label-overlay--semantic .plane-label-overlay__right {grid-column:2;}
   .plane-label-overlay--semantic .plane-label-card__word {font-size: clamp(19px, 2vw, 34px);}
-  .plane-label-card__description {font-size: clamp(12px, 1.12vw, 17px);}
+  .plane-label-card__description {font-size: clamp(11px, .88vw, 14px);}
 }
 @media (max-width: 767px) {
   .plane-label-overlay--semantic .plane-label-card__word {font-size: 21px;}
-  .plane-label-card__description {font-size: 13px;}
+  .plane-label-card__description {font-size: 12px;}
 }
 @media (max-width: 420px) {
   :root { --atz-caption-band: clamp(190px, 30vh, 245px); }

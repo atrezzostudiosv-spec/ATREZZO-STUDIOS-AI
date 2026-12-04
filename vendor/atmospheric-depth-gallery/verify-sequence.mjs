@@ -10,13 +10,13 @@ const out=process.env.QA_OUTPUT || 'depth-live-evidence'
 await mkdir(out,{recursive:true})
 const assetNames=["business-first","visual-direction","purposeful-interaction","next-action","responsive-design","defined-scope"]
 const labels={"es":[["El negocio primero.","La estructura responde a la oferta, al público y a la acción que necesita realizar el visitante."],["Una dirección visual propia.","Adaptamos el diseño a la identidad y al contenido del proyecto, no aplicamos una misma plantilla a todos."],["Interacción con sentido.","El movimiento apoya la narrativa y no sustituye información importante ni una navegación clara."],["Un camino claro hacia la siguiente acción.","Tu web debe explicar lo que haces, reflejar la calidad de tu trabajo y ayudar a las personas adecuadas a dar el siguiente paso."],["Un diseño revisado en distintos dispositivos.","Consideramos el comportamiento responsive, legibilidad, accesibilidad y funcionamiento antes del lanzamiento."],["Un alcance definido para tu proyecto.","La propuesta define páginas, entregables, integraciones, rondas de revisión, lanzamiento y precio antes de comenzar."]],"en":[["Business first.","The structure follows the offer, audience and action the visitor needs to take."],["A distinct visual direction.","Design is adapted to the identity and content of the project, not applied as an identical template."],["Purposeful interaction.","Motion supports the narrative and does not replace important information or clear navigation."],["A clear path to the next action.","Your website should explain what you do, reflect the quality of your work and help the right people take the next step."],["A design reviewed across devices.","We consider responsive behavior, legibility, accessibility and functionality before launch."],["A scope defined for your project.","The proposal defines pages, deliverables, integrations, review rounds, launch and price before work begins."]]}
-const paths=['index.html','en.html','src/main.js','src/Experience/Engine.js','src/Experience/Gallery.js','src/Experience/index.js','src/data/galleryData.js','src/Experience/TrailController.js','src/Experience/Background/index.js','src/Experience/Background/AmbientStars.js','src/Experience/Label.js','src/css/base.css','src/css/canvas.css','loader/css.js','loader/vertex.js','loader/fragment.js',...assetNames.map(n=>'assets/'+n+'.svg')]
+const paths=['index.html','en.html','src/main.js','src/Experience/Engine.js','src/Experience/Gallery.js','src/Experience/index.js','src/data/galleryData.js','src/Experience/TrailController.js','src/Experience/Background/index.js','src/Experience/Background/AmbientStars.js','src/Experience/Label.js','src/css/base.css','src/css/canvas.css','components/typography/ATZ-MOT-008.js','components/typography/runtime.js','components/typography/atrezzo-typography.css','loader/css.js','loader/vertex.js','loader/fragment.js',...assetNames.map(n=>'assets/'+n+'.svg')]
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const problems=[]
 // Avoid testing an old Pages artifact while its new directory is being deployed.
 let deployed=false
 for(let attempt=0;attempt<30;attempt++){
- try{const response=await fetch(root+'index.html?qa='+rev+'-'+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(response.ok&&(await response.text()).includes('h03-sequence-type-v2')){deployed=true;break}}catch{}
+ try{const response=await fetch(root+'index.html?qa='+rev+'-'+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(response.ok&&(await response.text()).includes('h03-sequence-reveal-v3')){deployed=true;break}}catch{}
  await new Promise(resolve=>setTimeout(resolve,5000))
 }
 assert(deployed,'Colour-study revision not deployed')
@@ -48,7 +48,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert.equal(response.status(),200)
     await page.waitForFunction(()=>!document.body.classList.contains('loading')&&document.querySelector('.webgl')?.width>0&&document.querySelector('.velocity-visualizer'),{},{timeout:20000})
     await page.waitForTimeout(1000)
-    assert.equal(await page.locator('meta[name="atrezzo-study"]').getAttribute('content'),'h03-sequence-type-v2')
+    assert.equal(await page.locator('meta[name="atrezzo-study"]').getAttribute('content'),'h03-sequence-reveal-v3')
     assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).color),'rgb(245, 245, 250)')
     const readStars=()=>page.evaluate(async()=>{
       const {world}=await import('@/Experience/index.js')
@@ -73,13 +73,22 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
         const index=getComputedStyle(document.querySelector('.plane-label-overlay__index'))
         return {heading:title.fontFamily,weight:title.fontWeight,tracking:title.letterSpacing,body:body.fontFamily,bodyWeight:body.fontWeight,index:index.fontFamily,loaded:[...document.fonts].some(f=>f.family.replace(/"/g,'')==='Inter'&&f.status==='loaded')}
       })
-      assert(typography.loaded && typography.heading.replace(/"/g,'').startsWith('Inter') && typography.body.replace(/"/g,'').startsWith('Inter'),JSON.stringify(typography))
+      assert(typography.loaded && typography.heading.replace(/"/g,'').startsWith('Inter') && typography.body===typography.index,JSON.stringify(typography))
       assert.equal(typography.weight,'500')
       assert.equal(typography.bodyWeight,'400')
       assert(typography.index.includes('monospace'))
+      const reveal=await page.evaluate(()=>{
+        const h=document.querySelector('.plane-label-card__word')
+        return {id:h.closest('[data-atz-id]')?.dataset.atzId,ready:h.closest('[data-atz-id]')?.dataset.tyReady,units:h.querySelectorAll('.ty-unit').length,aria:h.getAttribute('aria-label'),duration:h.querySelector('.ty-unit')?.getAnimations()[0]?.effect.getTiming().duration}
+      })
+      assert.equal(reveal.id,'ATZ-MOT-008')
+      assert.equal(reveal.ready,'true')
+      assert(reveal.units>0 && reveal.aria===labels[lang][index][0],JSON.stringify(reveal))
+      if(reveal.duration!==undefined)assert.equal(reveal.duration,800)
       const bounds=await page.evaluate(()=>{const canvas=document.querySelector('.webgl').getBoundingClientRect();const l=document.querySelector('.plane-label-overlay__left').getBoundingClientRect();const r=document.querySelector('.plane-label-overlay__right').getBoundingClientRect();return {canvasBottom:canvas.bottom,top:Math.min(l.top,r.top),bottom:Math.max(l.bottom,r.bottom),right:Math.max(l.right,r.right),left:Math.min(l.left,r.left),w:innerWidth,h:innerHeight,docked:matchMedia('(max-width:1100px), (max-aspect-ratio:3/2)').matches}})
       assert(bounds.left>=-1 && bounds.right<=bounds.w+1 && bounds.bottom<=bounds.h+1)
       if(bounds.docked)assert(bounds.top>=bounds.canvasBottom-1,'Caption overlaps canvas in compact layout')
+      else assert(bounds.left>=bounds.w*.039 && bounds.right<=bounds.w*.961,'Desktop caption margins')
     }
     await checkLabel(0)
     const start=await readStars()
@@ -98,6 +107,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     for(let i=4;i>=0;i--){await page.mouse.wheel(0,-500);await checkLabel(i)}
     console.log(JSON.stringify({name,width,allSixLabels:true,reverse:true,allSixTextures:true}))
     await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForFunction(()=>document.querySelector('.plane-label-card__word')?.querySelectorAll('.ty-unit').length===0,{},{timeout:5000})
+    assert.equal(await page.locator('.plane-label-card__word').textContent(),labels.es[0][0])
     await page.waitForTimeout(250)
     const reduced=await readStars()
     assert.equal(reduced.time,0)

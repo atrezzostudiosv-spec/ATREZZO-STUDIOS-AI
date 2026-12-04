@@ -24,7 +24,7 @@ jobs:
           import pathlib,xml.etree.ElementTree as ET
           a=pathlib.Path('public/preview/v08/h03-depth-piece01')
           b=pathlib.Path('public/preview/v08/h03-depth-sequence')
-          changed={'src/data/galleryData.js','src/css/canvas.css'}
+          changed={'src/data/galleryData.js','src/css/canvas.css','src/Experience/Label.js'}
           for path in (a/'src').rglob('*'):
               if not path.is_file(): continue
               p=path.relative_to(a)
@@ -38,7 +38,13 @@ jobs:
               root=ET.parse(p).getroot()
               assert root.attrib['width']=='960' and root.attrib['height']=='1200',str(p)
           assert (a/'assets/business-first.svg').read_bytes()==(b/'assets/business-first.svg').read_bytes()
-          print('Six SVG prototypes; original motion, stars, labels engine and shaders preserved.')
+          import hashlib
+          originals={"ATZ-MOT-008.html":"5e96b45421a37b5447b6ebe0b6dc627aef6d7bb4","ATZ-MOT-008.js":"fddb014bd6527be260871f62044f4c2397c750e0","atrezzo-typography.css":"0aac45dc4c37a785cf9f1bc579f178e4c538cdd9","runtime.js":"af62d3d0dbf1ed5c513a966ed95f8f27df0f1207","ATZ-MOT-008.md":"41821ac6df87e60b8dc6db3b738a7ca6ccd23a25"}
+          for n,sha in originals.items():
+              raw=(b/'components/typography'/n).read_bytes()
+              actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()
+              assert actual==sha,n
+          print('Six SVG prototypes; camera, scroll, stars, shaders and exact ATZ-MOT-008 files preserved.')
           PY
       - name: Install browser harness
         run: |

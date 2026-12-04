@@ -1,6 +1,9 @@
+import { mount as mountBlurReveal } from '../../components/typography/ATZ-MOT-008.js'
+
 class Label {
   constructor(gallery) {
     this.gallery = gallery
+    this.titleReveal = null
 
     this.overlayElement = null
     this.leftIndexElement = null
@@ -17,9 +20,9 @@ class Label {
     const element = document.createElement('section')
     element.className = 'plane-label-overlay'
     element.innerHTML = `
-      <div class="plane-label-overlay__left">
+      <div class="plane-label-overlay__left atz-ty" data-atz-id="ATZ-MOT-008">
         <p class="plane-label-overlay__index"></p>
-        <p class="plane-label-card__word"></p>
+        <h2 class="plane-label-card__word" data-blur="chars"></h2>
         <span class="plane-label-overlay__chip"></span>
       </div>
       <article class="plane-label-card plane-label-overlay__right">
@@ -169,6 +172,9 @@ class Label {
     const colorSpecs = this.buildColorSpecs(plane.userData.accentColor, labelData.pms)
 
     this.leftIndexElement.textContent = String(planeIndex + 1).padStart(2, '0')
+    // Destroy before replacing text: original runtime restores its previous nodes.
+    this.titleReveal?.destroy()
+    this.titleReveal = null
     this.wordElement.textContent = labelData.word || 'tone'
     const semantic = Boolean(labelData.description)
     this.overlayElement.classList.toggle('plane-label-overlay--semantic', semantic)
@@ -185,6 +191,7 @@ class Label {
     this.overlayElement.style.color = labelData.color || ''
 
     this.activePlaneIndex = planeIndex
+    this.titleReveal = mountBlurReveal(this.wordElement.closest('[data-atz-id="ATZ-MOT-008"]'))
   }
 
   resize() {}
@@ -205,6 +212,8 @@ class Label {
   render() {}
 
   dispose() {
+    this.titleReveal?.destroy()
+    this.titleReveal = null
     this.overlayElement?.remove()
     this.overlayElement = null
     this.leftIndexElement = null
