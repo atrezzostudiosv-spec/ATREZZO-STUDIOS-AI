@@ -56,14 +56,14 @@
   const sync=()=>{const mobile=innerWidth<768, before=200+(mobile?60:150), duration=mobile?600:800,total=before+duration+200;return {mobile,before,duration,total}};
   React.useLayoutEffect(()=>{if(!ready)return;serviceMount.hidden=false;const initial=sync();progress.current=initial.before/initial.total;
    const node=container.current,child=frame.current,media=matchMedia('(prefers-reduced-motion: reduce)');
-   let loaded=false,visible=false,trigger=null,failed=false;
+   let loaded=false,visible=false,trigger=null,failed=false,inView=false;
    const send=()=>{
     if(!loaded||!child.contentWindow||!trigger)return;
     const rect=node.getBoundingClientRect(),p=trigger.progress;
-    child.contentWindow.postMessage({type:'atz-h03-progress-v6',progress:p,active:!document.hidden&&!media.matches&&rect.top<innerHeight&&rect.bottom>0},location.origin);
+    child.contentWindow.postMessage({type:'atz-h03-progress-v6',progress:p,active:!document.hidden&&!media.matches&&inView&&rect.top<innerHeight&&rect.bottom>0},location.origin);
     node.dataset.h03Progress=p.toFixed(5);
    };
-   const update=self=>{const s=sync();progress.current=(s.before+self.progress*s.duration)/s.total;send()};
+   const update=self=>{node.dataset.h03Start=String(self.start);node.dataset.h03End=String(self.end);const s=sync();progress.current=(s.before+self.progress*s.duration)/s.total;send()};
    const fallback=()=>{failed=true;loaded=false;node.removeAttribute('data-h03-ready');node.querySelector('#atrezzo-services')?.removeAttribute('inert');child.hidden=true};
    const receive=event=>{if(event.origin!==location.origin||event.source!==child.contentWindow)return;
     if(event.data?.type==='atz-h03-failed-v6'){fallback();return}
@@ -72,10 +72,11 @@
    window.addEventListener('message',receive);document.addEventListener('visibilitychange',send);
    const proximity=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(visible&&!child.getAttribute('src')&&!failed&&!media.matches)child.src=child.dataset.src;send()},{rootMargin:'100% 0px'});
    proximity.observe(node);
+   const viewport=new IntersectionObserver(entries=>{inView=entries[0]?.isIntersecting??false;send()},{threshold:0});viewport.observe(node);
    const change=()=>{if(media.matches){node.removeAttribute('data-h03-ready');node.querySelector('#atrezzo-services')?.removeAttribute('inert')}else if(loaded){node.dataset.h03Ready='true';node.querySelector('#atrezzo-services')?.setAttribute('inert','')}send()};
    media.addEventListener('change',change);
    trigger=ScrollTrigger.create({trigger:node,start:'top top',end:()=>'+='+sync().duration+'%',pin:true,pinSpacing:true,anticipatePin:1,invalidateOnRefresh:true,onUpdate:update,onRefresh:update,onToggle:send});
-   requestAnimationFrame(()=>ScrollTrigger.refresh());return()=>{proximity.disconnect();window.removeEventListener('message',receive);document.removeEventListener('visibilitychange',send);media.removeEventListener('change',change);trigger.kill();serviceMount.hidden=true};
+   requestAnimationFrame(()=>ScrollTrigger.refresh());return()=>{proximity.disconnect();viewport.disconnect();window.removeEventListener('message',receive);document.removeEventListener('visibilitychange',send);media.removeEventListener('change',change);trigger.kill();serviceMount.hidden=true};
   },[ready]);
   return h('div',{ref:container,className:'atz-service-kinetic atz-h03-v6'},h(ServiceMotion,{scrollProgressRef:progress,embedded:true}),h('div',{className:'atz-h03-v6-layer','aria-hidden':'true'},h('iframe',{ref:frame,title:'ATREZZO depth gallery',tabIndex:-1,'aria-hidden':'true','data-src':'/ATREZZO-STUDIOS-AI/public/preview/v08/h03-depth-sequence/'+(es?'embed-v6.html':'embed-v6-en.html')})));
  }
