@@ -1,0 +1,57 @@
+name: H03 — ATREZZO colour study QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/h03-depth-atrezzo/**'
+      - 'vendor/atmospheric-depth-gallery/verify-colour-study.mjs'
+      - '.github/workflows/h03-depth-colour.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  colour-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the scope of the colour study
+        run: |
+          python3 - <<'PY'
+          import pathlib,re
+          a=pathlib.Path('public/preview/v08/h03-depth-original')
+          b=pathlib.Path('public/preview/v08/h03-depth-atrezzo')
+          changed={'src/data/galleryData.js','src/Experience/Background/index.js','src/Experience/TrailController.js','src/css/base.css'}
+          for path in (a/'src').rglob('*'):
+              if not path.is_file(): continue
+              p=path.relative_to(a)
+              x=path.read_text();y=(b/p).read_text()
+              if p.as_posix() in changed:
+                  assert re.sub(r'#[0-9a-fA-F]{3,8}\b','<COLOR>',x)==re.sub(r'#[0-9a-fA-F]{3,8}\b','<COLOR>',y),str(p)
+              else:
+                  assert x==y,str(p)
+          for path in (a/'loader').rglob('*'):
+              if path.is_file(): assert path.read_bytes()==(b/path.relative_to(a)).read_bytes()
+          print('Only colour literals changed; original camera, scroll, geometry, textures, shader sources and loader preserved.')
+          PY
+      - name: Install browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/depth-colour-qa"
+          cd "$RUNNER_TEMP/depth-colour-qa"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Test deployed preview
+        run: |
+          cp vendor/atmospheric-depth-gallery/verify-colour-study.mjs "$RUNNER_TEMP/depth-colour-qa/"
+          cd "$RUNNER_TEMP/depth-colour-qa"
+          QA_OUTPUT="$RUNNER_TEMP/depth-colour-evidence" node verify-colour-study.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h03-colour-study-evidence
+          path: ${{ runner.temp }}/depth-colour-evidence/
+          if-no-files-found: warn
+          retention-days: 7
