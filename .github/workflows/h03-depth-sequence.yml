@@ -44,7 +44,10 @@ jobs:
               raw=(b/'components/typography'/n).read_bytes()
               actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()
               assert actual==sha,n
-          print('Six SVG prototypes; camera, scroll, stars, shaders and exact ATZ-MOT-008 files preserved.')
+          assert 'ATZ-MOT-008.js' not in (b/'src/Experience/Label.js').read_text()
+          assert 'atrezzo-typography.css' not in (b/'index.html').read_text()
+          assert (b/'src/Experience/CaptionOverlap.js').exists()
+          print('Six SVG prototypes; protected motor and inactive library sources preserved.')
           PY
       - name: Install browser harness
         run: |

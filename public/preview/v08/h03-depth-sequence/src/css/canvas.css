@@ -221,12 +221,10 @@
 .plane-label-overlay--semantic .plane-label-overlay__left {
   left: max(4vw, 24px); top: 50%; transform: translateY(-50%);
   width: min(11vw, 200px);
-  --ty-fg: #f5f5fa;
-  overflow: visible;
 }
 .plane-label-overlay--semantic .plane-label-overlay__right {
   right: max(4vw, 24px); top: 50%; transform: translateY(-50%);
-  width: min(13vw, 230px);
+  width: min(17.55vw, 311px);
 }
 .plane-label-overlay--semantic .plane-label-overlay__index {
   color: #c39af4;
@@ -236,7 +234,7 @@
   margin: 0;
 }
 .plane-label-overlay--semantic .plane-label-card__word {
-  font: 500 clamp(19px, 2vw, 34px)/1.1 var(--atz-heading-font);
+  font: 500 clamp(21px, calc(2vw + 2px), 36px)/1.1 var(--atz-heading-font);
   letter-spacing: -.018em;
   text-transform: none;
   white-space: normal;
@@ -268,11 +266,11 @@
   }
   .plane-label-overlay--semantic .plane-label-overlay__left {grid-column:1; gap:7px;}
   .plane-label-overlay--semantic .plane-label-overlay__right {grid-column:2;}
-  .plane-label-overlay--semantic .plane-label-card__word {font-size: clamp(19px, 2vw, 34px);}
+  .plane-label-overlay--semantic .plane-label-card__word {font-size: clamp(21px, calc(2vw + 2px), 36px);}
   .plane-label-card__description {font-size: clamp(11px, .88vw, 14px);}
 }
 @media (max-width: 767px) {
-  .plane-label-overlay--semantic .plane-label-card__word {font-size: 21px;}
+  .plane-label-overlay--semantic .plane-label-card__word {font-size: 23px;}
   .plane-label-card__description {font-size: 12px;}
 }
 @media (max-width: 420px) {

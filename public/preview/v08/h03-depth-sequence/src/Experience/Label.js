@@ -1,9 +1,10 @@
-import { mount as mountBlurReveal } from '../../components/typography/ATZ-MOT-008.js'
+import { CaptionOverlap } from './CaptionOverlap.js'
 
 class Label {
   constructor(gallery) {
     this.gallery = gallery
-    this.titleReveal = null
+    this.captionOverlap = null
+    this.camera = null
 
     this.overlayElement = null
     this.leftIndexElement = null
@@ -20,9 +21,9 @@ class Label {
     const element = document.createElement('section')
     element.className = 'plane-label-overlay'
     element.innerHTML = `
-      <div class="plane-label-overlay__left atz-ty" data-atz-id="ATZ-MOT-008">
+      <div class="plane-label-overlay__left">
         <p class="plane-label-overlay__index"></p>
-        <h2 class="plane-label-card__word" data-blur="chars"></h2>
+        <p class="plane-label-card__word"></p>
         <span class="plane-label-overlay__chip"></span>
       </div>
       <article class="plane-label-card plane-label-overlay__right">
@@ -85,6 +86,7 @@ class Label {
     this.overlayElement.style.opacity = '0'
 
     document.body.append(this.overlayElement)
+    this.captionOverlap = new CaptionOverlap(this.overlayElement, this.gallery)
   }
 
   normalizeHexColor(rawColor) {
@@ -172,9 +174,6 @@ class Label {
     const colorSpecs = this.buildColorSpecs(plane.userData.accentColor, labelData.pms)
 
     this.leftIndexElement.textContent = String(planeIndex + 1).padStart(2, '0')
-    // Destroy before replacing text: original runtime restores its previous nodes.
-    this.titleReveal?.destroy()
-    this.titleReveal = null
     this.wordElement.textContent = labelData.word || 'tone'
     const semantic = Boolean(labelData.description)
     this.overlayElement.classList.toggle('plane-label-overlay--semantic', semantic)
@@ -191,14 +190,15 @@ class Label {
     this.overlayElement.style.color = labelData.color || ''
 
     this.activePlaneIndex = planeIndex
-    this.titleReveal = mountBlurReveal(this.wordElement.closest('[data-atz-id="ATZ-MOT-008"]'))
+    this.captionOverlap?.invalidate()
   }
 
-  resize() {}
+  resize() { this.captionOverlap?.invalidate() }
 
   update(camera = null) {
     if (!camera || !this.overlayElement) return
 
+    this.camera = camera
     const targetPlaneIndex = this.getTargetPlaneIndex(camera.position.z)
     if (targetPlaneIndex < 0) {
       this.overlayElement.style.opacity = '0'
@@ -209,11 +209,12 @@ class Label {
     this.overlayElement.style.opacity = '1'
   }
 
-  render() {}
+  render() { this.captionOverlap?.update(this.camera) }
 
   dispose() {
-    this.titleReveal?.destroy()
-    this.titleReveal = null
+    this.captionOverlap?.dispose()
+    this.captionOverlap = null
+    this.camera = null
     this.overlayElement?.remove()
     this.overlayElement = null
     this.leftIndexElement = null
