@@ -1,0 +1,56 @@
+name: H03 — ATREZZO first semantic piece QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/h03-depth-piece01/**'
+      - 'vendor/atmospheric-depth-gallery/verify-piece01.mjs'
+      - '.github/workflows/h03-depth-piece01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  piece01-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify protected motion and illustration
+        run: |
+          python3 - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          a=pathlib.Path('public/preview/v08/h03-depth-atrezzo-v2')
+          b=pathlib.Path('public/preview/v08/h03-depth-piece01')
+          changed={'src/Experience/Gallery.js','src/Experience/Label.js','src/data/galleryData.js','src/css/canvas.css'}
+          for path in (a/'src').rglob('*'):
+              if not path.is_file(): continue
+              p=path.relative_to(a)
+              if p.as_posix() in changed: continue
+              assert path.read_bytes()==(b/p).read_bytes(),str(p)
+          for path in (a/'loader').rglob('*'):
+              if path.is_file(): assert path.read_bytes()==(b/path.relative_to(a)).read_bytes()
+          root=ET.parse(b/'assets/business-first.svg').getroot()
+          assert root.attrib['width']=='960' and root.attrib['height']=='1200'
+          print('Camera, scroll, stars, background, trail, shaders and loaders unchanged.')
+          PY
+      - name: Install browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/depth-piece01-qa"
+          cd "$RUNNER_TEMP/depth-piece01-qa"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Test deployed preview
+        run: |
+          cp vendor/atmospheric-depth-gallery/verify-piece01.mjs "$RUNNER_TEMP/depth-piece01-qa/"
+          cd "$RUNNER_TEMP/depth-piece01-qa"
+          QA_OUTPUT="$RUNNER_TEMP/depth-piece01-evidence" node verify-piece01.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h03-piece01-study-evidence
+          path: ${{ runner.temp }}/depth-piece01-evidence/
+          if-no-files-found: warn
+          retention-days: 7

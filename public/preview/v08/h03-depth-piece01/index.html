@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es" class="no-js">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATREZZO — Atmospheric Depth · Business First · Piece 01</title>
+  <meta
+        name="description"
+        content="A Three.js depth gallery where images shape their own environment — mood-driven GLSL backgrounds, parallax motion, and velocity-reactive effects." />
+  <meta
+        name="keywords"
+        content="three.js, webgl, codrops, scroll, 3d gallery, depth, z-axis, mood, motion" />
+  <meta name="author" content="Codrops" />
+  <link rel="icon" type="image/svg+xml" href="https://tympanus.net/favicon/favicon.svg" />
+  <link rel="shortcut icon" href="https://tympanus.net/favicon/favicon.ico" />
+  <script>
+    document.documentElement.className = 'js'
+  </script>
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="atrezzo-study" content="h03-piece01-v1" />
+  <link rel="stylesheet" href="./src/css/base.css" />
+  <link rel="stylesheet" href="./src/css/canvas.css" />
+  <script type="importmap">{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js",
+    "three/": "https://cdn.jsdelivr.net/npm/three@0.183.0/",
+    "tweakpane": "https://cdn.jsdelivr.net/npm/tweakpane@4.0.5/dist/tweakpane.js",
+    "@/Experience/index.js": "./src/Experience/index.js",
+    "@/Experience/Background": "./src/Experience/Background/index.js",
+    "@/data/galleryData": "./src/data/galleryData.js",
+    "@/css/base.css": "./loader/css.js",
+    "@/css/canvas.css": "./loader/css.js",
+    "@/Experience/Background/shaders/vertex.glsl": "./loader/vertex.js",
+    "@/Experience/Background/shaders/fragment.glsl": "./loader/fragment.js",
+    "@/Experience/Engine": "./src/Experience/Engine.js",
+    "@/Experience/Gallery": "./src/Experience/Gallery.js",
+    "@/Experience/Debug": "./src/Experience/Debug.js",
+    "@/Experience/Label": "./src/Experience/Label.js",
+    "@/Experience/Scroll": "./src/Experience/Scroll.js",
+    "@/Experience/Trail": "./src/Experience/Trail.js",
+    "@/Experience/TrailController": "./src/Experience/TrailController.js",
+    "@/Experience/TrailHeadParticles": "./src/Experience/TrailHeadParticles.js",
+    "@/assets/flower-01.webp": "./loader/flower-01.js",
+    "@/assets/flower-02.webp": "./loader/flower-02.js",
+    "@/assets/flower-03.webp": "./loader/flower-03.js",
+    "@/assets/flower-04.webp": "./loader/flower-04.js",
+    "@/assets/flower-05.webp": "./loader/flower-05.js"
+  }
+}</script>
+</head>
+
+<body class="demo-1">
+  <main>
+    <header class="frame">
+      <h1 class="frame__title">
+        ATREZZO / DESIGN IN MOTION · 
+        <a href="https://houmahani.com" target="_blank">Houmahani Kane</a>
+      </h1>
+      <a class="frame__back" href="https://tympanus.net/codrops/?p=111409">Article</a>
+      <a class="frame__archive" href="https://tympanus.net/codrops/hub/">Demos Codrops</a>
+      <a class="frame__github" href="https://github.com/houmahani/codrops-depth-gallery/">GitHub</a>
+      <nav class="frame__tags">
+        <a href="https://tympanus.net/codrops/hub/tag/scroll/">#scroll</a>
+        <a href="https://tympanus.net/codrops/hub/tag/three-js/">#three.js</a>
+        <a href="https://tympanus.net/codrops/hub/tag/webgl/">#webgl</a>
+        <a href="https://tympanus.net/codrops/hub/tag/glsl/">#glsl</a>
+      </nav>
+      <nav class="frame__credit">
+        <p>
+          Color chip layout inspired by
+          <a href="https://www.instagram.com/p/DU2JTU_AEwM/?img_index=3" target="_blank">@thisislandscape</a>
+        </p>
+        <p>Press D to see the debug tools</p>
+      </nav>
+    </header>
+    <div class="content">
+      <canvas class="webgl"></canvas>
+    </div>
+  </main>
+  <script type="module">
+    import('./src/main.js').catch(error => {
+      console.error('Atmospheric Depth preview module load failed', error);
+      const notice = document.createElement('p');
+      notice.setAttribute('role', 'alert');
+      notice.style.cssText = 'position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:9999;background:#fff;color:#161616;padding:1rem;font:14px/1.5 system-ui';
+      notice.textContent = 'Preview failed to initialize. ' + error.message;
+      document.body.append(notice);
+    });
+  </script>
+</body>
+
+</html>
