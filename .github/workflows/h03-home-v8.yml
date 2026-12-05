@@ -16,16 +16,21 @@ permissions:
 jobs:
   integration:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        width: [1440, 1024, 768, 375]
     steps:
       - uses: actions/checkout@v4
       - name: Verify protected Home and original lab bytes
         run: |
           python3 - <<'PY'
           import pathlib, subprocess, xml.etree.ElementTree as ET
-          base='330b4e776bc13712374c0149a5e7f2a2ff42f897'
+          base='63ece6961db96f392d9f62f436830bc3054c5414'
           root=pathlib.Path('public/preview/v08')
-          protected=['en/index.html','es/index.html','host.js','h04.css','h03-depth-sequence/src/Experience/Engine.js','h03-depth-sequence/src/Experience/Scroll.js','h03-depth-sequence/src/Experience/Label.js','h03-depth-sequence/src/Experience/CaptionOverlap.js','h03-depth-sequence/caption-v5.html','h03-depth-sequence/src/css/canvas-v5.css','en/h03-v6.html','es/h03-v6.html','host-h03-v6.js','h03-bridge-v6.css','en/h03-v7.html','es/h03-v7.html','host-h03-v7.js','h03-bridge-v7.css']
+          protected=['en/index.html','es/index.html','host.js','h04.css','h03-depth-sequence/src/Experience/Engine.js','h03-depth-sequence/src/Experience/Scroll.js','h03-depth-sequence/src/Experience/Label.js','h03-depth-sequence/src/Experience/CaptionOverlap.js','h03-depth-sequence/caption-v5.html','h03-depth-sequence/src/css/canvas-v5.css','en/h03-v6.html','es/h03-v6.html','host-h03-v6.js','h03-bridge-v6.css','en/h03-v7.html','es/h03-v7.html','host-h03-v7.js','h03-bridge-v7.css','en/h03-v8.html','es/h03-v8.html','host-h03-v8.js','h03-bridge-v8.css','h03-depth-sequence/embed-v8.html','h03-depth-sequence/embed-v8-en.html','h03-depth-sequence/src/embed-v8.js']
           # Fetch only the exact base commit; no working-tree alterations.
           subprocess.run(['git','fetch','--no-tags','--depth=1','origin',base],check=True)
           for rel in protected:
@@ -60,16 +65,16 @@ jobs:
           mkdir -p "$RUNNER_TEMP/h03-home-v8"
           cd "$RUNNER_TEMP/h03-home-v8"
           npm install --no-save --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium webkit
+          npx playwright install --with-deps ${{ matrix.browser }}
       - name: Verify live candidate
         run: |
           cp vendor/atmospheric-depth-gallery/verify-home-v8.mjs "$RUNNER_TEMP/h03-home-v8/"
           cd "$RUNNER_TEMP/h03-home-v8"
-          QA_OUTPUT="$RUNNER_TEMP/h03-v8-evidence" node verify-home-v8.mjs
+          QA_BROWSER="${{ matrix.browser }}" QA_WIDTH="${{ matrix.width }}" QA_OUTPUT="$RUNNER_TEMP/h03-v8-evidence" node verify-home-v8.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: h03-home-v8-evidence
+          name: h03-home-v8-evidence-${{ matrix.browser }}-${{ matrix.width }}
           path: ${{ runner.temp }}/h03-v8-evidence/
           if-no-files-found: warn
           retention-days: 7

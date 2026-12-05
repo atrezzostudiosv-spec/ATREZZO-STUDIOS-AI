@@ -24,11 +24,17 @@ for(const path of paths){
  assert.equal(hash(bytes),hash(expected),'Published source mismatch: '+path)
 }
 const failures=[]
+const browserFilter=process.env.QA_BROWSER||''
+const widthFilter=Number(process.env.QA_WIDTH||0)
+assert(!browserFilter||['chromium','webkit'].includes(browserFilter),'Unknown browser filter')
+assert(!widthFilter||[1440,1024,768,375].includes(widthFilter),'Unknown viewport filter')
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+ if(browserFilter&&name!==browserFilter)continue
  let browser
  try{
  browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
  for(const [width,lang] of [[1440,'en'],[1024,'es'],[768,'en'],[375,'es']]){
+ if(widthFilter&&width!==widthFilter)continue
  const height=width===375?812:900
  const page=await browser.newPage({viewport:{width,height}})
  const errors=[],messages=[],requests=new Set();let phase='initial load'
@@ -50,7 +56,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  // First reach the existing pin (loads the iframe near the real portfolio handoff).
  phase='enter H03A'
  await page.evaluate(()=>{const el=document.querySelector('.atz-h03-v8');window.scrollTo(0,Number(el.dataset.h03Start)+16)})
- await page.waitForFunction(()=>document.querySelector('.atz-h03-v8')?.dataset.h03Ready==='true',{},{timeout:45000})
+ await page.waitForFunction(()=>{const stage=document.querySelector('.atz-h03-v8'),layer=document.querySelector('body > .atz-h03-v8-layer');return stage?.dataset.h03Frame==='ready'&&stage.hasAttribute('data-h03-ready')&&layer?.hasAttribute('data-visible')&&layer.querySelector('iframe')?.contentDocument?.documentElement?.dataset.h03Active==='true'},{},{timeout:45000})
  await seek(.015)
  const title=frame.locator('.plane-label-card__word')
  const number=frame.locator('.plane-label-overlay__index')
@@ -60,6 +66,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  assert.equal(await page.locator('body > .atz-h03-v8-layer iframe').count(),1,'Frame not in stable document layer')
  const firstFrameUrl=sourceFrame.url()
  const read=()=>sourceFrame.evaluate(async()=>{const {world}=await import('@/Experience/index.js');const h=document.querySelector('.plane-label-card__word');return {z:world.label.camera?.position.z,active:document.documentElement.dataset.h03Active,planes:world.gallery.planes.map(p=>({url:p.userData.texture?.image?.src,w:p.userData.texture?.image?.width,h:p.userData.texture?.image?.height})),size:parseFloat(getComputedStyle(h).fontSize),weight:getComputedStyle(h).fontWeight,overflow:document.documentElement.scrollWidth>innerWidth+1}})
+ const frameIntervals=()=>page.evaluate(()=>new Promise(resolve=>{const samples=[];let previous=performance.now();const tick=now=>{samples.push(now-previous);previous=now;if(samples.length<45)requestAnimationFrame(tick);else{samples.shift();const sorted=samples.slice().sort((a,b)=>a-b);resolve({median:sorted[Math.floor(sorted.length/2)],p95:sorted[Math.floor(sorted.length*.95)],max:sorted.at(-1),samples:sorted.length})}};requestAnimationFrame(tick)}))
  const states=[]
  const noLetters=()=>page.evaluate(()=>!document.querySelector('#atrezzo-services')&&![...document.body.children].some(el=>el.style.position==='fixed'&&el.style.zIndex==='999'&&el.style.isolation==='isolate'&&el.querySelector('span')))
  for(const [i,p] of [0.015,.2,.4,.6,.8,.985].entries()){
@@ -74,6 +81,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert(opacity.every(n=>n>=.679&&n<=1),'Caption fade too low '+JSON.stringify(opacity));assert(await noLetters(),'Retired letters visible')
    await sourceFrame.waitForFunction(i=>document.querySelector('.plane-label-overlay__index')?.textContent===String(i+1).padStart(2,'0'),i)
    states.push(state.z)
+   if(i===2){const timing=await frameIntervals();console.log(JSON.stringify({name,width,phase:'H03 frame intervals ms',...timing}));assert(Number.isFinite(timing.p95)&&timing.samples>=40,'Frame timing unavailable')}
    console.log(JSON.stringify({name,width,phase,depth:state.z,opacity}))
    await page.screenshot({path:output+'/'+name+'-'+width+'-chapter-'+expected+'.png'})
  }
@@ -97,12 +105,17 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  assert(energy>0,'Express original atmosphere empty')
  assert(await page.locator('#express h3').isVisible());assert(await noLetters(),'Retired letters on Express')
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false)
+ const offerTiming=await frameIntervals();console.log(JSON.stringify({name,width,phase:'Express frame intervals ms',...offerTiming}));assert(Number.isFinite(offerTiming.p95)&&offerTiming.samples>=40)
  await page.screenshot({path:output+'/'+name+'-'+width+'-express.png'})
+ phase='release gallery below offers'
+ await page.evaluate(()=>{const el=document.querySelector('#method');window.scrollTo(0,el.getBoundingClientRect().top+scrollY+8)})
+ await page.waitForFunction(()=>{const stage=document.querySelector('.atz-h03-v8'),f=document.querySelector('body > .atz-h03-v8-layer iframe');return stage?.dataset.h03Frame==='released'&&f?.getAttribute('src')==='about:blank'},{},{timeout:15000})
  assert.deepEqual(errors,[])
- console.log(JSON.stringify({name,width,lang,states,expressEnergy:energy,reverse:true,wheel:true,paused:true}))
+ console.log(JSON.stringify({name,width,lang,states,expressEnergy:energy,reverse:true,wheel:true,paused:true,released:true}))
  }catch(e){failures.push(name+' '+width+' '+phase+': '+e.message);let diagnostic=null;try{diagnostic=await page.evaluate(()=>{const el=document.querySelector('.atz-h03-v8'),f=document.querySelector('body > .atz-h03-v8-layer iframe');return {y:scrollY,rect:el?.getBoundingClientRect().toJSON(),dataset:el?{...el.dataset}:null,frame:f?.getAttribute('src'),child:f?.contentDocument?.documentElement?.dataset?{...f.contentDocument.documentElement.dataset}:null,chapter:f?.contentDocument?.querySelector('.plane-label-overlay__index')?.textContent,field:document.querySelector('#atz-v07-field')?.dataset.rendered}})}catch{};console.log('FAIL',name,width,phase,e.message,JSON.stringify({errors,messages,diagnostic}));try{await page.screenshot({path:output+'/'+name+'-'+width+'-failure.png'})}catch{}}
  finally{await page.close()}
  }
+ if(!widthFilter||widthFilter===375){
  const reduced=await browser.newPage({viewport:{width:375,height:812},reducedMotion:'reduce'})
  await reduced.goto(base+'es/h03-v8.html'+stamp)
  assert(await reduced.locator('.atz-h03-v8-text').isVisible());assert.equal(await reduced.locator('.atz-h03-v8-text article').count(),6);assert(await reduced.locator('#express h3').isVisible())
@@ -116,6 +129,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  assert(await fallback.locator('.atz-h03-v8-text').isVisible());assert.equal(await fallback.locator('#atrezzo-services').count(),0);assert(await fallback.locator('#express h3').isVisible());await fallback.close()
  const nojs=await browser.newPage({viewport:{width:1440,height:900},javaScriptEnabled:false})
  await nojs.goto(base+'en/h03-v8.html'+stamp);assert(await nojs.locator('.atz-h03-v8-text').isVisible());assert.equal(await nojs.locator('.atz-h03-v8-text article').count(),6);await nojs.close()
+ }
  }catch(e){failures.push(name+': '+e.message)}finally{await browser?.close()}
 }
 console.log('CANDIDATE RESULT',JSON.stringify(failures));assert.deepEqual(failures,[])
