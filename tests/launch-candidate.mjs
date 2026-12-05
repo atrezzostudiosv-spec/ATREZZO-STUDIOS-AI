@@ -8,7 +8,7 @@ const name=process.env.QA_BROWSER||'chromium',width=Number(process.env.QA_WIDTH|
 const engine=name==='webkit'?webkit:chromium
 const url=base+lang+'/launch.html?qa='+(process.env.GITHUB_SHA||'local')
 let live=false
-for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('host-launch.js?v=1')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
+for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch.css?v=2')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
 assert(live,'Launch preview not deployed')
 const browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
 try{
@@ -25,6 +25,18 @@ for(const mode of ['normal','reduced','nojs']){
  for(const id of ['express','custom','method','creative','studio','contact']){
   const item=page.locator('#'+id);await item.scrollIntoViewIfNeeded({timeout:15000});assert(await item.isVisible());const box=await item.boundingBox();assert(box&&box.width>0&&box.height>0,id);await page.screenshot({path:output+'/'+mode+'-'+id+'.png'})
  }
+ // Verify the approved typographic hierarchy in both languages and fallback modes.
+ await page.evaluate(()=>document.fonts.ready)
+ const typography=await page.evaluate(()=>{
+  const selectors=['#atz-services-heading','#express h3','#custom h3','#h04-heading','#h05-title','#h06-title','#h07-title']
+  return {headings:selectors.map(selector=>{const el=document.querySelector(selector);const cs=getComputedStyle(el);return {selector,weight:cs.fontWeight,family:cs.fontFamily,tracking:cs.letterSpacing,width:el.clientWidth,scrollWidth:el.scrollWidth,text:el.textContent.trim()}}),secondary:getComputedStyle(document.querySelector('#method [data-am-journey-step] h3')).fontWeight,accent:[...document.querySelectorAll('#h05-title .atz-luminous,#h06-title .atz-luminous,#h06-title .am-word:nth-of-type(n+4) .am-char,#h07-title .h07-accent')].map(e=>({gradient:getComputedStyle(e).backgroundImage,shadow:getComputedStyle(e).textShadow})),font:document.fonts.check('700 48px Inter')}
+ })
+ assert(typography.font,'Inter 700 is unavailable')
+ assert(typography.headings.every(h=>h.weight==='700'&&h.family.startsWith('Inter')),JSON.stringify(typography.headings))
+ assert.equal(typography.secondary,'500','Secondary hierarchy changed')
+ assert(typography.headings.every(h=>h.scrollWidth<=h.width+3),'Heading overflow '+JSON.stringify(typography.headings))
+ assert(typography.accent.length>=3&&typography.accent.every(a=>a.gradient.includes('linear-gradient')&&a.shadow!=='none'),'Luminous accent missing')
+ console.log(JSON.stringify({name,width,lang,mode,typography}))
  assert(await page.locator('#contact a[href^="mailto:"]').isVisible(),'Contact unavailable')
  assert.deepEqual(errors,[],'Uncaught browser errors');console.log(JSON.stringify({name,width,lang,mode,sections:result.ids.length,legacy:false,contact:result.mail}))
  await context.close()

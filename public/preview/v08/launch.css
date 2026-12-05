@@ -5,3 +5,49 @@
     background:radial-gradient(ellipse 33% 48% at 35% 50%,#7436f54d 0%,transparent 100%);
   }
 @media(max-width:767px){.atz-v07-offers #custom{background:radial-gradient(ellipse 49% 48% at 50% 50%,#7436f54d,transparent 100%)}}
+
+/* Launch typography — Luminous Digital Editorial, owner-approved.
+   H01/H02, layout dimensions, component engines and content remain protected. */
+:root{
+ --atz-display-weight:700;
+ --atz-display-tracking:-.035em;
+ --atz-luminous-fallback:#c39af4;
+ --atz-luminous-gradient:linear-gradient(155deg,#e9f1ff 0%,#a7c0ff 28%,#a49af9 56%,#d0a6ff 82%,#ad79df 100%);
+ --atz-luminous-glow:0 0 16px #a49af92e;
+}
+#site-main :is(#atz-services-heading,#h04-heading,#h05-title,#h06-title,#h07-title),
+#site-main #websites .atz-v07-offers .atz-v07-copy h3{
+ font-weight:var(--atz-display-weight);
+ letter-spacing:var(--atz-display-tracking);
+}
+#site-main #studio .h06-manifesto .am-word:nth-of-type(n+4){color:var(--atz-luminous-fallback)}
+#site-main #creative #h05-title .atz-luminous,
+#site-main #studio #h06-title .atz-luminous,
+#site-main #studio #h06-title .am-word:nth-of-type(n+4) .am-char,
+#site-main #contact #h07-title .h07-accent{
+ color:var(--atz-luminous-fallback);
+ text-shadow:var(--atz-luminous-glow);
+}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ #site-main #creative #h05-title .atz-luminous,
+ #site-main #studio #h06-title .atz-luminous,
+ #site-main #studio #h06-title .am-word:nth-of-type(n+4) .am-char,
+ #site-main #contact #h07-title .h07-accent{
+  background-image:var(--atz-luminous-gradient);
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+ }
+}
+@media(max-width:767px){
+ #site-main :is(#atz-services-heading,#h04-heading,#h05-title,#h06-title,#h07-title),
+ #site-main #websites .atz-v07-offers .atz-v07-copy h3{letter-spacing:-.03em}
+}
+@media(forced-colors:active){
+ #site-main #creative #h05-title .atz-luminous,
+ #site-main #studio #h06-title .atz-luminous,
+ #site-main #studio #h06-title .am-word:nth-of-type(n+4) .am-char,
+ #site-main #contact #h07-title .h07-accent{
+  background:none;color:CanvasText;-webkit-text-fill-color:CanvasText;text-shadow:none;
+ }
+}

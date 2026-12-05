@@ -241,3 +241,23 @@ Usuario rechaza V8 r2. Gate 47495450838 8/8 success funcional, no certifica flui
 
 ### ATREZZO — cierre comercial / candidata Launch 1.0 — 2026-12-05
 Propietario pide ingeniería inversa y finalizar para empezar a vender, no más iteraciones H03A. Base 2b1abbe27c71269b24dc7eb415f53b27f4107772. Decisión de alcance del ejecutor: posponer H03A completa a laboratorio, no incluir ni su galería ni efecto previo ni Galaxy, que depende de su motor; mantener H01/H02 aprobadas y todos los capítulos comerciales existentes. Partitura de lanzamiento: H01 identidad (original), H02 evidencia (original), H03 ofertas Express/Custom (composición, precio y copy acreditados, ATZ-MOT-008 y MIC-003 existentes; sin campo WebGL, reutilizar gradiente estático aprobado de fallback para Custom), H04 método (ATZ-MOT-006), H05 evolución (ATZ-MOT-003, incidencia decorativa de luz móvil previamente documentada), H06 estándar (ATZ-MOT-002), H07 contacto (ATZ-MIC-003, mailto confirmado). Identidad Inter, negro/violeta/azul, geometría translúcida, portfolio real, movimiento concentrado en marca y portfolio, lectura comercial directa. Sin nueva biblioteca ni arte ni claims. Archivos Launch separados en/es, host derivado del original quitando exclusivamente portal H03A, hojas base intactas, noindex. H01/H02, ofertas, H04–H07, navegación y footer no se rediseñan. QA de 16 combinaciones Chromium/WebKit ES/EN y 375/768/1024/1440, contacto/anclas/errores, reduced/noJS, sin módulos H03A; capturas. No se afirma fluidez o envío de email sin revisión. Bloqueo de producción: public/index.html sigue Coming Soon, public/_headers impone noindex y script-src none en Cloudflare, rutas de preview tienen prefijo GitHub Pages; publicación definitiva exige autorización y adaptación de rutas/headers/SEO para dominio real, sin levantar protección de laboratorios. EN VALIDACIÓN. Única fase activa: lanzamiento comercial; suspender investigación H03A, no crear nuevas versiones artísticas. Siguiente acción: validar candidata comercial y aprobar promoción a producción.
+
+### LAUNCH — checklist de cierre / 01 Tipografía — 2026-12-05
+Propietario aprueba referencia H07: Inter 700 en grandes titulares, Inter 500 secundarios, Inter 400 cuerpo, mono 400 etiquetas, tracking -0.035em, acento cristal luminoso azul/violeta (reflejo claro y glow tenue, sin neón ni nueva animación). Solicita checklist acumulativo y avanzar una vez cerrado cada punto. Base cc7433ee291d7463b13d257836f180e155247100; Launch 1.0 gate 47504373711 16/16 success; no certifica visual, rendimiento ni licencias. Fase única activa: 01 TIPOGRAFÍA. Implementación en launch.css y markup de acentos H05/H06 EN/ES; H07 reutiliza su span. H03 heading/Express/Custom, H04–H07 grandes titulares 700; capítulos secundarios 500; H05/H06/H07 acentos selectivos, H03/H04 blanco para ritmo editorial. H06 ATZ-MOT-002 divide letras, CSS aplica gradiente vertical por carácter conservando opacidad/transformación original; no se modifica motor. H01/H02 quedan fuera de alcance, textos íntegros, imágenes, proporciones, runtime y base CSS sin cambios; mobile tracking -0.03em, forced colors legible. Gate exige launch.css?v=2, Inter 700, secundarios 500, acentos, overflow, y pruebas anteriores en 16 matrices + reduced/noJS. EN VALIDACIÓN hasta gate y revisión visual del propietario. No avanzar a H03 comercial hasta cierre.
+
+| # | Fase | Estado | Criterio |
+|---|---|---|---|
+| 01 | Identidad tipográfica | EN VALIDACIÓN | Peso y degradado aprobados; CSS implementado; QA y revisión pendientes |
+| 02 | H01 Identidad | CERRADA / PROTEGIDA visual | No modificar |
+| 03 | H02 Selected Work | CERRADA / PROTEGIDA visual | Autorizaciones y atribuciones se revisan en publicación, no rediseñar |
+| 04 | H03 Express y Custom | PENDIENTE | Contenido maestro y claridad comercial |
+| 05 | H04 The Transformation | PENDIENTE | Restaurar contenido maestro sin rediseñar |
+| 06 | H05 Built to Grow | PENDIENTE | Validar contenido/legibilidad |
+| 07 | H06 The ATREZZO Standard | PENDIENTE | Recuperar principios |
+| 08 | H07 Contact | PENDIENTE | CTA y mensaje de conversión |
+| 09 | Páginas comerciales internas | PENDIENTE | Master Content V1.2 |
+| 10 | Captación real y legal | BLOQUEADA para publicación | Identidad legal, política, proveedor y recepción real |
+| 11 | Derechos y recursos | BLOQUEADA para publicación | Licencias exactas y permisos de portfolio |
+| 12 | Publicación | PENDIENTE | Rutas/headers/SEO/dominio y aprobación |
+
+Master Content V1.2 permanece privado; no copiar inventario ni datos internos. H03A permanece en laboratorio. Siguiente acción: verificar exclusivamente tipografía en la candidata Launch, cerrar tras aprobación; luego H03 comercial.
