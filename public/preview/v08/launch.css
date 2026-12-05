@@ -57,3 +57,10 @@
   background:none;color:CanvasText;-webkit-text-fill-color:CanvasText;text-shadow:none;
  }
 }
+
+/* H03 — keep the existing commercial composition; clarify the entry scope. */
+#site-main #express .atz-market[hidden]{display:none!important}
+#site-main #express .atz-market{display:inline-flex;vertical-align:middle;margin-inline-start:.35em}
+#site-main #express .atz-market select{font:400 12px/1.3 var(--atz-body-font);color:#e0d9ed;background:#171321;border:1px solid #6c6388;border-radius:4px;padding:.35em .45em;cursor:pointer;max-width:100%}
+#site-main #express .atz-market select:focus-visible{outline:2px solid #91c5ff;outline-offset:3px}
+#site-main #express .atz-price-note{display:block;color:#c2bbd3;font:400 clamp(13px,1vw,15px)/1.4 var(--atz-body-font);letter-spacing:normal;margin-top:.4em}

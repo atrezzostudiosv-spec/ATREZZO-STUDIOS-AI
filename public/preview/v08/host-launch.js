@@ -48,12 +48,7 @@
   return h('div',{ref:holder,className:'atz-work-reveal-wrap'},h(Reveal,{ref,as,text,className,animationType:'chars',stagger:.045,manual:true,once:true}));
  }
  globalThis.__ATZ_WorkReveal=WorkReveal;
- const serviceCopy=JSON.parse(document.getElementById('atz-services-config').textContent);
- // Private loopback cannot know a visitor country from IP. Resolve by IANA time zone
- // as a preview-only approximation; future edge supplies country/market independently of language.
- const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
- const eur=zone.startsWith('Europe/')||['Atlantic/Canary','Atlantic/Madeira','Atlantic/Azores','Atlantic/Faroe','Atlantic/Reykjavik'].includes(zone);
- document.querySelectorAll('[data-express-price]').forEach(n=>n.textContent=serviceCopy.price[eur?'EUR':'USD']);
+ // Express price is now resolved by the standalone launch-market.js, independent of the motion runtime.
  const workMount=document.getElementById('atz-work-mount'), workFallback=document.getElementById('atz-work-fallback');
  const config=JSON.parse(document.getElementById('atz-work-config').textContent);
  globalThis.__ATZ_WORK_PROJECTS=config.projects;globalThis.__ATZ_WORK_COPY=config.copy;

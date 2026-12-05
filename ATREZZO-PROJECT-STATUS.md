@@ -247,10 +247,10 @@ Propietario aprueba referencia H07: Inter 700 en grandes titulares, Inter 500 se
 
 | # | Fase | Estado | Criterio |
 |---|---|---|---|
-| 01 | Identidad tipográfica | EN VALIDACIÓN | V2 QA 16/16 superada; V3 acento reforzado pendiente de despliegue, QA y revisión visual |
+| 01 | Identidad tipográfica | CERRADA | Aprobación propietario 05/12; V3 Pages 47528767813 success, gate 47528768719 16/16 success |
 | 02 | H01 Identidad | CERRADA / PROTEGIDA visual | No modificar |
 | 03 | H02 Selected Work | CERRADA / PROTEGIDA visual | Autorizaciones y atribuciones se revisan en publicación, no rediseñar |
-| 04 | H03 Express y Custom | PENDIENTE | Contenido maestro y claridad comercial |
+| 04 | H03 Express y Custom | EN VALIDACIÓN | Copy maestro conservado, precio/plazo aclarados y selector de moneda; QA y revisión visual pendientes |
 | 05 | H04 The Transformation | PENDIENTE | Restaurar contenido maestro sin rediseñar |
 | 06 | H05 Built to Grow | PENDIENTE | Validar contenido/legibilidad |
 | 07 | H06 The ATREZZO Standard | PENDIENTE | Recuperar principios |
@@ -264,3 +264,6 @@ Master Content V1.2 permanece privado; no copiar inventario ni datos internos. H
 
 ### LAUNCH 01 — acabado luminoso V3 — 2026-12-05
 Base 914b20f2e9d77bc6d166d9c856e3aa6c029f1c6d. V2 Pages 47527621246 success, gate 47527622405 16/16 success; WebKit 1440 EN job 145697570391 confirma Inter 700 grandes titulares, 500 secundarios, gradiente y glow. Usuario solicita únicamente acentuar degradado de títulos; peso y demás criterios conservados. V3 consolida tokens en launch.css: azul más saturado #638fff y violeta #aa79ff, reflejo #e4f0ff, extremo #e0adff, halo doble tenue. Acentos semánticos adicionales H03 heading forward/avanzar y H04 experience/experiencia, H05–H07 conservan sus segmentos. Nombres de producto Express/Custom blancos para claridad; motores, H01/H02, texto, medidas, fuentes y otras secciones protegidos. No nuevas animaciones ni componente. EN/ES cache launch.css?v=3, QA exige nuevos colores y todos los acentos, 16 matrices + fallback. Fase 01 EN VALIDACIÓN; checklist 2/12 (cierres visuales H01/H02), no avanzar hasta aprobación visual y QA.
+
+### LAUNCH — 01 CERRADA / 04 H03 comercial — 2026-12-05
+Base f32f18fb14fedbc05e3ef3b24f9b46c34b07d922. Propietario: «cerrado continuamso». Cierre tipografía V3 aprobado visualmente; Pages 47528767813 success; gate 47528768719 16/16 success. No reabrir. Checklist 3/12. Única fase activa: H03. Auditoría exacta de Master Content V1.2 H03 (líneas 90–121), §3.0/E03 (precio y alcance). Introducción, cuerpo Express/Custom, ejemplos y CTA coinciden ya con fuente. No reescribir. Se precisa primera versión para proyectos elegibles desde inicio confirmado y precio de entrada una página/un idioma, ambos en EN/ES; lead/nota basados en E03. Selector nativo discreto USD/EUR en slot de precio, un solo importe, selección sessionStorage compartida entre idiomas, fallback USD según §3.0, sin inferir país por huso horario ni GPS. Script independiente launch-market.js sustituye exclusivamente bloque de precio del host; acepta futuro data-express-market de edge. Detección real por país pendiente de publicación, no simularla en GitHub Pages. CTA #contact provisional válido; destinos definitivos Express/Custom y condiciones completas se resolverán en fase 09, no enlaces rotos ni páginas ficticias. ATZ-MOT-008 y ATZ-MIC-003 consultados y conservados sin alterar sus fuentes. H01/H02, tipografía cerrada, estructura, imágenes y resto de secciones intactos. QA exige V4, precio/plazo, selección EUR/USD, fallback, regresión tipográfica y pruebas anteriores. EN VALIDACIÓN. Siguiente acción: aprobar H03 después de despliegue y QA; luego H04.
