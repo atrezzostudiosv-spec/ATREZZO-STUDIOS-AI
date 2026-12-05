@@ -1,0 +1,32 @@
+import { chromium, webkit } from 'playwright'
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+const base='https://atrezzostudiosv-spec.github.io/ATREZZO-STUDIOS-AI/public/preview/v08/'
+const output=process.env.QA_OUTPUT||'evidence'
+await mkdir(output,{recursive:true})
+const name=process.env.QA_BROWSER||'chromium',width=Number(process.env.QA_WIDTH||1440),lang=process.env.QA_LANG||'en'
+const engine=name==='webkit'?webkit:chromium
+const url=base+lang+'/launch.html?qa='+(process.env.GITHUB_SHA||'local')
+let live=false
+for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('host-launch.js?v=1')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
+assert(live,'Launch preview not deployed')
+const browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
+try{
+for(const mode of ['normal','reduced','nojs']){
+ const context=await browser.newContext({viewport:{width,height:width===375?812:900},reducedMotion:mode==='reduced'?'reduce':'no-preference',javaScriptEnabled:mode!=='nojs'})
+ const page=await context.newPage(),errors=[],requests=new Set()
+ page.on('pageerror',e=>errors.push(String(e)));page.on('request',req=>requests.add(req.url()))
+ const response=await page.goto(url,{waitUntil:'load',timeout:60000})
+ assert.equal(response.status(),200)
+ if(mode==='normal'){await page.waitForFunction(()=>document.querySelector('#atrezzo-symbol-canvas-wrap canvas')||!document.documentElement.classList.contains('motion-active'),{},{timeout:20000});}
+ const result=await page.evaluate(()=>{const ids=['hero-section','keyfacts-section','websites','express','custom','method','creative','studio','contact','footer'];return {ids:ids.map(id=>[id,Boolean(document.getElementById(id))]),legacy:!!document.querySelector('#atrezzo-services,#atz-service-mount,iframe'),mail:document.querySelector('#contact a[href="mailto:atrezzostudiosv@gmail.com"]')?.getAttribute('href'),lang:document.documentElement.lang,links:[...document.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href')).filter(x=>x.length>1&&!document.getElementById(x.slice(1))),overflow:document.documentElement.scrollWidth>innerWidth+2}})
+ assert(result.ids.every(x=>x[1]),JSON.stringify(result));assert(!result.legacy);assert.equal(result.mail,'mailto:atrezzostudiosv@gmail.com');assert.equal(result.lang,lang);assert(!result.overflow,'Horizontal overflow');assert.deepEqual(result.links,[],'Broken internal anchors')
+ assert(![...requests].some(x=>/service-frame-engine|service-particles|h03-depth-sequence/.test(x)),'Retired engine requested')
+ for(const id of ['express','custom','method','creative','studio','contact']){
+  const item=page.locator('#'+id);await item.scrollIntoViewIfNeeded({timeout:15000});assert(await item.isVisible());const box=await item.boundingBox();assert(box&&box.width>0&&box.height>0,id);await page.screenshot({path:output+'/'+mode+'-'+id+'.png'})
+ }
+ assert(await page.locator('#contact a[href^="mailto:"]').isVisible(),'Contact unavailable')
+ assert.deepEqual(errors,[],'Uncaught browser errors');console.log(JSON.stringify({name,width,lang,mode,sections:result.ids.length,legacy:false,contact:result.mail}))
+ await context.close()
+}
+}finally{await browser.close()}

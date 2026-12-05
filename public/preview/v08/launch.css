@@ -1,0 +1,7 @@
+/* Launch cut: reuse existing Custom fallback colors with no additional renderer. */
+#atz-v07-field{display:none}
+.atz-v07-offers{--atz-blend:0}
+.atz-v07-offers #custom{
+    background:radial-gradient(ellipse 33% 48% at 35% 50%,#7436f54d 0%,transparent 100%);
+  }
+@media(max-width:767px){.atz-v07-offers #custom{background:radial-gradient(ellipse 49% 48% at 50% 50%,#7436f54d,transparent 100%)}}

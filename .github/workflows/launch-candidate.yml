@@ -1,0 +1,54 @@
+name: ATREZZO — Launch candidate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/**/launch.html'
+      - 'public/preview/v08/host-launch.js'
+      - 'public/preview/v08/launch.css'
+      - 'tests/launch-candidate.mjs'
+      - '.github/workflows/launch-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        width: [375, 768, 1024, 1440]
+        lang: [en, es]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm protected originals and syntax
+        run: |
+          git fetch --no-tags --depth=1 origin 2b1abbe27c71269b24dc7eb415f53b27f4107772
+          for path in public/index.html public/_headers public/preview/v08/host.js public/preview/v08/h04.css public/preview/v08/en/index.html public/preview/v08/es/index.html; do
+            git show 2b1abbe27c71269b24dc7eb415f53b27f4107772:$path | cmp - "$path"
+          done
+          node --check public/preview/v08/host-launch.js
+          node --check tests/launch-candidate.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/launch"
+          cd "$RUNNER_TEMP/launch"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Verify published launch
+        run: |
+          cp tests/launch-candidate.mjs "$RUNNER_TEMP/launch/"
+          cd "$RUNNER_TEMP/launch"
+          QA_BROWSER="${{ matrix.browser }}" QA_WIDTH="${{ matrix.width }}" QA_LANG="${{ matrix.lang }}" QA_OUTPUT="$RUNNER_TEMP/launch-evidence" node launch-candidate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-${{ matrix.browser }}-${{ matrix.width }}-${{ matrix.lang }}
+          path: ${{ runner.temp }}/launch-evidence/
+          if-no-files-found: warn
+          retention-days: 7
