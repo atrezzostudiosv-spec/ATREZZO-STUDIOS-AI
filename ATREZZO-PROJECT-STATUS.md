@@ -247,7 +247,7 @@ Propietario aprueba referencia H07: Inter 700 en grandes titulares, Inter 500 se
 
 | # | Fase | Estado | Criterio |
 |---|---|---|---|
-| 01 | Identidad tipográfica | EN VALIDACIÓN | Peso y degradado aprobados; CSS implementado; QA y revisión pendientes |
+| 01 | Identidad tipográfica | EN VALIDACIÓN | V2 QA 16/16 superada; V3 acento reforzado pendiente de despliegue, QA y revisión visual |
 | 02 | H01 Identidad | CERRADA / PROTEGIDA visual | No modificar |
 | 03 | H02 Selected Work | CERRADA / PROTEGIDA visual | Autorizaciones y atribuciones se revisan en publicación, no rediseñar |
 | 04 | H03 Express y Custom | PENDIENTE | Contenido maestro y claridad comercial |
@@ -261,3 +261,6 @@ Propietario aprueba referencia H07: Inter 700 en grandes titulares, Inter 500 se
 | 12 | Publicación | PENDIENTE | Rutas/headers/SEO/dominio y aprobación |
 
 Master Content V1.2 permanece privado; no copiar inventario ni datos internos. H03A permanece en laboratorio. Siguiente acción: verificar exclusivamente tipografía en la candidata Launch, cerrar tras aprobación; luego H03 comercial.
+
+### LAUNCH 01 — acabado luminoso V3 — 2026-12-05
+Base 914b20f2e9d77bc6d166d9c856e3aa6c029f1c6d. V2 Pages 47527621246 success, gate 47527622405 16/16 success; WebKit 1440 EN job 145697570391 confirma Inter 700 grandes titulares, 500 secundarios, gradiente y glow. Usuario solicita únicamente acentuar degradado de títulos; peso y demás criterios conservados. V3 consolida tokens en launch.css: azul más saturado #638fff y violeta #aa79ff, reflejo #e4f0ff, extremo #e0adff, halo doble tenue. Acentos semánticos adicionales H03 heading forward/avanzar y H04 experience/experiencia, H05–H07 conservan sus segmentos. Nombres de producto Express/Custom blancos para claridad; motores, H01/H02, texto, medidas, fuentes y otras secciones protegidos. No nuevas animaciones ni componente. EN/ES cache launch.css?v=3, QA exige nuevos colores y todos los acentos, 16 matrices + fallback. Fase 01 EN VALIDACIÓN; checklist 2/12 (cierres visuales H01/H02), no avanzar hasta aprobación visual y QA.
