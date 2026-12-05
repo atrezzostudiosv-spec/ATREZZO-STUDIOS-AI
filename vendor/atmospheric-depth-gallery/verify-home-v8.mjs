@@ -12,7 +12,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex')
 const paths=['en/h03-v8.html','es/h03-v8.html','host-h03-v8.js','h03-bridge-v8.css','h03-depth-sequence/embed-v8.html','h03-depth-sequence/embed-v8-en.html','h03-depth-sequence/src/embed-v8.js','h03-depth-sequence/src/css/canvas-v7.css','h03-depth-sequence/src/data/galleryData-v7.js','h03-depth-sequence/src/Experience/Label-v7.js','h03-depth-sequence/src/Experience/CaptionOverlap-v7.js',...['business-first','visual-direction','purposeful-interaction','next-action','responsive-design','defined-scope'].map(n=>'h03-depth-sequence/assets-v6/'+n+'.svg')]
 let deployed=false
 for(let attempt=0;attempt<48;attempt++){
- try{const response=await fetch(base+'en/h03-v8.html'+stamp+'-'+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(response.ok&&(await response.text()).includes('host-h03-v8.js?v=1')){deployed=true;break}}catch{}
+ try{const response=await fetch(base+'en/h03-v8.html'+stamp+'-'+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(response.ok&&(await response.text()).includes('host-h03-v8.js?v=2')){deployed=true;break}}catch{}
  await new Promise(resolve=>setTimeout(resolve,5000))
 }
 assert(deployed,'Candidate revision not deployed')
@@ -65,6 +65,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  assert(sourceFrame,'Missing depth document')
  assert.equal(await page.locator('body > .atz-h03-v8-layer iframe').count(),1,'Frame not in stable document layer')
  const firstFrameUrl=sourceFrame.url()
+ const geometry=await page.evaluate(()=>{const track=document.querySelector('#atz-service-mount'),stage=track.querySelector('.atz-h03-v8'),offers=document.querySelector('#atz-offers'),r=track.getBoundingClientRect();return {height:r.height,stage:stage.offsetHeight,trackBottom:r.bottom+scrollY,offerTop:offers.getBoundingClientRect().top+scrollY,end:Number(stage.dataset.h03End),native:track.hasAttribute('data-h03-track'),sticky:getComputedStyle(stage).position}})
+ assert(geometry.native&&geometry.sticky==='sticky','Native H03 track missing');assert(Math.abs(geometry.trackBottom-geometry.end-geometry.stage)<3,'Track/end mismatch '+JSON.stringify(geometry));assert(geometry.offerTop>=geometry.trackBottom-3,'Offers overlap reserved H03 track '+JSON.stringify(geometry));console.log(JSON.stringify({name,width,phase:'native geometry',...geometry}))
  const read=()=>sourceFrame.evaluate(async()=>{const {world}=await import('@/Experience/index.js');const h=document.querySelector('.plane-label-card__word');return {z:world.label.camera?.position.z,active:document.documentElement.dataset.h03Active,planes:world.gallery.planes.map(p=>({url:p.userData.texture?.image?.src,w:p.userData.texture?.image?.width,h:p.userData.texture?.image?.height})),size:parseFloat(getComputedStyle(h).fontSize),weight:getComputedStyle(h).fontWeight,overflow:document.documentElement.scrollWidth>innerWidth+1}})
  const frameIntervals=()=>page.evaluate(()=>new Promise(resolve=>{const samples=[];let previous=performance.now();const tick=now=>{samples.push(now-previous);previous=now;if(samples.length<45)requestAnimationFrame(tick);else{samples.shift();const sorted=samples.slice().sort((a,b)=>a-b);resolve({median:sorted[Math.floor(sorted.length/2)],p95:sorted[Math.floor(sorted.length*.95)],max:sorted.at(-1),samples:sorted.length})}};requestAnimationFrame(tick)}))
  const states=[]
@@ -74,7 +76,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await seek(p)
    const expected=String(i+1).padStart(2,'0')
    await sourceFrame.waitForFunction(n=>document.querySelector('.plane-label-overlay__index')?.textContent===n,expected,{timeout:20000})
-   assert.equal(sourceFrame.url(),firstFrameUrl,'Frame navigated while pinned');assert(!sourceFrame.isDetached(),'Frame detached while pinned')
+   assert.equal(sourceFrame.url(),firstFrameUrl,'Frame navigated in native track');assert(!sourceFrame.isDetached(),'Frame detached in native track')
+   const alignment=await scene.evaluate(el=>({top:el.getBoundingClientRect().top,end:Number(el.dataset.h03End),y:scrollY}));assert(Math.abs(alignment.top)<3,'Sticky stage not aligned '+JSON.stringify(alignment))
    assert.equal(await page.locator('#atz-service-mount .atz-galaxy').count(),0,'Offer renderer started inside H03A')
    const state=await read();assert.equal(state.active,'true');assert.equal(state.planes.length,6);assert(state.planes.every(x=>x.url?.includes('/assets-v6/')&&x.w===960&&x.h===1200));assert.equal(state.weight,'700');assert(!state.overflow)
    const opacity=await sourceFrame.evaluate(()=>[...document.querySelectorAll('.plane-label-overlay__left,.plane-label-overlay__right')].map(e=>Number(getComputedStyle(e).opacity)))
@@ -94,13 +97,15 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  await page.mouse.move(width/2,height/2);await page.mouse.wheel(0,600)
  await page.waitForFunction(b=>scrollY>b.y+50||Number(document.querySelector('.atz-h03-v8').dataset.h03Progress)>b.p+.015,before,{timeout:15000})
  assert(await noLetters(),'Retired letters after wheel')
+ phase='wheel completion'
+ await page.evaluate(()=>new Promise(resolve=>{let previous=scrollY,stable=0;const tick=()=>{const y=scrollY;stable=Math.abs(y-previous)<1?stable+1:0;previous=y;if(stable>=12)resolve();else requestAnimationFrame(tick)};requestAnimationFrame(tick)}))
  phase='exit to Express'
- await page.evaluate(()=>{const el=document.querySelector('#express');window.scrollTo(0,el.getBoundingClientRect().top+scrollY+8)})
- await page.waitForFunction(()=>Math.abs(document.querySelector('#express').getBoundingClientRect().top)<100,{},{timeout:15000})
+ await page.evaluate(()=>{const el=document.querySelector('#express');window.scrollTo({top:el.getBoundingClientRect().top+scrollY+8,behavior:'instant'})})
+ await page.waitForFunction(()=>{const track=document.querySelector('#atz-service-mount'),el=document.querySelector('#express');return track.getBoundingClientRect().bottom<=1&&Math.abs(el.getBoundingClientRect().top)<100},{},{timeout:15000})
  phase='renderer pause'
  await page.waitForFunction(()=>{const stage=document.querySelector('.atz-h03-v8'),f=document.querySelector('body > .atz-h03-v8-layer iframe');return stage?.dataset.h03Frame==='released'||f?.contentDocument?.documentElement?.dataset.h03Active==='false'},{},{timeout:15000})
  phase='Express original particles'
- await page.waitForFunction(()=>document.querySelector('#atz-v07-field')?.dataset.rendered==='true',{},{timeout:20000})
+ await page.waitForFunction(()=>{const track=document.querySelector('#atz-service-mount'),field=document.querySelector('#atz-v07-field');return track.getBoundingClientRect().bottom<=1&&field?.dataset.rendered==='true'&&Math.abs(document.querySelector('#express').getBoundingClientRect().top)<100},{},{timeout:20000})
  const energy=await page.evaluate(()=>{const c=document.querySelector('#atz-v07-field');const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let total=0;for(let i=0;i<pixels.length;i+=4)total+=pixels[i]+pixels[i+1]+pixels[i+2]+pixels[i+3];return total})
  assert(energy>0,'Express original atmosphere empty')
  assert(await page.locator('#express h3').isVisible());assert(await noLetters(),'Retired letters on Express')
@@ -112,7 +117,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  await page.waitForFunction(()=>{const stage=document.querySelector('.atz-h03-v8'),f=document.querySelector('body > .atz-h03-v8-layer iframe');return stage?.dataset.h03Frame==='released'&&f?.getAttribute('src')==='about:blank'},{},{timeout:15000})
  assert.deepEqual(errors,[])
  console.log(JSON.stringify({name,width,lang,states,expressEnergy:energy,reverse:true,wheel:true,paused:true,released:true}))
- }catch(e){failures.push(name+' '+width+' '+phase+': '+e.message);let diagnostic=null;try{diagnostic=await page.evaluate(()=>{const el=document.querySelector('.atz-h03-v8'),f=document.querySelector('body > .atz-h03-v8-layer iframe');return {y:scrollY,rect:el?.getBoundingClientRect().toJSON(),dataset:el?{...el.dataset}:null,frame:f?.getAttribute('src'),child:f?.contentDocument?.documentElement?.dataset?{...f.contentDocument.documentElement.dataset}:null,chapter:f?.contentDocument?.querySelector('.plane-label-overlay__index')?.textContent,field:document.querySelector('#atz-v07-field')?.dataset.rendered}})}catch{};console.log('FAIL',name,width,phase,e.message,JSON.stringify({errors,messages,diagnostic}));try{await page.screenshot({path:output+'/'+name+'-'+width+'-failure.png'})}catch{}}
+ }catch(e){failures.push(name+' '+width+' '+phase+': '+e.message);let diagnostic=null;try{diagnostic=await page.evaluate(()=>{const el=document.querySelector('.atz-h03-v8'),f=document.querySelector('body > .atz-h03-v8-layer iframe');return {y:scrollY,rect:el?.getBoundingClientRect().toJSON(),dataset:el?{...el.dataset}:null,frame:f?.getAttribute('src'),child:f?.contentDocument?.documentElement?.dataset?{...f.contentDocument.documentElement.dataset}:null,chapter:f?.contentDocument?.querySelector('.plane-label-overlay__index')?.textContent,track:document.querySelector('#atz-service-mount')?.getBoundingClientRect().toJSON(),express:document.querySelector('#express')?.getBoundingClientRect().toJSON(),offers:document.querySelector('#atz-offers')?.getBoundingClientRect().toJSON(),field:document.querySelector('#atz-v07-field')?.dataset.rendered}})}catch{};console.log('FAIL',name,width,phase,e.message,JSON.stringify({errors,messages,diagnostic}));try{await page.screenshot({path:output+'/'+name+'-'+width+'-failure.png'})}catch{}}
  finally{await page.close()}
  }
  if(!widthFilter||widthFilter===375){

@@ -51,7 +51,7 @@
  const serviceMount=document.getElementById('atz-service-mount');
  const serviceCopy=JSON.parse(document.getElementById('atz-services-config').textContent);
  globalThis.__ATZ_SERVICE_COPY=serviceCopy;
- // H03 V8: keep the original gallery frame outside the reparented ScrollTrigger pin.
+ // H03 V8 r2: native sticky track reserves the exact scroll distance; no H03 ScrollTrigger pin.
  const Galaxy=e.i(999003).default;
  function ServiceMotionHost(){
   const ready=useTransitionReady(),progress=React.useRef(0),container=React.useRef(null);
@@ -62,7 +62,7 @@
    serviceMount.hidden=false;
    const node=container.current,root=document.documentElement,media=matchMedia('(prefers-reduced-motion: reduce)'),ticker=e.i(89970).default.ticker;
    const clamp=v=>Math.max(0,Math.min(1,v));
-   let trigger=null,loaded=false,requested=false,failed=false,timeout=0,session=0,lastSent=null,offerVisible=false,particlesMounted=false,geometry='',shown=false;
+   let loaded=false,requested=false,failed=false,timeout=0,session=0,lastSent=null,offerVisible=false,particlesMounted=false,geometry='',shown=false;
    const s=sync();progress.current=s.before/s.total;
    const layer=document.createElement('div');layer.className='atz-h03-v8-layer';layer.setAttribute('aria-hidden','true');
    const child=document.createElement('iframe');child.title='ATREZZO depth gallery';child.tabIndex=-1;child.setAttribute('aria-hidden','true');
@@ -88,7 +88,7 @@
    const fallback=reason=>{
     if(failed)return;
     failed=true;release();root.removeAttribute('data-h03-v8-mounted');
-    node.dataset.h03Fallback=reason;trigger?.kill(true);trigger=null;
+    node.dataset.h03Fallback=reason;serviceMount.removeAttribute('data-h03-track');
     const s=sync();progress.current=(s.before+s.duration)/s.total;
     requestAnimationFrame(()=>ScrollTrigger.refresh());
    };
@@ -100,26 +100,28 @@
     timeout=setTimeout(()=>{if(requested&&!loaded)fallback('timeout')},10000);
    };
    const tick=()=>{
-    if(failed||!trigger)return;
-    const a=trigger.start,b=trigger.end,y=window.scrollY,vh=innerHeight;
-    if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return;
+    if(failed)return;
+    const y=window.scrollY,vh=innerHeight,track=serviceMount.getBoundingClientRect();
+    const stageHeight=node.offsetHeight,a=track.top+y,b=track.bottom+y-stageHeight;
+    if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||!stageHeight)return;
     const p=clamp((y-a)/(b-a)),s=sync();
     if(node.dataset.h03Start!==String(a))node.dataset.h03Start=String(a);
     if(node.dataset.h03End!==String(b))node.dataset.h03End=String(b);
     const value=p.toFixed(5);if(node.dataset.h03Progress!==value)node.dataset.h03Progress=value;
     progress.current=(s.before+p*s.duration)/s.total;
-    if(y<a-vh*2||y>b+vh*2){if(requested)release();return}
+    if(y<a-vh*2||y>=b+stageHeight){if(requested)release();if(offerVisible&&y>=b+stageHeight&&!particlesMounted&&!media.matches){particlesMounted=true;setParticles(true)}return}
     const rect=node.getBoundingClientRect();
-    const near=rect.top<vh*1.35&&rect.bottom>-vh*.35;
-    const visible=rect.top<vh&&rect.bottom>0&&rect.width>0;
+    const near=track.top<vh*1.35&&track.bottom>0;
+    const visible=track.top<vh&&track.bottom>0&&rect.top<vh&&rect.bottom>0&&rect.width>0;
     if(near&&!document.hidden)load();
-    if(requested&&!near&&(rect.top>vh*2||rect.bottom<-vh))release();
+    if(requested&&!near&&(track.top>vh*2||track.bottom<=0))release();
     if(loaded&&visible){
      const key=[rect.left,rect.top,rect.width,rect.height].map(v=>Math.round(v*10)/10).join(',');
      if(key!==geometry){geometry=key;layer.style.left=rect.left+'px';layer.style.top=rect.top+'px';layer.style.width=rect.width+'px';layer.style.height=rect.height+'px'}
     }
     show(loaded&&visible&&!document.hidden);
-    send(p,visible&&!document.hidden&&!media.matches&&!offerVisible);
+    send(p,visible&&!document.hidden&&!media.matches);
+    if(offerVisible&&track.bottom<=0&&!particlesMounted&&!media.matches){particlesMounted=true;setParticles(true)}
    };
    const receive=event=>{
     if(!requested||event.origin!==location.origin||event.source!==child.contentWindow||event.data?.session!==String(session))return;
@@ -130,7 +132,7 @@
    const offers=document.getElementById('atz-offers');
    const offerObserver=new IntersectionObserver(entries=>{
     offerVisible=Boolean(entries[0]?.isIntersecting);tick();
-    if(offerVisible&&!particlesMounted&&!media.matches){particlesMounted=true;setParticles(true)}
+    if(offerVisible&&serviceMount.getBoundingClientRect().bottom<=0&&!particlesMounted&&!media.matches){particlesMounted=true;setParticles(true)}
    },{threshold:0});
    if(offers)offerObserver.observe(offers);
    const change=()=>{if(media.matches){setParticles(false);fallback('reduced-motion')}};
@@ -138,14 +140,14 @@
    if(media.matches)fallback('reduced-motion');
    else{
     root.dataset.h03V8Mounted='true';
-    trigger=ScrollTrigger.create({trigger:node,start:'top top',end:()=>'+='+sync().duration+'%',pin:true,pinSpacing:true,anticipatePin:1,invalidateOnRefresh:true,onUpdate:tick,onRefresh:tick,onToggle:tick});
+    serviceMount.setAttribute('data-h03-track','');
     ticker.add(tick);tick();
    }
    requestAnimationFrame(()=>ScrollTrigger.refresh());
    return()=>{
     clearTimeout(timeout);ticker.remove(tick);offerObserver.disconnect();
     window.removeEventListener('message',receive);document.removeEventListener('visibilitychange',tick);media.removeEventListener('change',change);
-    release();layer.remove();trigger?.kill();root.removeAttribute('data-h03-v8-mounted');serviceMount.hidden=true;
+    release();layer.remove();serviceMount.removeAttribute('data-h03-track');root.removeAttribute('data-h03-v8-mounted');serviceMount.hidden=true;
    };
   },[ready]);
   return h('div',{ref:container,className:'atz-service-kinetic atz-h03-v8'},
@@ -155,7 +157,7 @@
     h('img',{src:'/ATREZZO-STUDIOS-AI/public/preview/v08/h03-depth-sequence/assets-v6/business-first.svg',alt:'',decoding:'async'})));
  }
  function ServicesHost(){return createPortal(h(WorkBoundaryService,null,h(ServiceMotionHost)),serviceMount)}
- class WorkBoundaryService extends React.Component{constructor(p){super(p);this.state={failed:false}}static getDerivedStateFromError(){return {failed:true}}componentDidCatch(err){console.error('Services:',err);document.documentElement.removeAttribute('data-h03-v8-mounted');serviceMount.hidden=true;requestAnimationFrame(()=>ScrollTrigger.refresh())}render(){return this.state.failed?null:this.props.children}}
+ class WorkBoundaryService extends React.Component{constructor(p){super(p);this.state={failed:false}}static getDerivedStateFromError(){return {failed:true}}componentDidCatch(err){console.error('Services:',err);document.documentElement.removeAttribute('data-h03-v8-mounted');serviceMount.removeAttribute('data-h03-track');serviceMount.hidden=true;requestAnimationFrame(()=>ScrollTrigger.refresh())}render(){return this.state.failed?null:this.props.children}}
  // Private loopback cannot know a visitor country from IP. Resolve by IANA time zone
  // as a preview-only approximation; future edge supplies country/market independently of language.
  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'';

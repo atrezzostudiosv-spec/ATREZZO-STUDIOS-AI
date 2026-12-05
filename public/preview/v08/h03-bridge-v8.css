@@ -1,4 +1,7 @@
-/* H03 V8 — stable document-level gallery layer; original stage and offer field preserved. */
+/* H03 V8 r2 — explicit normal-flow track, native sticky stage, stable gallery frame. */
+#atz-service-mount[data-h03-track]{position:relative;height:900dvh;overflow:visible}
+#atz-service-mount[data-h03-track] > .atz-h03-v8{position:sticky;top:0}
+@media(max-width:767px){#atz-service-mount[data-h03-track]{height:700dvh}}
 .atz-h03-v8{position:relative;isolation:isolate;overflow:hidden;background:#090812;height:100dvh}
 .atz-h03-v8-particle-source{position:absolute;inset:0 auto 0 -200vw;width:100%;height:100%;pointer-events:none}
 .atz-h03-v8-poster{position:absolute;inset:0;display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);align-items:center;padding:clamp(24px,4vw,70px);gap:4vw;background:radial-gradient(ellipse at 70% 50%,#1b214c70,transparent 65%),#090812;overflow:hidden}

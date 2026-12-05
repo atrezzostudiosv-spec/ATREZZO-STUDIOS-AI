@@ -28,9 +28,9 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, subprocess, xml.etree.ElementTree as ET
-          base='63ece6961db96f392d9f62f436830bc3054c5414'
+          base='f1e10d5a589ee7fc8ec4fb3454436e2a57bf5e2e'
           root=pathlib.Path('public/preview/v08')
-          protected=['en/index.html','es/index.html','host.js','h04.css','h03-depth-sequence/src/Experience/Engine.js','h03-depth-sequence/src/Experience/Scroll.js','h03-depth-sequence/src/Experience/Label.js','h03-depth-sequence/src/Experience/CaptionOverlap.js','h03-depth-sequence/caption-v5.html','h03-depth-sequence/src/css/canvas-v5.css','en/h03-v6.html','es/h03-v6.html','host-h03-v6.js','h03-bridge-v6.css','en/h03-v7.html','es/h03-v7.html','host-h03-v7.js','h03-bridge-v7.css','en/h03-v8.html','es/h03-v8.html','host-h03-v8.js','h03-bridge-v8.css','h03-depth-sequence/embed-v8.html','h03-depth-sequence/embed-v8-en.html','h03-depth-sequence/src/embed-v8.js']
+          protected=['en/index.html','es/index.html','host.js','h04.css','h03-depth-sequence/src/Experience/Engine.js','h03-depth-sequence/src/Experience/Scroll.js','h03-depth-sequence/src/Experience/Label.js','h03-depth-sequence/src/Experience/CaptionOverlap.js','h03-depth-sequence/caption-v5.html','h03-depth-sequence/src/css/canvas-v5.css','en/h03-v6.html','es/h03-v6.html','host-h03-v6.js','h03-bridge-v6.css','en/h03-v7.html','es/h03-v7.html','host-h03-v7.js','h03-bridge-v7.css','h03-depth-sequence/embed-v8.html','h03-depth-sequence/embed-v8-en.html','h03-depth-sequence/src/embed-v8.js']
           # Fetch only the exact base commit; no working-tree alterations.
           subprocess.run(['git','fetch','--no-tags','--depth=1','origin',base],check=True)
           for rel in protected:
@@ -49,6 +49,9 @@ jobs:
           assert 'e.i(999002)' not in host and 'e.i(999003)' in host
           assert 'layer.append(child);document.body.append(layer)' in host
           assert 'h(\'iframe\'' not in host
+          h03=host[host.index(' // H03 V8'):host.index(' function ServicesHost()')]
+          assert 'ScrollTrigger.create' not in h03
+          assert "serviceMount.setAttribute('data-h03-track','')" in h03
           print('Protected Home V08, V5 and V6 unchanged; old letter engine excluded.')
           PY
       - uses: actions/setup-node@v4
