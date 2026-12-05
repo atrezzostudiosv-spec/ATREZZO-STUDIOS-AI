@@ -1,0 +1,73 @@
+name: H03 — Home V7 integrated candidate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/**/h03-v7.html'
+      - 'public/preview/v08/host-h03-v7.js'
+      - 'public/preview/v08/h03-bridge-v7.css'
+      - 'public/preview/v08/h03-depth-sequence/**/*v7*'
+      - 'public/preview/v08/h03-depth-sequence/assets-v6/**'
+      - 'vendor/atmospheric-depth-gallery/verify-home-v7.mjs'
+      - '.github/workflows/h03-home-v7.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify protected Home and original lab bytes
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess, xml.etree.ElementTree as ET
+          base='68cd2d0c85856bb5b51982281475b0deb3d2eb9e'
+          root=pathlib.Path('public/preview/v08')
+          protected=['en/index.html','es/index.html','host.js','h04.css','h03-depth-sequence/src/Experience/Engine.js','h03-depth-sequence/src/Experience/Scroll.js','h03-depth-sequence/src/Experience/Label.js','h03-depth-sequence/src/Experience/CaptionOverlap.js','h03-depth-sequence/caption-v5.html','h03-depth-sequence/src/css/canvas-v5.css','en/h03-v6.html','es/h03-v6.html','host-h03-v6.js','h03-bridge-v6.css']
+          # Fetch only the exact base commit; no working-tree alterations.
+          subprocess.run(['git','fetch','--no-tags','--depth=1','origin',base],check=True)
+          for rel in protected:
+              path=(root/rel).as_posix()
+              assert (root/rel).read_bytes()==subprocess.check_output(['git','show',base+':'+path]),path
+          files=list((root/'h03-depth-sequence/assets-v6').glob('*.svg'))
+          assert len(files)==6
+          for p in files:
+              svg=ET.parse(p).getroot()
+              assert svg.attrib['width']=='960' and svg.attrib['height']=='1200',str(p)
+          for lang in ('en','es'):
+              html=(root/lang/'h03-v7.html').read_text()
+              assert 'service-frame-engine.js' not in html
+              assert 'service-particles.js' in html
+          host=(root/'host-h03-v7.js').read_text()
+          assert 'e.i(999002)' not in host and 'e.i(999003)' in host
+          print('Protected Home V08, V5 and V6 unchanged; old letter engine excluded.')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check public/preview/v08/host-h03-v7.js
+          node --input-type=module --check < public/preview/v08/h03-depth-sequence/src/embed-v7.js
+          node --input-type=module --check < public/preview/v08/h03-depth-sequence/src/Experience/Label-v7.js
+          node --check vendor/atmospheric-depth-gallery/verify-home-v7.mjs
+      - name: Install browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/h03-home-v7"
+          cd "$RUNNER_TEMP/h03-home-v7"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Verify live candidate
+        run: |
+          cp vendor/atmospheric-depth-gallery/verify-home-v7.mjs "$RUNNER_TEMP/h03-home-v7/"
+          cd "$RUNNER_TEMP/h03-home-v7"
+          QA_OUTPUT="$RUNNER_TEMP/h03-v7-evidence" node verify-home-v7.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h03-home-v7-evidence
+          path: ${{ runner.temp }}/h03-v7-evidence/
+          if-no-files-found: warn
+          retention-days: 7
