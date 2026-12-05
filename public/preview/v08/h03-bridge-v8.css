@@ -1,0 +1,18 @@
+/* H03 V8 — stable document-level gallery layer; original stage and offer field preserved. */
+.atz-h03-v8{position:relative;isolation:isolate;overflow:hidden;background:#090812;height:100dvh}
+.atz-h03-v8-particle-source{position:absolute;inset:0 auto 0 -200vw;width:100%;height:100%;pointer-events:none}
+.atz-h03-v8-poster{position:absolute;inset:0;display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);align-items:center;padding:clamp(24px,4vw,70px);gap:4vw;background:radial-gradient(ellipse at 70% 50%,#1b214c70,transparent 65%),#090812;overflow:hidden}
+.atz-h03-v8-poster-copy{position:relative;z-index:1;max-width:22ch;color:#f5f5fa}
+.atz-h03-v8-poster h2{font:500 clamp(38px,5vw,76px)/1.06 var(--atz-heading-font);letter-spacing:-.03em;margin:20px 0 0}
+.atz-h03-v8-poster img{width:100%;height:min(78dvh,900px);object-fit:contain;display:block}
+.atz-h03-v8-layer{position:fixed;top:0;left:0;width:100vw;height:100dvh;z-index:30;pointer-events:none;visibility:hidden;background:#090812;overflow:hidden;contain:layout paint}
+.atz-h03-v8-layer iframe{width:100%;height:100%;border:0;display:block;pointer-events:none;background:#090812}
+.atz-h03-v8-layer[data-visible]{visibility:visible}
+.atz-h03-v8[data-h03-ready] .atz-h03-v8-poster{visibility:hidden}
+.atz-h03-v8-layer::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#090812 0%,transparent 7%,transparent 93%,#090812 100%)}
+.atz-h03-v8-text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;padding:48px max(4vw,24px);background:#090812;color:#f5f5fa}
+.atz-h03-v8-text h2{grid-column:1/-1;font:700 clamp(28px,4vw,52px)/1.08 var(--atz-heading-font);margin:0;color:#c39af4}
+.atz-h03-v8-text article{min-width:0}.atz-h03-v8-text h3{font:500 24px/1.1 var(--atz-heading-font);margin:0 0 12px}.atz-h03-v8-text p{font:400 15px/1.6 var(--atz-body-font);margin:0}
+html[data-h03-v8-mounted] .atz-h03-v8-text{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);padding:0;white-space:nowrap}
+@media(max-width:767px){.atz-h03-v8-text{grid-template-columns:1fr}.atz-h03-v8-poster{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}.atz-h03-v8-poster h2{font-size:clamp(30px,8vw,48px)}.atz-h03-v8-poster img{height:100%;max-height:62dvh}}
+@media(prefers-reduced-motion:reduce){.atz-h03-v8-layer{display:none}}
