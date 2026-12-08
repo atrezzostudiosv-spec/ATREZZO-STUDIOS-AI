@@ -8,7 +8,7 @@ const name=process.env.QA_BROWSER||'chromium',width=Number(process.env.QA_WIDTH|
 const engine=name==='webkit'?webkit:chromium
 const url=base+lang+'/launch.html?qa='+(process.env.GITHUB_SHA||'local')
 let live=false
-for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch.css?v=5')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
+for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch.css?v=6')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
 assert(live,'Launch preview not deployed')
 const browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
 try{
@@ -32,24 +32,25 @@ for(const mode of ['normal','reduced','nojs']){
  await page.locator('#express').scrollIntoViewIfNeeded();
  await page.locator('#express details summary').click();assert(await page.locator('#express details').evaluate(n=>n.open),'Details not functional');await page.locator('#express details summary').click();
  await page.screenshot({path:output+'/'+mode+'-h03-comparison.png'});
- // H03: confirm clear entry terms and fixed, manually selectable market price.
- const price=page.locator('[data-express-price]'), market=page.locator('[data-market-select]');
+ // H03: fixed USD for every visitor, no selector, no currency conversion.
+ const price=page.locator('[data-express-price]');
  assert.equal(await price.textContent(),lang==='en'?'From $399':'Desde 399 USD');
+ assert.equal(await page.locator('#websites [data-market-select]').count(),0);
+ assert(!(await page.locator('#websites').innerText()).includes('€'),'Unexpected EUR price');
  assert((await page.locator('#express .atz-price-note').textContent()).includes(lang==='en'?'one language':'un idioma'));
  assert((await page.locator('#express .atz-service-lead').textContent()).includes(lang==='en'?'eligible projects':'proyectos elegibles'));
- if(mode!=='nojs'){
-  assert(await market.isVisible(),'Market selector unavailable');
-  await market.selectOption('EUR');
-  assert.equal(await price.textContent(),lang==='en'?'From €350':'Desde 350 €');
-  assert.equal(await page.evaluate(()=>sessionStorage.getItem('atz-express-market')),'EUR');
-  await market.selectOption('USD');
-  assert.equal(await price.textContent(),lang==='en'?'From $399':'Desde 399 USD');
- }else{assert(!(await market.isVisible()),'No-JS dead control')}
+ if(mode==='normal'){
+  const move=async fraction=>{await page.evaluate(f=>{const el=document.querySelector('#express'),top=el.getBoundingClientRect().top+scrollY-el.offsetTop+el.offsetTop;window.scrollTo({top:top-innerHeight*f,behavior:'instant'})},fraction);await page.waitForTimeout(300);return page.locator('#express').evaluate(n=>({progress:Number(n.dataset.h03Progress),transform:getComputedStyle(n).transform,art:getComputedStyle(n.querySelector('.h03-pane--back')).transform}))};
+  const first=await move(.84),aligned=await move(.13),reverse=await move(.84);
+  assert(Number.isFinite(first.progress)&&first.progress<aligned.progress&&aligned.progress>.85&&reverse.progress<aligned.progress,JSON.stringify({first,aligned,reverse}));
+  assert(first.art!==aligned.art,'Glass layers do not respond to scroll');
+  console.log(JSON.stringify({name,width,lang,h03Motion:{first,aligned,reverse}}));
+ }else{assert.equal(await page.locator('#express').evaluate(n=>getComputedStyle(n).transform),mode==='reduced'?'none':'matrix(1, 0, 0, 1, 0, 0)')}
  // Verify the approved typographic hierarchy in both languages and fallback modes.
  await page.evaluate(()=>document.fonts.ready)
  const typography=await page.evaluate(()=>{
   const selectors=['#atz-services-heading','#express h3','#custom h3','#h04-heading','#h05-title','#h06-title','#h07-title']
-  return {headings:selectors.map(selector=>{const el=document.querySelector(selector);const cs=getComputedStyle(el);return {selector,weight:cs.fontWeight,family:cs.fontFamily,tracking:cs.letterSpacing,width:el.clientWidth,scrollWidth:el.scrollWidth,text:el.textContent.trim()}}),secondary:getComputedStyle(document.querySelector('#method [data-am-journey-step] h3')).fontWeight,accent:[...document.querySelectorAll('#atz-services-heading .atz-luminous,#h04-heading .atz-luminous,#h05-title .atz-luminous,#h06-title .atz-luminous,#h06-title .am-word:nth-of-type(n+4) .am-char,#h07-title .h07-accent')].map(e=>({gradient:getComputedStyle(e).backgroundImage,shadow:getComputedStyle(e).textShadow})),font:document.fonts.check('700 48px Inter')}
+  return {headings:selectors.map(selector=>{const el=document.querySelector(selector);const cs=getComputedStyle(el);return {selector,weight:cs.fontWeight,family:cs.fontFamily,tracking:cs.letterSpacing,width:el.clientWidth,scrollWidth:el.scrollWidth,text:el.textContent.trim()}}),secondary:getComputedStyle(document.querySelector('#method [data-am-journey-step] h3')).fontWeight,accent:[...document.querySelectorAll('#atz-services-heading .atz-luminous,#atz-services-heading .am-word:last-child .am-char,#h04-heading .atz-luminous,#h05-title .atz-luminous,#h06-title .atz-luminous,#h06-title .am-word:nth-of-type(n+4) .am-char,#h07-title .h07-accent')].map(e=>({gradient:getComputedStyle(e).backgroundImage,shadow:getComputedStyle(e).textShadow})),font:document.fonts.check('700 48px Inter')}
  })
  assert(typography.font,'Inter 700 is unavailable')
  assert(typography.headings.every(h=>h.weight==='700'&&h.family.startsWith('Inter')),JSON.stringify(typography.headings))
