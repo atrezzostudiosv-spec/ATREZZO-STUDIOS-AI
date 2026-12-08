@@ -6,6 +6,8 @@ on:
       - 'public/preview/v08/**/launch.html'
       - 'public/preview/v08/host-launch.js'
       - 'public/preview/v08/launch.css'
+      - 'public/preview/v08/launch-h03.css'
+      - 'public/preview/v08/launch-market.js'
       - 'tests/launch-candidate.mjs'
       - '.github/workflows/launch-candidate.yml'
   workflow_dispatch:

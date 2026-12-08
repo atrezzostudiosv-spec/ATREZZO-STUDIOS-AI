@@ -1,13 +1,5 @@
-/* Launch cut: reuse existing Custom fallback colors with no additional renderer. */
-#atz-v07-field{display:none}
-.atz-v07-offers{--atz-blend:0}
-.atz-v07-offers #custom{
-    background:radial-gradient(ellipse 33% 48% at 35% 50%,#7436f54d 0%,transparent 100%);
-  }
-@media(max-width:767px){.atz-v07-offers #custom{background:radial-gradient(ellipse 49% 48% at 50% 50%,#7436f54d,transparent 100%)}}
-
 /* Launch typography — Luminous Digital Editorial, owner-approved.
-   H01/H02, layout dimensions, component engines and content remain protected. */
+   H01/H02 and component engines remain protected. */
 :root{
  --atz-display-weight:700;
  --atz-display-tracking:-.035em;
@@ -16,7 +8,7 @@
  --atz-luminous-glow:0 0 12px #749bff40,0 0 28px #ad73ff33;
 }
 #site-main :is(#atz-services-heading,#h04-heading,#h05-title,#h06-title,#h07-title),
-#site-main #websites .atz-v07-offers .atz-v07-copy h3{
+#site-main #websites .h03-card h3{
  font-weight:var(--atz-display-weight);
  letter-spacing:var(--atz-display-tracking);
 }
@@ -45,7 +37,7 @@
 }
 @media(max-width:767px){
  #site-main :is(#atz-services-heading,#h04-heading,#h05-title,#h06-title,#h07-title),
- #site-main #websites .atz-v07-offers .atz-v07-copy h3{letter-spacing:-.03em}
+ #site-main #websites .h03-card h3{letter-spacing:-.03em}
 }
 @media(forced-colors:active){
  #site-main #websites #atz-services-heading .atz-luminous,
@@ -58,7 +50,7 @@
  }
 }
 
-/* H03 — keep the existing commercial composition; clarify the entry scope. */
+/* H03 — preserve the fixed-market price control. */
 #site-main #express .atz-market[hidden]{display:none!important}
 #site-main #express .atz-market{display:inline-flex;vertical-align:middle;margin-inline-start:.35em}
 #site-main #express .atz-market select{font:400 12px/1.3 var(--atz-body-font);color:#e0d9ed;background:#171321;border:1px solid #6c6388;border-radius:4px;padding:.35em .45em;cursor:pointer;max-width:100%}
