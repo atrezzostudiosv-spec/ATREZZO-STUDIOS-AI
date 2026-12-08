@@ -53,6 +53,67 @@
  const config=JSON.parse(document.getElementById('atz-work-config').textContent);
  globalThis.__ATZ_WORK_PROJECTS=config.projects;globalThis.__ATZ_WORK_COPY=config.copy;
  class WorkBoundary extends React.Component {constructor(p){super(p);this.state={failed:false}}static getDerivedStateFromError(){return {failed:true}}componentDidCatch(err){console.error('Selected Work:',err);workFallback.hidden=false;workMount.hidden=true;requestAnimationFrame(()=>ScrollTrigger.refresh())}render(){return this.state.failed?null:this.props.children}}
+ // H02 reading cadence. The original Work module creates one 350%-long
+ // ScrollTrigger (200% track travel + 150% handoff). Keep that exact travel
+ // and add scroll-distance plateaux at readable project positions.
+ // The scoped creation adapter restores the original factory immediately.
+ // No wheel interception, forced snap, timers, second pin or original bundle edits.
+ let releaseWorkPacing=()=>{};
+ function installWorkReadingPacing(){
+  if(innerWidth<768)return ()=>{};
+  const create=ScrollTrigger.create;
+  const restore=()=>{if(ScrollTrigger.create===scopedCreate)ScrollTrigger.create=create;};
+  function scopedCreate(vars,...args){
+   if(!vars||vars.trigger?.id!=='work-section'||!workMount.contains(vars.trigger)||!vars.pin||vars.end!=='+=350%'||typeof vars.onUpdate!=='function')return create.call(this,vars,...args);
+   restore();
+   const scene=vars.trigger,originalUpdate=vars.onUpdate,originalRefresh=vars.onRefresh;
+   const originalDistance=350,travelPhase=200/350,readingDistances=[95,80,80];
+   const total=originalDistance+readingDistances.reduce((a,b)=>a+b,0);
+   let stops=[];
+   const measure=()=>{
+    const intro=scene.querySelector('.atz-work-intro'),track=intro?.parentElement,viewport=scene.firstElementChild;
+    const cards=[...scene.querySelectorAll('.js-work-card:has(.atz-project-image)')];
+    const travel=Math.max(1,(track?.scrollWidth||0)-(viewport?.clientWidth||innerWidth));
+    const origin=track?.getBoundingClientRect().left||0;
+    const width=viewport?.clientWidth||innerWidth;
+    const points=cards.map((card,i)=>{
+     if(i===0)return 0; // keep the introduction and first project together
+     const box=card.getBoundingClientRect();
+     return Math.max(0,Math.min(travelPhase,(box.left-origin+box.width/2-width/2)/travel*travelPhase));
+    });
+    let inserted=0;
+    stops=points.map((progress,index)=>{
+     const length=readingDistances[index]||80;
+     const begin=progress*originalDistance+inserted;
+     inserted+=length;
+     return {index,progress,start:begin/total,end:(begin+length)/total,length};
+    });
+    scene.dataset.h02ReadingStops=JSON.stringify(stops);
+    return '+='+total+'%';
+   };
+   const map=raw=>{
+    let distance=Math.max(0,Math.min(1,raw))*total,removed=0;
+    for(const stop of stops){
+     if(raw<stop.start)break;
+     if(raw<=stop.end)return stop.progress;
+     removed+=stop.length;
+    }
+    return Math.max(0,Math.min(1,(distance-removed)/originalDistance));
+   };
+   const update=self=>{
+    const progress=map(self.progress);
+    self.atzEditorialProgress=progress;
+    scene.dataset.h02RawProgress=self.progress.toFixed(5);
+    // Verified original callback reads only its argument's progress.
+    originalUpdate.call(self,{progress});
+   };
+   measure();
+   const adapted={...vars,end:measure,onUpdate:update,onRefresh:self=>{originalRefresh?.(self);update(self)}};
+   return create.call(this,adapted,...args);
+  }
+  ScrollTrigger.create=scopedCreate;
+  return restore;
+ }
  // H02 GLASS V2 BEGIN — original Work geometry/tween source remains unmodified.
  function WorkHost(){
   const Work=e.i(28236).default;
@@ -151,7 +212,7 @@
     if(trigger){const start=String(trigger.start),end=String(trigger.end);if(scene.dataset.h02Start!==start)scene.dataset.h02Start=start;if(scene.dataset.h02End!==end)scene.dataset.h02End=end;}
     if(!force&&!visible)return;
     const rect=scene.getBoundingClientRect();
-    const p=media.matches?0:mobile?clamp(-rect.top/Math.max(1,rect.height-innerHeight)):clamp(trigger?.progress||0);
+    const p=media.matches?0:mobile?clamp(-rect.top/Math.max(1,rect.height-innerHeight)):clamp(trigger?.atzEditorialProgress??trigger?.progress??0);
     if(!force&&Math.abs(p-last)<.00015)return;last=p;
     scene.dataset.h02Progress=p.toFixed(5);scene.style.setProperty('--h02-progress',p.toFixed(5));
     edges.forEach(edge=>position(edge,p));
@@ -159,20 +220,21 @@
    };
    const tick=()=>render();const change=()=>render(true);
    ticker.add(tick);media.addEventListener('change',change);render(true);
-   return()=>{ticker.remove(tick);ro.disconnect();io.disconnect();media.removeEventListener('change',change);edges.forEach(x=>x.svg.remove());note.remove();filmUpdate(0,false);field.remove();film.remove();for(const name of ['--h02-track-alpha','--h02-handoff','--h02-end-alpha','--h02-next-alpha','--h02-end-y','--h02-next-y'])scene.style.removeProperty(name);scene.style.removeProperty('--h02-progress');delete scene.dataset.h02Progress;delete scene.dataset.h02Start;delete scene.dataset.h02End;workFallback.hidden=false};
+   return()=>{ticker.remove(tick);ro.disconnect();io.disconnect();media.removeEventListener('change',change);edges.forEach(x=>x.svg.remove());note.remove();filmUpdate(0,false);field.remove();film.remove();for(const name of ['--h02-track-alpha','--h02-handoff','--h02-end-alpha','--h02-next-alpha','--h02-end-y','--h02-next-y'])scene.style.removeProperty(name);scene.style.removeProperty('--h02-progress');delete scene.dataset.h02Progress;delete scene.dataset.h02Start;delete scene.dataset.h02End;delete scene.dataset.h02ReadingStops;delete scene.dataset.h02RawProgress;workFallback.hidden=false};
   },[]);
   return h(Work);
  }
  // H02 GLASS V2 END
  const mount=document.getElementById('experience');
  const fallback=mount.innerHTML;
- function fail(err){console.error('ATREZZO preview:',err);document.documentElement.classList.remove('motion-active');document.documentElement.style.overflow='';document.body.style.overflow='';document.getElementById('preview-state').textContent=t('WebGL preview unavailable · accessible content retained','Vista WebGL no disponible · contenido accesible conservado');try{root?.unmount()}catch{};mount.innerHTML=fallback;document.getElementById('keyfacts-section').style.marginTop='';}
+ function fail(err){releaseWorkPacing();console.error('ATREZZO preview:',err);document.documentElement.classList.remove('motion-active');document.documentElement.style.overflow='';document.body.style.overflow='';document.getElementById('preview-state').textContent=t('WebGL preview unavailable · accessible content retained','Vista WebGL no disponible · contenido accesible conservado');try{root?.unmount()}catch{};mount.innerHTML=fallback;document.getElementById('keyfacts-section').style.marginTop='';}
  let root;
  try{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced){document.getElementById('preview-state').textContent=t('Reduced motion','Movimiento reducido');return;}
   if(!window.WebGL2RenderingContext){document.getElementById('preview-state').textContent='WebGL 2 unavailable';return;}
   document.documentElement.classList.add('motion-active');
+  releaseWorkPacing=installWorkReadingPacing();
   root=createRoot(mount,{onUncaughtError:fail});
   root.render(h(TransitionProvider,null,h(SiteSoundProvider,null,h(ScrollProvider,null,h(React.Fragment,null,h(HeroHost),createPortal(h(WorkBoundary,null,h(WorkHost)),workMount))))));
   const state=document.getElementById('preview-state');

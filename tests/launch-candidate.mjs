@@ -8,7 +8,7 @@ const name=process.env.QA_BROWSER||'chromium',width=Number(process.env.QA_WIDTH|
 const engine=name==='webkit'?webkit:chromium
 const url=base+lang+'/launch.html?qa='+(process.env.GITHUB_SHA||'local')
 let live=false
-for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch-h03.css?v=6')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
+for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('host-launch.js?v=3')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
 assert(live,'Launch preview not deployed')
 const browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
 try{
@@ -24,6 +24,30 @@ for(const mode of ['normal','reduced','nojs']){
  assert(![...requests].some(x=>/service-frame-engine|service-particles|h03-depth-sequence/.test(x)),'Retired engine requested')
  for(const id of ['express','custom','method','creative','studio','contact']){
   const item=page.locator('#'+id);await item.scrollIntoViewIfNeeded({timeout:15000});assert(await item.isVisible());const box=await item.boundingBox();assert(box&&box.width>0&&box.height>0,id);await page.screenshot({path:output+'/'+mode+'-'+id+'.png'})
+ }
+ // H02 reading plateaux: prove actual stable project positions on the original desktop pin.
+ if(mode==='normal'&&width>=768&&await page.locator('html').evaluate(n=>n.classList.contains('motion-active'))){
+  const scene=page.locator('#work-section');
+  await page.waitForFunction(()=>{const s=document.querySelector('#work-section');return s?.dataset.h02ReadingStops&&Number(s.dataset.h02End)>Number(s.dataset.h02Start)},{},{timeout:25000});
+  const pacing=await scene.evaluate(s=>({start:Number(s.dataset.h02Start),end:Number(s.dataset.h02End),stops:JSON.parse(s.dataset.h02ReadingStops)}));
+  assert.equal(pacing.stops.length,3,'Three projects need a reading plateau');
+  assert(pacing.stops.every((s,i)=>s.index===i&&s.end>s.start&&(s.end-s.start)*(pacing.end-pacing.start)>=innerReadingDistance()),JSON.stringify(pacing));
+  function innerReadingDistance(){return 0.65*(width===375?812:900)}
+  const sample=async(stop,fraction)=>{
+   const raw=stop.start+(stop.end-stop.start)*fraction;
+   await page.evaluate(({start,end,raw})=>window.scrollTo({top:start+(end-start)*raw,behavior:'instant'}),{...pacing,raw});
+   await page.waitForFunction(({raw,progress})=>{const s=document.querySelector('#work-section');return Math.abs(Number(s?.dataset.h02RawProgress)-raw)<.015&&Math.abs(Number(s?.dataset.h02Progress)-progress)<.005},{raw,progress:stop.progress},{timeout:15000});
+   await page.waitForTimeout(1000);
+   return scene.evaluate((s,index)=>{const card=s.querySelectorAll('.js-work-card:has(.atz-project-image)')[index].querySelector('.atz-project-image').parentElement,r=card.getBoundingClientRect(),h=card.querySelector('h3'),p=card.querySelector('.content-top p');return {x:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,visible:h&&p&&getComputedStyle(h).visibility==='visible'&&getComputedStyle(p).visibility==='visible'&&Number(getComputedStyle(h).opacity)>.95&&Number(getComputedStyle(p).opacity)>.95,progress:Number(s.dataset.h02Progress)}},stop.index)
+  };
+  for(const stop of pacing.stops){
+   const first=await sample(stop,.25),last=await sample(stop,.75);
+   assert(Math.abs(first.x-last.x)<3&&Math.abs(first.top-last.top)<3&&first.visible&&last.visible&&first.x>=-3&&first.right<=width+3,JSON.stringify({stop,first,last}));
+   await page.screenshot({path:output+'/normal-h02-reading-'+stop.index+'.png'});
+  }
+  const back=await sample(pacing.stops[0],.5);
+  assert(back.visible&&Math.abs(back.progress-pacing.stops[0].progress)<.005,'Reverse reading failed');
+  console.log(JSON.stringify({name,width,lang,h02Reading:pacing}));
  }
  // H02/H03: match the approved H02 exit color; fade H03's complete atmosphere at entry.
  const entry=await page.evaluate(()=>{const w=document.querySelector('#keyfacts-section'),s=document.querySelector('#websites'),a=s.querySelector('.h03-atmosphere'),f=getComputedStyle(s,'::before');return {fade:f.backgroundImage,height:parseFloat(f.height),layer:Number(f.zIndex),atmosphere:Number(getComputedStyle(a).zIndex),previous:getComputedStyle(w).backgroundColor,gap:Math.abs(w.getBoundingClientRect().bottom-s.getBoundingClientRect().top)}});
