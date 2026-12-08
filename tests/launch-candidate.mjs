@@ -8,7 +8,7 @@ const name=process.env.QA_BROWSER||'chromium',width=Number(process.env.QA_WIDTH|
 const engine=name==='webkit'?webkit:chromium
 const url=base+lang+'/launch.html?qa='+(process.env.GITHUB_SHA||'local')
 let live=false
-for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch-h03.css?v=3')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
+for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch-h03.css?v=4')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
 assert(live,'Launch preview not deployed')
 const browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
 try{
@@ -25,6 +25,12 @@ for(const mode of ['normal','reduced','nojs']){
  for(const id of ['express','custom','method','creative','studio','contact']){
   const item=page.locator('#'+id);await item.scrollIntoViewIfNeeded({timeout:15000});assert(await item.isVisible());const box=await item.boundingBox();assert(box&&box.width>0&&box.height>0,id);await page.screenshot({path:output+'/'+mode+'-'+id+'.png'})
  }
+ // H03: seamless boundary to H04; suppress section focus ring only, not control focus.
+ const seam=await page.evaluate(()=>{const s=document.querySelector('#websites'),a=s.querySelector('.h03-atmosphere');s.focus({preventScroll:true});const cs=getComputedStyle(s),mask=getComputedStyle(a);return {outline:cs.outlineStyle,background:cs.backgroundImage,mask:mask.maskImage||mask.webkitMaskImage}});
+ assert.equal(seam.outline,'none');assert(seam.background.includes('rgb(9, 8, 18)'),JSON.stringify(seam));assert(seam.mask.includes('linear-gradient'),JSON.stringify(seam));
+ await page.keyboard.press('Tab');
+ await page.locator('#websites .mi-cta').first().focus();
+ assert(await page.locator('#websites .mi-cta').first().evaluate(n=>getComputedStyle(n).outlineStyle!=='none'),'CTA keyboard focus lost');
  // H03: approved compact two-card composition, with native details and real preview anchors.
  const cards=await page.evaluate(()=>{const e=document.getElementById('express'),c=document.getElementById('custom'),g=document.getElementById('atz-offers');const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right}};return {e:rect(e),c:rect(c),g:rect(g),overflow:[e,c].some(n=>n.scrollWidth>n.clientWidth+3),canvas:!!document.querySelector('#websites canvas'),ctas:[...g.querySelectorAll('.mi-cta')].map(a=>a.getAttribute('href'))}});
  assert(!cards.canvas&&!cards.overflow,JSON.stringify(cards));assert.deepEqual(cards.ctas,['#contact','#contact']);assert.equal(await page.locator('#websites .h03-intro nav').count(),0);assert.equal(await page.locator('#express .h03-art--express').count(),1);assert.equal(await page.locator('#custom .h03-art--custom').count(),1);assert.equal(await page.locator('#express').evaluate(n=>getComputedStyle(n,'::before').content),'none');

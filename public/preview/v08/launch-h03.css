@@ -1,8 +1,9 @@
 /* H03 — approved 07/12 comparison composition. Scoped, original CSS/SVG;
    existing ATZ-MOT-008 and ATZ-MIC-003 remain unmodified. No renderer/pin. */
-#site-main #websites.h03-commercial{position:relative;isolation:isolate;z-index:20;background:#030306;color:#f5f5fa;overflow:clip;padding:clamp(72px,8vw,130px) 0 clamp(56px,6vw,90px);scroll-margin-top:0}
+#site-main #websites.h03-commercial{position:relative;isolation:isolate;z-index:20;background:linear-gradient(180deg,#030306 0%,#030306 72%,#090812 100%);color:#f5f5fa;overflow:clip;padding:clamp(72px,8vw,130px) 0 clamp(56px,6vw,90px);scroll-margin-top:0}
+#site-main #websites.h03-commercial:focus{outline:none}
 #websites .h03-wrap{position:relative;width:min(1160px,calc(100% - 2*clamp(20px,5.5vw,80px)));margin-inline:auto}
-#websites .h03-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 19% 73%,#10224a36,transparent 39%),radial-gradient(ellipse at 84% 38%,#30154d36,transparent 42%)}
+#websites .h03-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%);background:radial-gradient(ellipse at 19% 73%,#10224a36,transparent 39%),radial-gradient(ellipse at 84% 38%,#30154d36,transparent 42%)}
 #websites .h03-stars{position:absolute;inset:0;background-image:radial-gradient(circle,#a1b9ff 0 .6px,transparent 1.3px),radial-gradient(circle,#b8a4ed 0 .65px,transparent 1.5px),radial-gradient(circle,#e0dfff 0 .5px,transparent 1.3px);background-size:181px 157px,239px 211px,313px 277px;background-position:13px 37px,64px 113px,183px 4px;opacity:.22;mask-image:linear-gradient(transparent,#000 22%,#000 85%,transparent)}
 #websites .h03-horizon{position:absolute;left:8%;right:-30%;bottom:-35%;height:44%;border-radius:50%;border-top:1px solid #6c64ce5e;box-shadow:0 -16px 70px #4623a327;transform:rotate(-7deg);background:linear-gradient(110deg,#122b6617,#4e227422);opacity:.55}
 #websites .h03-header{display:grid;grid-template-columns:1.15fr .85fr;align-items:end;gap:clamp(24px,5vw,72px);margin-bottom:clamp(34px,4.7vw,68px)}
