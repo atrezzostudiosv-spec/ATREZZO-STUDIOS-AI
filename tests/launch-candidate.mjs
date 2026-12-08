@@ -8,7 +8,7 @@ const name=process.env.QA_BROWSER||'chromium',width=Number(process.env.QA_WIDTH|
 const engine=name==='webkit'?webkit:chromium
 const url=base+lang+'/launch.html?qa='+(process.env.GITHUB_SHA||'local')
 let live=false
-for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch-h03.css?v=5')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
+for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch-h03.css?v=6')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
 assert(live,'Launch preview not deployed')
 const browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
 try{
@@ -25,6 +25,11 @@ for(const mode of ['normal','reduced','nojs']){
  for(const id of ['express','custom','method','creative','studio','contact']){
   const item=page.locator('#'+id);await item.scrollIntoViewIfNeeded({timeout:15000});assert(await item.isVisible());const box=await item.boundingBox();assert(box&&box.width>0&&box.height>0,id);await page.screenshot({path:output+'/'+mode+'-'+id+'.png'})
  }
+ // H02/H03: match the approved H02 exit color; fade H03's complete atmosphere at entry.
+ const entry=await page.evaluate(()=>{const w=document.querySelector('#keyfacts-section'),s=document.querySelector('#websites'),a=s.querySelector('.h03-atmosphere'),f=getComputedStyle(s,'::before');return {fade:f.backgroundImage,height:parseFloat(f.height),layer:Number(f.zIndex),atmosphere:Number(getComputedStyle(a).zIndex),previous:getComputedStyle(w).backgroundColor,gap:Math.abs(w.getBoundingClientRect().bottom-s.getBoundingClientRect().top)}});
+ assert(entry.previous==='rgb(9, 8, 18)'&&entry.fade.includes('rgb(9, 8, 18) 0%')&&entry.height>=160&&entry.layer>entry.atmosphere&&entry.gap<2,JSON.stringify(entry));
+ await page.evaluate(()=>{const s=document.querySelector('#websites');window.scrollTo({top:s.getBoundingClientRect().top+scrollY-innerHeight*.52,behavior:'instant'})});
+ await page.screenshot({path:output+'/'+mode+'-h02-h03-seam.png'});
  // H03: seamless boundary to H04; suppress section focus ring only, not control focus.
  const seam=await page.evaluate(()=>{const s=document.querySelector('#websites'),a=s.querySelector('.h03-atmosphere'),m=document.querySelector('#method');s.focus({preventScroll:true});const cs=getComputedStyle(s),fade=getComputedStyle(s,'::after');return {outline:cs.outlineStyle,fade:fade.backgroundImage,height:parseFloat(fade.height),layer:Number(fade.zIndex),atmosphere:Number(getComputedStyle(a).zIndex),next:getComputedStyle(m).backgroundImage,gap:Math.abs(s.getBoundingClientRect().bottom-m.getBoundingClientRect().top)}});
  assert.equal(seam.outline,'none');assert(seam.fade.includes('rgb(0, 0, 0) 100%')&&seam.height>=210&&seam.layer>seam.atmosphere&&seam.next.includes('rgb(0, 0, 0) 0%')&&seam.gap<2,JSON.stringify(seam));
