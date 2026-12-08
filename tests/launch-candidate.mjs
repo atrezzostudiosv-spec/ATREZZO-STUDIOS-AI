@@ -8,7 +8,7 @@ const name=process.env.QA_BROWSER||'chromium',width=Number(process.env.QA_WIDTH|
 const engine=name==='webkit'?webkit:chromium
 const url=base+lang+'/launch.html?qa='+(process.env.GITHUB_SHA||'local')
 let live=false
-for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch.css?v=6')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
+for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch-h03.css?v=3')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
 assert(live,'Launch preview not deployed')
 const browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
 try{
@@ -27,7 +27,7 @@ for(const mode of ['normal','reduced','nojs']){
  }
  // H03: approved compact two-card composition, with native details and real preview anchors.
  const cards=await page.evaluate(()=>{const e=document.getElementById('express'),c=document.getElementById('custom'),g=document.getElementById('atz-offers');const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right}};return {e:rect(e),c:rect(c),g:rect(g),overflow:[e,c].some(n=>n.scrollWidth>n.clientWidth+3),canvas:!!document.querySelector('#websites canvas'),ctas:[...g.querySelectorAll('.mi-cta')].map(a=>a.getAttribute('href'))}});
- assert(!cards.canvas&&!cards.overflow,JSON.stringify(cards));assert.deepEqual(cards.ctas,['#contact','#contact']);
+ assert(!cards.canvas&&!cards.overflow,JSON.stringify(cards));assert.deepEqual(cards.ctas,['#contact','#contact']);assert.equal(await page.locator('#websites .h03-intro nav').count(),0);assert.equal(await page.locator('#express .h03-art--express').count(),1);assert.equal(await page.locator('#custom .h03-art--custom').count(),1);assert.equal(await page.locator('#express').evaluate(n=>getComputedStyle(n,'::before').content),'none');
  if(width>=768){assert(Math.abs(cards.e.y-cards.c.y)<3,'Cards not aligned');assert(cards.e.right<cards.c.x);assert(cards.g.w<width-30,'Cards fill viewport')}else{assert(cards.c.y>cards.e.y+cards.e.h-2,'Mobile cards not stacked')}
  await page.locator('#express').scrollIntoViewIfNeeded();
  await page.locator('#express details summary').click();assert(await page.locator('#express details').evaluate(n=>n.open),'Details not functional');await page.locator('#express details summary').click();
@@ -40,9 +40,14 @@ for(const mode of ['normal','reduced','nojs']){
  assert((await page.locator('#express .atz-price-note').textContent()).includes(lang==='en'?'one language':'un idioma'));
  assert((await page.locator('#express .atz-service-lead').textContent()).includes(lang==='en'?'eligible projects':'proyectos elegibles'));
  if(mode==='normal'){
-  const move=async fraction=>{await page.evaluate(f=>{const el=document.querySelector('#express'),top=el.getBoundingClientRect().top+scrollY-el.offsetTop+el.offsetTop;window.scrollTo({top:top-innerHeight*f,behavior:'instant'})},fraction);await page.waitForTimeout(300);return page.locator('#express').evaluate(n=>({progress:Number(n.dataset.h03Progress),transform:getComputedStyle(n).transform,art:getComputedStyle(n.querySelector('.h03-pane--back')).transform}))};
-  const first=await move(.84),aligned=await move(.13),reverse=await move(.84);
-  assert(Number.isFinite(first.progress)&&first.progress<aligned.progress&&aligned.progress>.85&&reverse.progress<aligned.progress,JSON.stringify({first,aligned,reverse}));
+  // Target untransformed grid position, and wait for actual scene state rather than a fixed 300ms.
+  const move=async(fraction,min,max)=>{
+   await page.evaluate(f=>{const el=document.querySelector('#express'),grid=document.querySelector('#atz-offers');const top=grid.getBoundingClientRect().top+scrollY+el.offsetTop;window.scrollTo({top:top-innerHeight*f,behavior:'instant'})},fraction);
+   await page.waitForFunction(([lo,hi])=>{const n=Number(document.querySelector('#express').dataset.h03Progress);return n>=lo&&n<=hi},[min,max],{timeout:15000});
+   return page.locator('#express').evaluate(n=>({progress:Number(n.dataset.h03Progress),transform:getComputedStyle(n).transform,art:getComputedStyle(n.querySelector('.h03-pane--back')).transform}))
+  };
+  const first=await move(.84,0,.4),aligned=await move(.13,.85,1),reverse=await move(.84,0,.4);
+  assert(first.progress<aligned.progress&&reverse.progress<aligned.progress,JSON.stringify({first,aligned,reverse}));
   assert(first.art!==aligned.art,'Glass layers do not respond to scroll');
   console.log(JSON.stringify({name,width,lang,h03Motion:{first,aligned,reverse}}));
  }else{assert.equal(await page.locator('#express').evaluate(n=>getComputedStyle(n).transform),mode==='reduced'?'none':'matrix(1, 0, 0, 1, 0, 0)')}
