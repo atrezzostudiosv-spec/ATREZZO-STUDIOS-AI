@@ -8,8 +8,6 @@
  const ScrollProvider=e.i(4173).default;
  const Hero=e.i(54377).default, Reveal=e.i(91092).default, Vision=e.i(72959).default;
  const {ScrollTrigger}=e.i(83495);
- const {createPortal}=e.r(18800);
- const {useTransitionReady}=e.i(62749);
  const es=document.documentElement.lang==='es';
  const t=(en,sp)=>es?sp:en;
  const ids=['s1-headline','s1-cta','s1-scroll','s1-stats','s1-box','s1-sub'];
@@ -30,201 +28,19 @@
      h('div',{className:'hero-caption'},h('span',{id:'s1-box',className:'eyebrow'},'CREATIVE EDITORIAL STUDIO'),h('p',{id:'s1-sub'},t('Web design and digital experiences for businesses.','Diseño web y experiencias digitales para negocios.'))))),
    h('section',{className:'home-about'},h('div',{id:'s2-text'},h('span',{className:'eyebrow'},'01 / ATREZZO'),h('h2',{className:'manifesto-title','aria-label':t('We design experiences. Not just websites.','Diseñamos experiencias. No solo sitios web.')},h(Reveal,{as:'span',text:t('We design experiences.','Diseñamos experiencias.'),animationType:'words',stagger:.05,className:'manifesto-line manifesto-line--primary',once:true}),' ',h(Reveal,{as:'span',text:t('Not just websites.','No solo sitios web.'),animationType:'words',stagger:.05,className:'manifesto-line manifesto-line--accent',once:true})),h('p',null,t('Creative direction, technology and design working as one.','Dirección creativa, tecnología y diseño trabajando como uno.'))))),
   h(Vision),h(Ready));}
- // Same original BlurTextReveal as Selected Work, with visibility-aware
- // manual trigger for horizontal / covered panels. No original Work tween changes.
- function WorkReveal({as,text,className,kind}){
-  const ready=useTransitionReady(), ref=React.useRef(null), holder=React.useRef(null);
-  React.useEffect(()=>{if(!ready)return;let fired=false,frame=0,observer=null;
-   const check=()=>{if(fired||!holder.current)return;const r=holder.current.getBoundingClientRect();
-    const visible=r.right>innerWidth*.15&&r.left<innerWidth*.85&&r.bottom>innerHeight*.1&&r.top<innerHeight*.85;
-    const overlay=document.querySelector('#work-section > div:first-child');
-    const exposed=kind!=='bridge'||innerWidth<768||!overlay||overlay.getBoundingClientRect().right<innerWidth*.67;
-    if(visible&&exposed&&ref.current){fired=true;ref.current.play();observer?.disconnect();ScrollTrigger.removeEventListener('update',schedule);window.removeEventListener('scroll',schedule);}
-   };const schedule=()=>{if(!fired){cancelAnimationFrame(frame);frame=requestAnimationFrame(check)}};
-   observer=new IntersectionObserver(schedule,{threshold:[0,.25,.5]});observer.observe(holder.current);
-   ScrollTrigger.addEventListener('update',schedule);window.addEventListener('scroll',schedule,{passive:true});schedule();
-   return()=>{cancelAnimationFrame(frame);observer?.disconnect();ScrollTrigger.removeEventListener('update',schedule);window.removeEventListener('scroll',schedule)};
-  },[ready,kind]);
-  return h('div',{ref:holder,className:'atz-work-reveal-wrap'},h(Reveal,{ref,as,text,className,animationType:'chars',stagger:.045,manual:true,once:true}));
- }
- globalThis.__ATZ_WorkReveal=WorkReveal;
- // Express price is now resolved by the standalone launch-market.js, independent of the motion runtime.
- const workMount=document.getElementById('atz-work-mount'), workFallback=document.getElementById('atz-work-fallback');
- const config=JSON.parse(document.getElementById('atz-work-config').textContent);
- globalThis.__ATZ_WORK_PROJECTS=config.projects;globalThis.__ATZ_WORK_COPY=config.copy;
- class WorkBoundary extends React.Component {constructor(p){super(p);this.state={failed:false}}static getDerivedStateFromError(){return {failed:true}}componentDidCatch(err){console.error('Selected Work:',err);workFallback.hidden=false;workMount.hidden=true;requestAnimationFrame(()=>ScrollTrigger.refresh())}render(){return this.state.failed?null:this.props.children}}
- // H02 reading cadence: continuous speed ramps, not stopped plateaux.
- // Keep original Work geometry, tween and one pin. Only redistribute native
- // scroll distance over the three project-reading windows.
- let releaseWorkPacing=()=>{};
- function installWorkReadingPacing(){
-  if(innerWidth<768)return ()=>{};
-  const create=ScrollTrigger.create;
-  const restore=()=>{if(ScrollTrigger.create===scopedCreate)ScrollTrigger.create=create;};
-  function scopedCreate(vars,...args){
-   if(!vars||vars.trigger?.id!=='work-section'||!workMount.contains(vars.trigger)||!vars.pin||vars.end!=='+=350%'||typeof vars.onUpdate!=='function')return create.call(this,vars,...args);
-   restore();
-   const scene=vars.trigger,originalUpdate=vars.onUpdate,originalRefresh=vars.onRefresh;
-   const originalDistance=350,travelPhase=200/350,readingDistances=[65,65,65];
-   const total=originalDistance+readingDistances.reduce((a,b)=>a+b,0);
-   let windows=[];
-   const clamp01=x=>Math.max(0,Math.min(1,x));
-   // Quintic cumulative easing: nonnegative density, matching first and
-   // second derivatives at both edges. Inverse is strictly increasing.
-   const ramp=x=>{const t=clamp01(x);return t*t*t*(10+t*(-15+6*t));};
-   const distanceAt=p=>originalDistance*p+windows.reduce((sum,w)=>sum+w.length*ramp((p-w.from)/(w.to-w.from)),0);
-   const measure=()=>{
-    const intro=scene.querySelector('.atz-work-intro'),track=intro?.parentElement,viewport=scene.firstElementChild;
-    const cards=[...scene.querySelectorAll('.js-work-card:has(.atz-project-image)')];
-    const travel=Math.max(1,(track?.scrollWidth||0)-(viewport?.clientWidth||innerWidth));
-    const origin=track?.getBoundingClientRect().left||0,width=viewport?.clientWidth||innerWidth;
-    const points=cards.map(card=>{const box=card.getBoundingClientRect();return Math.max(.035,Math.min(travelPhase-.05,(box.left-origin+box.width/2-width/2)/travel*travelPhase));});
-    windows=points.map((center,index)=>({index,center,from:Math.max(0,center-.048),to:Math.min(travelPhase,center+.048),length:readingDistances[index]||65}));
-    const reading=windows.map(w=>({...w,start:distanceAt(w.from)/total,end:distanceAt(w.to)/total,mid:distanceAt(w.center)/total}));
-    scene.dataset.h02ReadingStops=JSON.stringify(reading);
-    return '+='+total+'%';
-   };
-   const map=raw=>{
-    if(raw<=0)return 0;if(raw>=1)return 1;
-    const target=raw*total;let lo=0,hi=1;
-    for(let i=0;i<24;i++){const m=(lo+hi)/2;if(distanceAt(m)<target)lo=m;else hi=m;}
-    return (lo+hi)/2;
-   };
-   const update=self=>{
-    const progress=map(self.progress);
-    self.atzEditorialProgress=progress;
-    scene.dataset.h02RawProgress=self.progress.toFixed(5);
-    originalUpdate.call(self,{progress});
-   };
-   measure();
-   return create.call(this,{...vars,end:measure,onUpdate:update,onRefresh:self=>{originalRefresh?.(self);update(self)}},...args);
-  }
-  ScrollTrigger.create=scopedCreate;
-  return restore;
- }
- // H02 GLASS V2 BEGIN — original Work geometry/tween source remains unmodified.
- function WorkHost(){
-  const Work=e.i(28236).default;
-  React.useEffect(()=>{
-   workFallback.hidden=true;
-   const scene=workMount.querySelector('#work-section');
-   const ticker=e.i(89970).default.ticker;
-   if(!scene){return()=>{workFallback.hidden=false}}
-   const media=matchMedia('(prefers-reduced-motion: reduce)'), ns='http://www.w3.org/2000/svg';
-   const intro=scene.querySelector('.atz-work-intro .title-block');
-   const note=document.createElement('p');note.className='h02-intro-note';
-   note.textContent=t('A selection of real projects that showcase our work.','Una selección de proyectos reales que muestran nuestro trabajo.');
-   if(intro)intro.insertBefore(note,intro.lastElementChild);
-   const edges=[...scene.querySelectorAll('.js-work-card-inner>div:has(>.atz-project-image)')].map((card,i)=>{
-    const svg=document.createElementNS(ns,'svg');svg.setAttribute('class','h02-live-edge');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('preserveAspectRatio','none');
-    const defs=document.createElementNS(ns,'defs');svg.append(defs);
-    const geometry=document.createElementNS(ns,'rect');defs.append(geometry);
-    const paths=[],gradients=[];
-    // Each light is a continuous radial falloff painted directly on the same
-    // rounded vector contour. No dashed segments, raster filters or hard ends.
-    for(const [color,j] of [['#c595ff',0],['#94baff',1]]){
-     const pair=[];
-     for(const [kind,width,alpha] of [['glow',7.0,.62],['core',1.6,1]]){
-      const id='h02-light-'+i+'-'+j+'-'+kind;
-      const gradient=document.createElementNS(ns,'radialGradient');gradient.setAttribute('id',id);gradient.setAttribute('gradientUnits','userSpaceOnUse');
-      for(const [offset,opacity] of [[0,alpha],[.18,alpha*.94],[.42,alpha*.52],[.72,alpha*.14],[1,0]]){
-       const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',String(offset));stop.setAttribute('stop-color',kind==='core'&&offset<=.18?'#f7eeff':color);stop.setAttribute('stop-opacity',String(opacity));gradient.append(stop);
-      }
-      defs.append(gradient);pair.push({gradient,kind});
-      const line=document.createElementNS(ns,'rect');line.setAttribute('class','h02-edge-'+kind);line.setAttribute('fill','none');line.setAttribute('stroke','url(#'+id+')');line.setAttribute('stroke-width',String(width));svg.append(line);paths.push(line);
-     }
-     gradients.push(pair);
-    }
-    card.append(svg);return {card,svg,paths,geometry,gradients,i,w:0,h:0,length:0};
-   });
-   // A stationary stage for the two narrative beats, using the existing pin.
-   // Preserve the original DOM in the horizontal track for geometry and fallback.
-   const field=document.createElement('div');field.className='h02-film-field';field.setAttribute('aria-hidden','true');
-   for(const cls of ['h02-film-blue','h02-film-feather']){const el=document.createElement('div');el.className=cls;field.append(el);}
-   const film=document.createElement('div');film.className='h02-film-copy';
-   const makeFrame=(kind,tag,copy,label)=>{
-    const frame=document.createElement('div');frame.className='h02-film-frame h02-film-'+kind;frame.setAttribute('aria-hidden','true');frame.inert=true;
-    if(label){const eyebrow=document.createElement('span');eyebrow.className='eyebrow';eyebrow.textContent=label;frame.append(eyebrow);}
-    const heading=document.createElement(tag);heading.textContent=copy;frame.append(heading);
-    const link=document.createElement('a');link.className='atz-work-link';link.href='#websites';link.textContent=globalThis.__ATZ_WORK_COPY.cta+' ↗';frame.append(link);
-    film.append(frame);return frame;
-   };
-   const endFrame=makeFrame('end','h3',globalThis.__ATZ_WORK_COPY.end);
-   const nextFrame=makeFrame('next','h2',globalThis.__ATZ_WORK_COPY.bridge,'03 / ATREZZO');
-   // Keep the original first and last children for the responsive layout rules.
-   const originalLast=scene.lastElementChild;scene.insertBefore(field,originalLast);scene.insertBefore(film,originalLast);
-   const trackLayer=scene.firstElementChild,originalEnd=scene.querySelector('.js-work-card:has(.atz-work-end-title) .js-work-card-inner'),originalBridge=scene.querySelector('.atz-work-bridge');
-   const setFrame=(frame,alpha)=>{
-    frame.toggleAttribute('data-visible',alpha>.001);frame.toggleAttribute('data-interactive',alpha>.55);
-    frame.setAttribute('aria-hidden',String(alpha<=.55));frame.inert=alpha<=.55;
-   };
-   const smooth=(a,b,p)=>{const x=Math.max(0,Math.min(1,(p-a)/(b-a)));return x*x*(3-2*x)};
-   const filmUpdate=(p,active)=>{
-    scene.toggleAttribute('data-h02-film',active);
-    if(originalEnd)originalEnd.inert=active;
-    if(originalBridge)originalBridge.inert=active;
-    if(!active){trackLayer.inert=false;setFrame(endFrame,0);setFrame(nextFrame,0);return;}
-    const track=1-smooth(.585,.715,p),end=smooth(.655,.745,p)*(1-smooth(.815,.885,p)),next=smooth(.88,.975,p);
-    scene.style.setProperty('--h02-track-alpha',track.toFixed(5));
-    scene.style.setProperty('--h02-handoff',smooth(.58,1,p).toFixed(5));
-    scene.style.setProperty('--h02-end-alpha',end.toFixed(5));scene.style.setProperty('--h02-next-alpha',next.toFixed(5));
-    scene.style.setProperty('--h02-end-y',(12*(1-smooth(.655,.745,p))-8*smooth(.815,.885,p)).toFixed(2)+'px');
-    scene.style.setProperty('--h02-next-y',(16*(1-next)).toFixed(2)+'px');
-    trackLayer.inert=track<.06;
-    setFrame(endFrame,end);setFrame(nextFrame,next);
-   };
-   let trigger=null,last=-1,mode='',visible=false;
-   const position=(edge,p)=>{
-    if(!edge.length)return;
-    const phase=265+edge.i*118+p*1500;edge.svg.dataset.h02Phase=phase.toFixed(2);
-    edge.gradients.forEach((pair,j)=>{
-     const point=edge.geometry.getPointAtLength(edge.length*((phase+j*500)%1000)/1000);
-     pair.forEach(({gradient})=>{gradient.setAttribute('cx',point.x.toFixed(2));gradient.setAttribute('cy',point.y.toFixed(2));});
-    });
-   };
-   const size=edge=>{
-    const w=edge.card.clientWidth,h=edge.card.clientHeight;if(!w||!h||w===edge.w&&h===edge.h)return;
-    edge.w=w;edge.h=h;const rx=Math.max(0,parseFloat(getComputedStyle(edge.card).borderRadius)-2);
-    edge.svg.setAttribute('viewBox','0 0 '+w+' '+h);
-    [edge.geometry,...edge.paths].forEach(p=>{p.setAttribute('x','1.5');p.setAttribute('y','1.5');p.setAttribute('width',String(w-3));p.setAttribute('height',String(h-3));p.setAttribute('rx',String(rx));});
-    edge.length=edge.geometry.getTotalLength();
-    edge.gradients.flat().forEach(({gradient,kind})=>gradient.setAttribute('r',String(Math.min(80,Math.max(32,w*.085))*(kind==='glow'?1:.76))));
-    position(edge,Math.max(0,last));
-   };
-   const ro=new ResizeObserver(()=>edges.forEach(size));edges.forEach(x=>{ro.observe(x.card);size(x)});
-   const io=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false},{rootMargin:'100px'});io.observe(scene);
-   const clamp=v=>Math.max(0,Math.min(1,v));
-   const render=(force=false)=>{
-    const mobile=innerWidth<768,newMode=mobile?'mobile':'desktop';if(newMode!==mode){mode=newMode;trigger=null;last=-1;}
-    if(!mobile&&!trigger)trigger=ScrollTrigger.getAll().find(x=>x.trigger===scene);
-    if(trigger){const start=String(trigger.start),end=String(trigger.end);if(scene.dataset.h02Start!==start)scene.dataset.h02Start=start;if(scene.dataset.h02End!==end)scene.dataset.h02End=end;}
-    if(!force&&!visible)return;
-    const rect=scene.getBoundingClientRect();
-    const p=media.matches?0:mobile?clamp(-rect.top/Math.max(1,rect.height-innerHeight)):clamp(trigger?.atzEditorialProgress??trigger?.progress??0);
-    if(!force&&Math.abs(p-last)<.00015)return;last=p;
-    scene.dataset.h02Progress=p.toFixed(5);scene.style.setProperty('--h02-progress',p.toFixed(5));
-    edges.forEach(edge=>position(edge,p));
-    filmUpdate(p,!mobile&&!media.matches&&!!trigger);
-   };
-   const tick=()=>render();const change=()=>render(true);
-   ticker.add(tick);media.addEventListener('change',change);render(true);
-   return()=>{ticker.remove(tick);ro.disconnect();io.disconnect();media.removeEventListener('change',change);edges.forEach(x=>x.svg.remove());note.remove();filmUpdate(0,false);field.remove();film.remove();for(const name of ['--h02-track-alpha','--h02-handoff','--h02-end-alpha','--h02-next-alpha','--h02-end-y','--h02-next-y'])scene.style.removeProperty(name);scene.style.removeProperty('--h02-progress');delete scene.dataset.h02Progress;delete scene.dataset.h02Start;delete scene.dataset.h02End;delete scene.dataset.h02ReadingStops;delete scene.dataset.h02RawProgress;workFallback.hidden=false};
-  },[]);
-  return h(Work);
- }
- // H02 GLASS V2 END
+ // H02 is now a semantic native-scroll gallery in the launch HTML.
+ // ATZ-MOT-003 and ATZ-MOT-008 are mounted by the existing library.js.
  const mount=document.getElementById('experience');
  const fallback=mount.innerHTML;
- function fail(err){releaseWorkPacing();console.error('ATREZZO preview:',err);document.documentElement.classList.remove('motion-active');document.documentElement.style.overflow='';document.body.style.overflow='';document.getElementById('preview-state').textContent=t('WebGL preview unavailable · accessible content retained','Vista WebGL no disponible · contenido accesible conservado');try{root?.unmount()}catch{};mount.innerHTML=fallback;document.getElementById('keyfacts-section').style.marginTop='';}
+ function fail(err){console.error('ATREZZO preview:',err);document.documentElement.classList.remove('motion-active');document.documentElement.style.overflow='';document.body.style.overflow='';document.getElementById('preview-state').textContent=t('WebGL preview unavailable · accessible content retained','Vista WebGL no disponible · contenido accesible conservado');try{root?.unmount()}catch{};mount.innerHTML=fallback;document.getElementById('keyfacts-section').style.marginTop='';}
  let root;
  try{
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced){document.getElementById('preview-state').textContent=t('Reduced motion','Movimiento reducido');return;}
   if(!window.WebGL2RenderingContext){document.getElementById('preview-state').textContent='WebGL 2 unavailable';return;}
   document.documentElement.classList.add('motion-active');
-  releaseWorkPacing=installWorkReadingPacing();
   root=createRoot(mount,{onUncaughtError:fail});
-  root.render(h(TransitionProvider,null,h(SiteSoundProvider,null,h(ScrollProvider,null,h(React.Fragment,null,h(HeroHost),createPortal(h(WorkBoundary,null,h(WorkHost)),workMount))))));
+  root.render(h(TransitionProvider,null,h(SiteSoundProvider,null,h(ScrollProvider,null,h(HeroHost)))));
   const state=document.getElementById('preview-state');
   const observer=new MutationObserver(()=>{if(mount.querySelector('#atrezzo-symbol-canvas-wrap canvas')){state.textContent='WebGL · V07 ORIGINAL MOTION';observer.disconnect();requestAnimationFrame(()=>ScrollTrigger.refresh());}});
   observer.observe(mount,{childList:true,subtree:true});

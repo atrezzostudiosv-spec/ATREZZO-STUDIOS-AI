@@ -8,7 +8,7 @@ const name=process.env.QA_BROWSER||'chromium',width=Number(process.env.QA_WIDTH|
 const engine=name==='webkit'?webkit:chromium
 const url=base+lang+'/launch.html?qa='+(process.env.GITHUB_SHA||'local')
 let live=false
-for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('host-launch.js?v=4')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
+for(let attempt=0;attempt<36;attempt++){try{const r=await fetch(url+'&attempt='+attempt,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(r.ok&&(await r.text()).includes('launch-h02.css?v=1')){live=true;break}}catch{}await new Promise(r=>setTimeout(r,5000))}
 assert(live,'Launch preview not deployed')
 const browser=await engine.launch(name==='chromium'?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}: {})
 try{
@@ -25,39 +25,38 @@ for(const mode of ['normal','reduced','nojs']){
  for(const id of ['express','custom','method','creative','studio','contact']){
   const item=page.locator('#'+id);await item.scrollIntoViewIfNeeded({timeout:15000});assert(await item.isVisible());const box=await item.boundingBox();assert(box&&box.width>0&&box.height>0,id);await page.screenshot({path:output+'/'+mode+'-'+id+'.png'})
  }
- // H02 reading cadence: verify strictly advancing, decelerated motion and readable projects.
- if(mode==='normal'&&width>=768&&await page.locator('html').evaluate(n=>n.classList.contains('motion-active'))){
-  const scene=page.locator('#work-section');
-  await page.waitForFunction(()=>{const s=document.querySelector('#work-section');return s?.dataset.h02ReadingStops&&Number(s.dataset.h02End)>Number(s.dataset.h02Start)},{},{timeout:25000});
-  const pacing=await scene.evaluate(s=>({start:Number(s.dataset.h02Start),end:Number(s.dataset.h02End),stops:JSON.parse(s.dataset.h02ReadingStops),vh:innerHeight}));
-  assert.equal(pacing.stops.length,3,'Three projects need a reading window');
-  assert(pacing.stops.every((s,i)=>s.index===i&&s.start<s.mid&&s.mid<s.end&&(s.end-s.start)*(pacing.end-pacing.start)>=.65*pacing.vh),JSON.stringify(pacing));
-  const sample=async(stop,fraction)=>{
-   const raw=stop.start+(stop.end-stop.start)*fraction;
-   await page.evaluate(({start,end,raw})=>window.scrollTo({top:start+(end-start)*raw,behavior:'instant'}),{...pacing,raw});
-   // Wait for the original GSAP track to reach the mapped target, not an arbitrary time.
-   await page.waitForFunction(({raw,index})=>{
-    const s=document.querySelector('#work-section'),track=s?.querySelector('.atz-work-intro')?.parentElement;
-    if(!track||Math.abs(Number(s.dataset.h02RawProgress)-raw)>.012)return false;
-    const p=Number(s.dataset.h02Progress),travel=Math.max(0,track.scrollWidth-s.firstElementChild.clientWidth);
-    const x=new DOMMatrixReadOnly(getComputedStyle(track).transform==='none'?'matrix(1,0,0,1,0,0)':getComputedStyle(track).transform).m41;
-    const card=s.querySelectorAll('.js-work-card:has(.atz-project-image)')[index]?.querySelector('.atz-project-image')?.parentElement;
-    const h=card?.querySelector('h3'),copy=card?.querySelector('.content-top p');
-    return Number.isFinite(p)&&Math.abs(x+travel*Math.min(1,p/(200/350)))<10&&h&&copy&&getComputedStyle(h).visibility==='visible'&&getComputedStyle(copy).visibility==='visible'&&Number(getComputedStyle(h).opacity)>.95&&Number(getComputedStyle(copy).opacity)>.95;
-   },{raw,index:stop.index},{timeout:20000});
-   return scene.evaluate((s,index)=>{const card=s.querySelectorAll('.js-work-card:has(.atz-project-image)')[index].querySelector('.atz-project-image').parentElement,r=card.getBoundingClientRect();return {x:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,progress:Number(s.dataset.h02Progress)}},stop.index)
-  };
-  for(const stop of pacing.stops){
-   const first=await sample(stop,.30),middle=await sample(stop,.50),last=await sample(stop,.70);
-   const baseAdvance=(stop.end-stop.start)*.4*(pacing.end-pacing.start)/(3.5*pacing.vh);
-   assert(first.progress<middle.progress&&middle.progress<last.progress&&last.progress-first.progress<baseAdvance*.55,JSON.stringify({stop,first,middle,last,baseAdvance}));
-   assert(first.x>last.x&&Math.abs(first.top-last.top)<30&&first.x>=-3&&last.x>=-3&&first.right<=width+3&&last.right<=width+3,JSON.stringify({stop,first,last}));
-   await page.screenshot({path:output+'/normal-h02-reading-'+stop.index+'.png'});
-  }
-  const back=await sample(pacing.stops[0],.5);
-  assert(back.progress>=pacing.stops[0].from&&back.progress<=pacing.stops[0].to,'Reverse reading failed');
-  console.log(JSON.stringify({name,width,lang,h02Reading:pacing}));
+ // H02 native gallery: equal prominence, actual original media, accessible reading.
+ const gallery=page.locator('#keyfacts-section .h02-gallery');
+ assert.equal(await gallery.locator('article').count(),3);
+ assert.equal(await page.locator('#work-section,#atz-work-mount,#atz-work-fallback').count(),0,'Retired horizontal scene present');
+ await gallery.scrollIntoViewIfNeeded();
+ const project=await gallery.evaluate(g=>({pin:!!g.closest('.pin-spacer'),overflow:g.scrollWidth>g.clientWidth+2,cards:[...g.children].map(c=>{const r=c.getBoundingClientRect(),im=c.querySelector('img');return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,title:c.querySelector('h3').textContent,link:c.querySelector('.h02-project-link').href,image:im.getAttribute('src'),media:im.complete&&im.naturalWidth>0,transform:getComputedStyle(c).transform}})}));
+ assert(!project.pin&&!project.overflow&&project.cards.every(c=>c.transform==='none'&&c.right<=width+2&&c.x>=-2),JSON.stringify(project));
+ assert(project.cards.every(c=>Math.abs(c.w-project.cards[0].w)<2),JSON.stringify(project));
+ assert.deepEqual(project.cards.map(c=>c.title),['The Legacy Group','Print Dept. USA','Premium Energy Solutions']);
+ assert.deepEqual(project.cards.map(c=>c.link),['https://www.dfwlegacygroup.com/','https://printdeptusa.com/','https://www.premiumenergysolutionsinc.com/']);
+ if(width>=1024){assert(project.cards.every(c=>Math.abs(c.y-project.cards[0].y)<2&&Math.abs(c.h-project.cards[0].h)<2),JSON.stringify(project));assert(project.cards[0].right<project.cards[1].x&&project.cards[1].right<project.cards[2].x)}else{assert(project.cards[1].y>=project.cards[0].y+project.cards[0].h-2&&project.cards[2].y>=project.cards[1].y+project.cards[1].h-2,JSON.stringify(project))}
+ for(const card of await gallery.locator('article').all()){
+  await card.scrollIntoViewIfNeeded();
+  await card.locator('img').evaluate(async im=>{await im.decode()});
+  assert(await card.locator('.h02-project-link').isVisible());
+  assert(await card.locator('h3').evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+  assert(await card.locator('p').evaluate(n=>n.scrollWidth<=n.clientWidth+2));
  }
+ if(mode==='normal'){
+  const media=gallery.locator('[data-am-parallax]').first();
+  const move=async(fraction)=>{
+   await media.evaluate((n,f)=>window.scrollTo({top:n.getBoundingClientRect().top+scrollY-innerHeight*f,behavior:'instant'}),fraction);
+   await page.waitForFunction(f=>{const n=document.querySelector('#keyfacts-section [data-am-parallax]'),c=n.firstElementChild,r=n.getBoundingClientRect(),t=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height))),range=innerWidth>=1101?80:20;return n.hasAttribute('data-am-ready')&&Math.abs(r.top-innerHeight*f)<18&&Math.abs(parseFloat(c.style.getPropertyValue('--am-y'))-(-range+2*range*t))<2},fraction,{timeout:15000});
+   return media.evaluate(n=>({y:parseFloat(n.firstElementChild.style.getPropertyValue('--am-y')),x:n.getBoundingClientRect().left}));
+  };
+  const entry=await move(.72),middle=await move(.24),reverse=await move(.72);
+  assert(middle.y>entry.y&&Math.abs(reverse.y-entry.y)<3&&Math.abs(entry.x-middle.x)<2,JSON.stringify({entry,middle,reverse}));
+ }else{assert(await gallery.locator('.h02-image-plane').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).transform==='none'||getComputedStyle(n).transform==='matrix(1, 0, 0, 1, 0, 0)')))}
+ await page.locator('#h02-heading').scrollIntoViewIfNeeded();
+ if(mode==='normal')await page.waitForFunction(()=>[...document.querySelectorAll('#h02-heading .ty-unit')].every(n=>Number(getComputedStyle(n).opacity)>.95),{},{timeout:10000});
+ await page.screenshot({path:output+'/'+mode+'-h02-gallery.png'});
+ console.log(JSON.stringify({name,width,lang,mode,h02Gallery:project}));
  // H02/H03: match the approved H02 exit color; fade H03's complete atmosphere at entry.
  const entry=await page.evaluate(()=>{const w=document.querySelector('#keyfacts-section'),s=document.querySelector('#websites'),a=s.querySelector('.h03-atmosphere'),f=getComputedStyle(s,'::before');return {fade:f.backgroundImage,height:parseFloat(f.height),layer:Number(f.zIndex),atmosphere:Number(getComputedStyle(a).zIndex),previous:getComputedStyle(w).backgroundColor,gap:Math.abs(w.getBoundingClientRect().bottom-s.getBoundingClientRect().top)}});
  assert(entry.previous==='rgb(9, 8, 18)'&&entry.fade.includes('rgb(9, 8, 18) 0%')&&entry.height>=160&&entry.layer>entry.atmosphere&&entry.gap<2,JSON.stringify(entry));
