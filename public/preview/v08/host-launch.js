@@ -53,11 +53,9 @@
  const config=JSON.parse(document.getElementById('atz-work-config').textContent);
  globalThis.__ATZ_WORK_PROJECTS=config.projects;globalThis.__ATZ_WORK_COPY=config.copy;
  class WorkBoundary extends React.Component {constructor(p){super(p);this.state={failed:false}}static getDerivedStateFromError(){return {failed:true}}componentDidCatch(err){console.error('Selected Work:',err);workFallback.hidden=false;workMount.hidden=true;requestAnimationFrame(()=>ScrollTrigger.refresh())}render(){return this.state.failed?null:this.props.children}}
- // H02 reading cadence. The original Work module creates one 350%-long
- // ScrollTrigger (200% track travel + 150% handoff). Keep that exact travel
- // and add scroll-distance plateaux at readable project positions.
- // The scoped creation adapter restores the original factory immediately.
- // No wheel interception, forced snap, timers, second pin or original bundle edits.
+ // H02 reading cadence: continuous speed ramps, not stopped plateaux.
+ // Keep original Work geometry, tween and one pin. Only redistribute native
+ // scroll distance over the three project-reading windows.
  let releaseWorkPacing=()=>{};
  function installWorkReadingPacing(){
   if(innerWidth<768)return ()=>{};
@@ -67,49 +65,39 @@
    if(!vars||vars.trigger?.id!=='work-section'||!workMount.contains(vars.trigger)||!vars.pin||vars.end!=='+=350%'||typeof vars.onUpdate!=='function')return create.call(this,vars,...args);
    restore();
    const scene=vars.trigger,originalUpdate=vars.onUpdate,originalRefresh=vars.onRefresh;
-   const originalDistance=350,travelPhase=200/350,readingDistances=[95,80,80];
+   const originalDistance=350,travelPhase=200/350,readingDistances=[65,65,65];
    const total=originalDistance+readingDistances.reduce((a,b)=>a+b,0);
-   let stops=[];
+   let windows=[];
+   const clamp01=x=>Math.max(0,Math.min(1,x));
+   // Quintic cumulative easing: nonnegative density, matching first and
+   // second derivatives at both edges. Inverse is strictly increasing.
+   const ramp=x=>{const t=clamp01(x);return t*t*t*(10+t*(-15+6*t));};
+   const distanceAt=p=>originalDistance*p+windows.reduce((sum,w)=>sum+w.length*ramp((p-w.from)/(w.to-w.from)),0);
    const measure=()=>{
     const intro=scene.querySelector('.atz-work-intro'),track=intro?.parentElement,viewport=scene.firstElementChild;
     const cards=[...scene.querySelectorAll('.js-work-card:has(.atz-project-image)')];
     const travel=Math.max(1,(track?.scrollWidth||0)-(viewport?.clientWidth||innerWidth));
-    const origin=track?.getBoundingClientRect().left||0;
-    const width=viewport?.clientWidth||innerWidth;
-    const points=cards.map((card,i)=>{
-     if(i===0)return 0; // keep the introduction and first project together
-     const box=card.getBoundingClientRect();
-     return Math.max(0,Math.min(travelPhase,(box.left-origin+box.width/2-width/2)/travel*travelPhase));
-    });
-    let inserted=0;
-    stops=points.map((progress,index)=>{
-     const length=readingDistances[index]||80;
-     const begin=progress*originalDistance+inserted;
-     inserted+=length;
-     return {index,progress,start:begin/total,end:(begin+length)/total,length};
-    });
-    scene.dataset.h02ReadingStops=JSON.stringify(stops);
+    const origin=track?.getBoundingClientRect().left||0,width=viewport?.clientWidth||innerWidth;
+    const points=cards.map(card=>{const box=card.getBoundingClientRect();return Math.max(.035,Math.min(travelPhase-.05,(box.left-origin+box.width/2-width/2)/travel*travelPhase));});
+    windows=points.map((center,index)=>({index,center,from:Math.max(0,center-.048),to:Math.min(travelPhase,center+.048),length:readingDistances[index]||65}));
+    const reading=windows.map(w=>({...w,start:distanceAt(w.from)/total,end:distanceAt(w.to)/total,mid:distanceAt(w.center)/total}));
+    scene.dataset.h02ReadingStops=JSON.stringify(reading);
     return '+='+total+'%';
    };
    const map=raw=>{
-    let distance=Math.max(0,Math.min(1,raw))*total,removed=0;
-    for(const stop of stops){
-     if(raw<stop.start)break;
-     if(raw<=stop.end)return stop.progress;
-     removed+=stop.length;
-    }
-    return Math.max(0,Math.min(1,(distance-removed)/originalDistance));
+    if(raw<=0)return 0;if(raw>=1)return 1;
+    const target=raw*total;let lo=0,hi=1;
+    for(let i=0;i<24;i++){const m=(lo+hi)/2;if(distanceAt(m)<target)lo=m;else hi=m;}
+    return (lo+hi)/2;
    };
    const update=self=>{
     const progress=map(self.progress);
     self.atzEditorialProgress=progress;
     scene.dataset.h02RawProgress=self.progress.toFixed(5);
-    // Verified original callback reads only its argument's progress.
     originalUpdate.call(self,{progress});
    };
    measure();
-   const adapted={...vars,end:measure,onUpdate:update,onRefresh:self=>{originalRefresh?.(self);update(self)}};
-   return create.call(this,adapted,...args);
+   return create.call(this,{...vars,end:measure,onUpdate:update,onRefresh:self=>{originalRefresh?.(self);update(self)}},...args);
   }
   ScrollTrigger.create=scopedCreate;
   return restore;
