@@ -9,3 +9,14 @@ Base visual: Home V13 congelada; Luminous Digital Editorial, Inter, tinta #09081
 | Contact | Q01 introducción; Q02 formulario; Q03 pasos | split texto/formulario, 9 campos, preselección estricta; M0 | una columna móvil, etiquetas y foco, sin envío real |
 | Privacy / Legal | títulos y rutas reservadas | M0, solo estado de revisión; no redactar política sin datos | sin relleno ni política falsa |
 Rutas de revisión bajo public/preview/v08/site/{en,es}/. Home original launch.html intacta: copia de integración con destinos href solamente. Páginas noindex, no envío, no nueva distribución de motores capturados en interiores. Publicación comercial requiere verificación de legal, captación y licencias.
+
+## Refinamiento editorial V2 — 2026-12-09
+Autorización: el propietario pide elevar la composición de interiores, sin reabrir Home V13. Identidad, voz, precio USD, rutas y contenido conservados. M0/M1: ATZ-NAV-001, ATZ-MIC-003, ATZ-MOT-008 originales instalados sin modificaciones; se consultaron ATZ-SEC-008/009, no incorporados porque no existe una secuencia fotográfica acreditada que justifique más motores o paneles fijados. Composición estática específica por necesidad, no nuevo ID.
+| Ruta | Partitura V2 | Aceptación |
+|---|---|---|
+| Websites | Hero más contenido; alcance: título lateral y cuatro servicios en matriz abierta; dirección en split; proceso en timeline de lectura; alcance y evidencia en bloque integrado; FAQ; cierre asimétrico | Texto idéntico, 2 columnas desde 768, sin sobrelongitud ni tarjetas decorativas |
+| Express | Hero azul/precio; elegibilidad compacta; alcance y condiciones en dos columnas; materiales en lista editorial lateral; pasos horizontales; FAQ; cierre | Precio y condiciones visibles, sin ocultarlas ni añadir claims |
+| Work | Apertura tipográfica; dos evidencias visuales ya existentes en H02 (TLG fotografía y marca; Print Dept captura real); Advantage sin medios acreditados como ficha textual; Design in Motion monograma propio; Motion Lab textual; casos y atribuciones intactos | Sin duplicar gráficos genéricos, no incorporar nuevos medios de terceros, no mostrar estudios como trabajos reales |
+| Studio | Hero de marca, manifiesto existente; filosofía compacta; método lateral/timeline; estándar en matriz abierta; experiencia con enlace integrado | Manifiesto accesible, texto intacto, variar ritmo |
+| Contact | Introducción y pasos en columna izquierda junto a formulario existente en escritorio; flujo vertical intro/form/pasos en móvil | Nueve campos, no habilitar envío ni modificar datos/CTA |
+Legal no se modifica; noindex y restricciones de formulario conservadas. QA previa en rama y QA publicada en main: Chromium/WebKit, 375/768/1024/1440/1920, ambos idiomas, normal/reduced/noJS; capturas de todas las rutas. Textos visibles de main comparados programáticamente con base.

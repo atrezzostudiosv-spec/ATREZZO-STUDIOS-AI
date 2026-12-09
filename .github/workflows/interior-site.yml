@@ -1,7 +1,7 @@
 name: ATREZZO — Interior site review
 on:
   push:
-    branches: [main]
+    branches: [main, interior-editorial-v2]
     paths:
       - 'public/preview/v08/site/**'
       - 'tests/interior-site.mjs'
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        width: [375, 768, 1024, 1440]
+        width: [375, 768, 1024, 1440, 1920]
         lang: [en, es]
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,14 @@ jobs:
           cd "$RUNNER_TEMP/interior"
           npm install --no-save --no-audit --no-fund playwright@1.56.1
           npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Verify published interior pages
+      - name: Serve branch candidate for pre-deployment QA
+        if: github.ref != 'refs/heads/main'
+        run: |
+          mkdir -p "$RUNNER_TEMP/preview-root"
+          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/preview-root/ATREZZO-STUDIOS-AI"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview-root" > "$RUNNER_TEMP/preview-server.log" 2>&1 &
+          echo 'QA_ROOT=http://127.0.0.1:8765/ATREZZO-STUDIOS-AI/public/preview/v08/site/' >> "$GITHUB_ENV"
+      - name: Verify interior pages
         run: |
           cp tests/interior-site.mjs "$RUNNER_TEMP/interior/"
           cd "$RUNNER_TEMP/interior"
