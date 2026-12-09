@@ -1,0 +1,52 @@
+name: ATREZZO — Interior site review
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/preview/v08/site/**'
+      - 'tests/interior-site.mjs'
+      - '.github/workflows/interior-site.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        width: [375, 768, 1024, 1440]
+        lang: [en, es]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm Home remains frozen
+        run: |
+          git fetch --no-tags --depth=1 origin 088c5245e59e5893d51f0438285dc26ba531efcd
+          for path in public/preview/v08/en/launch.html public/preview/v08/es/launch.html public/preview/v08/host-launch.js public/preview/v08/launch-h02.css public/preview/v08/launch-h03.css public/index.html public/_headers; do
+            git show 088c5245e59e5893d51f0438285dc26ba531efcd:$path | cmp - "$path"
+          done
+          node --check public/preview/v08/site/interior.js
+          node --check tests/interior-site.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser harness
+        run: |
+          mkdir -p "$RUNNER_TEMP/interior"
+          cd "$RUNNER_TEMP/interior"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Verify published interior pages
+        run: |
+          cp tests/interior-site.mjs "$RUNNER_TEMP/interior/"
+          cd "$RUNNER_TEMP/interior"
+          QA_BROWSER="${{ matrix.browser }}" QA_WIDTH="${{ matrix.width }}" QA_LANG="${{ matrix.lang }}" QA_OUTPUT="$RUNNER_TEMP/interior-evidence" node interior-site.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interior-${{ matrix.browser }}-${{ matrix.width }}-${{ matrix.lang }}
+          path: ${{ runner.temp }}/interior-evidence/
+          if-no-files-found: warn
+          retention-days: 7
