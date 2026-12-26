@@ -79,6 +79,50 @@ for (const [target, name, value] of writes) target.style.setProperty(name, value
 });
 
 
+// 8B timeline interoperability: no wheel listener, no extra scroll engine.
+// The source's work-run and work-bend ranges are measured in the section's native scroll geometry.
+// Retain native CSS when it progresses; activate a scalar-only fallback if the actual timeline stalls.
+const cards=[...track.querySelectorAll('.case')];
+const stage=section.querySelector('.work__stage');
+const clamp01=n=>Math.min(1,Math.max(0,n));
+let frame=0, mismatch=0;
+const updateProgress=()=>{
+ frame=0;
+ if(!section.hasAttribute('data-onda-ready') || !live.matches){
+  section.removeAttribute('data-onda-sync'); track.style.removeProperty('--work-p');
+  cards.forEach(card=>card.style.removeProperty('--work-q')); mismatch=0; return;
+ }
+ const r=section.getBoundingClientRect();
+ const stageHeight=stage.offsetHeight || innerHeight;
+ const run=Math.max(0,section.offsetHeight-stageHeight);
+ if(run<1 || r.top>innerHeight || r.bottom<-innerHeight) return;
+ const p=clamp01(-r.top/run);
+ const q=clamp01((-r.top-run)/(innerHeight*.7))**2;
+ const native=Number.parseFloat(getComputedStyle(track).getPropertyValue('--work-p'));
+ if(!section.hasAttribute('data-onda-sync')){
+  const drift=Number.isFinite(native)?Math.abs(native-p):1;
+  if(p>.07 && p<.93 && drift>.12){
+   mismatch++;
+   if(mismatch<3){frame=requestAnimationFrame(updateProgress);return;}
+   section.setAttribute('data-onda-sync','');
+  } else { mismatch=0; return; }
+ }
+ track.style.setProperty('--work-p',String(p));
+ cards.forEach(card=>card.style.setProperty('--work-q',String(q)));
+ section.style.setProperty('--onda-exit',String(q));
+ section.style.setProperty('--onda-img-shift',(-5+10*p)+'%');
+ section.style.setProperty('--onda-img-branded',(-2+4*p)+'%');
+ const enter=clamp01((innerHeight-r.top)/(.85*innerHeight));
+ const ease=1-(1-enter)**2;
+ section.style.setProperty('--onda-plate-inset',(3.2*(1-ease))+'%');
+ section.style.setProperty('--onda-plate-radius',(44*(1-ease))+'px');
+};
+const scheduleProgress=()=>{if(!frame)frame=requestAnimationFrame(updateProgress)};
+addEventListener('scroll',scheduleProgress,{passive:true});
+live.addEventListener('change',scheduleProgress);
+new ResizeObserver(scheduleProgress).observe(stage);
+scheduleProgress();
+
 // Adaptation: a focused card is brought to its corresponding native scroll position.
 // The original demo has no clickable project cards; this provides a keyboard path without wheel interception.
 section.addEventListener('focusin',event=>{

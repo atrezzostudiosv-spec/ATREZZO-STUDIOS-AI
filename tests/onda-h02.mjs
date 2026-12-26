@@ -12,10 +12,18 @@ async function open(page,url){
  await page.evaluate(()=>document.fonts.ready);
 }
 const font=async page=>page.evaluate(()=>({style:getComputedStyle(document.querySelector('main h1')).fontFamily,status:[...document.fonts].filter(f=>f.family.replace(/["']/g,'')==='Gabarito').map(f=>f.status)}));
-const position=async page=>page.evaluate(()=>{const section=document.querySelector('#work'),track=section.querySelector('.work__track'),cards=[...section.querySelectorAll('.case')],stage=section.querySelector('.work__stage');return {top:section.getBoundingClientRect().top+scrollY,run:section.offsetHeight-innerHeight,trackLeft:track.getBoundingClientRect().left,trackStyle:getComputedStyle(track).display,stageStyle:getComputedStyle(stage).position,active:section.hasAttribute('data-onda-ready'),rects:cards.map(c=>{const r=c.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height,top:r.top,bottom:r.bottom}}),overflow:document.documentElement.scrollWidth>innerWidth+2}});
+const position=async page=>page.evaluate(()=>{const section=document.querySelector('#work'),track=section.querySelector('.work__track'),cards=[...section.querySelectorAll('.case')],stage=section.querySelector('.work__stage');return {scrollY,top:section.getBoundingClientRect().top+scrollY,run:section.offsetHeight-innerHeight,trackLeft:track.getBoundingClientRect().left,trackStyle:getComputedStyle(track).display,stageStyle:getComputedStyle(stage).position,active:section.hasAttribute('data-onda-ready'),sync:section.hasAttribute('data-onda-sync'),rects:cards.map(c=>{const r=c.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height,top:r.top,bottom:r.bottom}}),overflow:document.documentElement.scrollWidth>innerWidth+2}});
 async function scroll(page,top){
  await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),top);
- await page.waitForTimeout(500);
+ await page.waitForTimeout(650);
+ const y=await page.evaluate(()=>scrollY);
+ if(Math.abs(y-top)>60){
+  // The host's existing smooth-scroll provider may finish a pending movement.
+  // Use real wheel input when programmatic scroll was not honored.
+  await page.mouse.move(width/2,height/2);
+  await page.mouse.wheel(0,top-y);
+  await page.waitForTimeout(900);
+ }
 }
 try{
  for(const mode of ['normal','reduced','nojs']){

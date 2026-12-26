@@ -147,3 +147,27 @@ Selected work only, adapted for ATREZZO. No demo assets or claims.
 #keyfacts-section.h02-onda .eyebrow{font:400 11px/1.5 var(--atz-accent-font);letter-spacing:.18em;color:#baa6e6;text-transform:uppercase}
 @media(max-width:767px){#keyfacts-section.h02-onda .h02-wrap{width:calc(100% - 40px)}#keyfacts-section.h02-onda .h02-handoff{align-items:flex-start;flex-direction:column;gap:24px;padding-top:80px;padding-bottom:90px}}
 
+
+/* H02 asset adaptation: existing source images already contain logos at their top-left.
+   Keep the original branded art inside the frame and move the category tag away from it. */
+#site-main #work[data-8b-section="work"] .case__tag{left:auto;right:clamp(18px,2vw,28px)}
+#site-main #work[data-8b-section="work"]:not([data-onda-ready]) .case__img{left:0;width:100%}
+#site-main #work[data-8b-section="work"] .case:is(:first-child,:last-child) .case__img{object-position:left top}
+@media(min-width:768px) and (min-height:650px) and (prefers-reduced-motion:no-preference) and (scripting:enabled){
+ @supports (animation-timeline:view()) and (order:sibling-index()){
+  #site-main #work[data-8b-section="work"][data-onda-ready] .work__track{
+   height:min(100%,64svh,calc((100vw - 2 * var(--space-1))*10.5/16));
+  }
+  #site-main #work[data-8b-section="work"][data-onda-ready] .case:is(:first-child,:last-child) .case__img{
+   left:-2%;width:104%;animation-name:work-img-drift-branded;
+  }
+  @keyframes work-img-drift-branded{0%{translate:-2% 0}100%{translate:2% 0}}
+  /* Feature-test fallback: the existing 8B geometry and exit curve remain;
+     drive only their scalar progress when the browser reports timeline support but stalls. */
+  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] :is(.work__track,.work__window,.case,.case__img,.work__plate){animation-name:none}
+  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .work__window{translate:calc(var(--onda-exit,0)*-20vw) 0}
+  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .case__img{translate:var(--onda-img-shift,-5%) 0}
+  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .case:is(:first-child,:last-child) .case__img{animation-name:none;translate:var(--onda-img-branded,-2%) 0}
+  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .work__plate{clip-path:inset(0 var(--onda-plate-inset,0%) round var(--onda-plate-radius,0px))}
+ }
+}
