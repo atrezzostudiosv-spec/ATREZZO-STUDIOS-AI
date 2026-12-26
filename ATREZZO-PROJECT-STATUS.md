@@ -321,3 +321,6 @@ Ejecución 51964234674 detecta Inter todavía aplicado al H01 por la regla más 
 
 #### Gate R5: decisión de cierre para preview
 51965795093 volvió a confirmar congelación de la pista en WebKit desktop aun con transformaciones explícitas. Se retira el adaptador experimental y en WebKit se conserva la variante estática original, con las tres tarjetas, enlaces y encuadre accesibles. Chromium mantiene la escena 8B nativa con efecto horizontal y reversibilidad. Se amplía la comprobación de la variante sin animación a WebKit. No ampliar alcance ni bloquear la revisión del propietario por incompatibilidad del motor; comunicar la diferencia explícitamente.
+
+#### Gate R6 superado — candidata de revisión
+51966078087: 16/16 combinaciones Chromium/WebKit, ES/EN y 375/768/1440/1920 superadas (normal, reduced, noJS, rutas internas, fuente local, tarjetas uniformes y navegación). Chromium conserva desplazamiento horizontal 8B; WebKit y móvil conservan todas las tarjetas sin animación horizontal. Candidata 715b3cbf8d1291c2f08f7b7acc46a189f33e34f7 autorizada para integrar en main como preview, no producción. Validación visual del propietario pendiente. H03-H07 no reabiertas; siguiente intervención requiere indicación del propietario.
