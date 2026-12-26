@@ -318,3 +318,6 @@ Ejecución 51964234674 detecta Inter todavía aplicado al H01 por la regla más 
 
 #### Gate R4: sincronización WebKit
 51965559567: la medición física siguió congelada y el fallback no se activó en escritorio WebKit. Aplicación directa de las ecuaciones originales en WebKit compatible y observación del scroll real durante la visibilidad de H02, sin interceptar ni modificar la navegación global; Chromium mantiene el timeline nativo. Móvil, reduced y noJS conservan diseño estático.
+
+#### Gate R5: decisión de cierre para preview
+51965795093 volvió a confirmar congelación de la pista en WebKit desktop aun con transformaciones explícitas. Se retira el adaptador experimental y en WebKit se conserva la variante estática original, con las tres tarjetas, enlaces y encuadre accesibles. Chromium mantiene la escena 8B nativa con efecto horizontal y reversibilidad. Se amplía la comprobación de la variante sin animación a WebKit. No ampliar alcance ni bloquear la revisión del propietario por incompatibilidad del motor; comunicar la diferencia explícitamente.

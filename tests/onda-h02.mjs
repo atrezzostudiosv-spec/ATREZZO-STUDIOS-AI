@@ -41,7 +41,7 @@ try{
   await scroll(page,p.top+10);p=await position(page);
   console.log(JSON.stringify({type,width,lang,mode,p,font:f,errors}));
   assert(!p.overflow);
-  const expectedMotion=mode==='normal'&&width>=768&&await page.evaluate(()=>CSS.supports('animation-timeline: view()')&&CSS.supports('order: sibling-index()'));
+  const expectedMotion=mode==='normal'&&width>=768&&type!=='webkit'&&await page.evaluate(()=>CSS.supports('animation-timeline: view()')&&CSS.supports('order: sibling-index()'));
   assert.equal(p.active,expectedMotion,JSON.stringify(p));
   if(expectedMotion){
    assert(p.run>100&&p.stageStyle==='sticky'&&p.trackStyle==='flex',JSON.stringify(p));

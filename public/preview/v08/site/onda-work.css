@@ -162,17 +162,5 @@ Selected work only, adapted for ATREZZO. No demo assets or claims.
    left:-2%;width:104%;animation-name:work-img-drift-branded;
   }
   @keyframes work-img-drift-branded{0%{translate:-2% 0}100%{translate:2% 0}}
-  /* Feature-test fallback: the existing 8B geometry and exit curve remain;
-     drive only their scalar progress when the browser reports timeline support but stalls. */
-  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] :is(.work__track,.work__window,.case,.case__img,.work__plate){animation-name:none}
-  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .work__window{translate:calc(var(--onda-exit,0)*-20vw) 0}
-  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .case__img{translate:var(--onda-img-shift,-5%) 0}
-  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .case:is(:first-child,:last-child) .case__img{animation-name:none;translate:var(--onda-img-branded,-2%) 0}
-  #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .work__plate{clip-path:inset(0 var(--onda-plate-inset,0%) round var(--onda-plate-radius,0px))}
  }
 }
-
-/* Physical translation fallback for engines that animate the typed property without
-   compositing its dependent translate/rotate declarations. The JS uses the same equations. */
-#site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] :is(.work__track,.work__window,.case,.case__img){translate:none!important;rotate:none!important}
-#site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .case:is(:first-child,:last-child) .case__img{translate:none!important}
