@@ -315,3 +315,6 @@ Ejecución 51964234674 detecta Inter todavía aplicado al H01 por la regla más 
 
 #### Gate R3: compatibilidad del compositor
 51965062596 confirma Chromium y WebKit tablet/móvil, pero WebKit desktop 1440/1920 aún reporta scrollY real 3759→4639 sin cambio físico de track; la comprobación del valor CSS tipado no detectaba un compositor detenido. Corrección exclusiva del adaptador: comprobar desplazamiento físico del track respecto a la posición medida y, solo si se atasca, aplicar las mismas ecuaciones originales (track, deriva, curvatura, sweep) como transformaciones explícitas. Se mantiene la animación CSS nativa cuando funciona. No hay interceptación del scroll ni cambios de contenido/diseño. Repetir gate.
+
+#### Gate R4: sincronización WebKit
+51965559567: la medición física siguió congelada y el fallback no se activó en escritorio WebKit. Aplicación directa de las ecuaciones originales en WebKit compatible y observación del scroll real durante la visibilidad de H02, sin interceptar ni modificar la navegación global; Chromium mantiene el timeline nativo. Móvil, reduced y noJS conservan diseño estático.

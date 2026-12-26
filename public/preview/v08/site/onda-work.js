@@ -85,6 +85,9 @@ for (const [target, name, value] of writes) target.style.setProperty(name, value
 const cards=[...track.querySelectorAll('.case')];
 const stage=section.querySelector('.work__stage');
 const clamp01=n=>Math.min(1,Math.max(0,n));
+// WebKit reports usable timelines but the deployed host can stop their physical motion.
+// Use the original equations directly in that engine, scoped to this visible section.
+const explicitWebKit=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|Edg|OPR/.test(navigator.userAgent);
 let frame=0, mismatch=0;
 const updateProgress=()=>{
  frame=0;
@@ -95,8 +98,7 @@ const updateProgress=()=>{
   cards.forEach(card=>{card.style.removeProperty('--work-q');card.style.removeProperty('transform');card.querySelector('.case__img').style.removeProperty('transform')}); mismatch=0; return;
  }
  const r=section.getBoundingClientRect();
- const stageHeight=stage.offsetHeight || innerHeight;
- const run=Math.max(0,section.offsetHeight-stageHeight);
+ const run=Math.max(0,section.offsetHeight-innerHeight);
  if(run<1 || r.top>innerHeight || r.bottom<-innerHeight) return;
  const p=clamp01(-r.top/run);
  const q=clamp01((-r.top-run)/(innerHeight*.7))**2;
@@ -104,6 +106,7 @@ const updateProgress=()=>{
  // leaves the physical track frozen. Verify actual geometry, not only the property.
  const stageLeft=stage.getBoundingClientRect().left+(parseFloat(getComputedStyle(stage).paddingLeft)||0);
  const native=(stageLeft-track.getBoundingClientRect().left)/run;
+ if(explicitWebKit) section.setAttribute('data-onda-sync','');
  if(!section.hasAttribute('data-onda-sync')){
   const drift=Number.isFinite(native)?Math.abs(native-p):1;
   if(p>.07 && p<.93 && drift>.12){
@@ -136,7 +139,22 @@ const updateProgress=()=>{
  section.style.setProperty('--onda-plate-radius',(44*(1-ease))+'px');
 };
 const scheduleProgress=()=>{if(!frame)frame=requestAnimationFrame(updateProgress)};
-addEventListener('scroll',scheduleProgress,{passive:true});
+addEventListener('scroll',scheduleProgress,{passive:true,capture:true});
+// Observe physical scroll during the visible section even if another host
+// scroll listener prevents delivery of its scroll event to this component.
+if(explicitWebKit && 'IntersectionObserver' in window){
+ let visible=false,watch=0,lastY=NaN;
+ const watchScroll=()=>{watch=0;if(!visible||!live.matches)return;
+  if(scrollY!==lastY){lastY=scrollY;scheduleProgress()}
+  watch=requestAnimationFrame(watchScroll);
+ };
+ const visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;lastY=NaN;
+  if(visible&&!watch)watch=requestAnimationFrame(watchScroll);
+  if(!visible&&watch){cancelAnimationFrame(watch);watch=0}
+ });
+ visibility.observe(section);
+ live.addEventListener('change',()=>{lastY=NaN;if(visible&&!watch&&live.matches)watch=requestAnimationFrame(watchScroll)});
+}
 live.addEventListener('change',scheduleProgress);
 new ResizeObserver(scheduleProgress).observe(stage);
 scheduleProgress();
