@@ -4,7 +4,8 @@
  font-style:normal; font-weight:400 900; font-display:swap;
 }
 #site-main :is(h1,h2,h3,h4,h5,h6){
- font-family:"Gabarito","Inter",Arial,sans-serif !important;
+ --atz-heading-font:"Gabarito","Inter",Arial,sans-serif;
+ font-family:var(--atz-heading-font) !important;
  font-synthesis:none;
 }
 #site-main :is(h1,h2){font-weight:800 !important;letter-spacing:-.055em !important;}
