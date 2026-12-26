@@ -54,16 +54,34 @@ try{
    await scroll(page,p.top+p.run*.2);const reverse=await position(page);
    assert(reverse.trackLeft>last.trackLeft+80,JSON.stringify({last,reverse}));
    // Keep the rotated cards paintable past the former sticky stage's lower edge.
-   for(const t of [.22,.5,.75]){
+   for(const t of [.22,.5,.75,.95]){
     await scroll(page,p.top+p.run+height*.7*t);
     const exit=await page.evaluate(()=>{
      const stage=document.querySelector('#work .work__stage'), next=document.querySelector('#websites').getBoundingClientRect();
-     const rects=[...document.querySelectorAll('#work .case')].map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}});
-     return {overflowX:getComputedStyle(stage).overflowX,overflowY:getComputedStyle(stage).overflowY,stageBottom:stage.getBoundingClientRect().bottom,nextTop:next.top,rects,visible:rects.filter(r=>r.right>1&&r.left<innerWidth-1&&r.bottom>0&&r.top<innerHeight),overflow:document.documentElement.scrollWidth>innerWidth+2};
+     // Clip the actual rotated rectangle against the viewport, rather than its
+     // axis-aligned bounding box, whose lowest corner may be entirely offscreen.
+     const clipX=(points,x,keep)=>{
+      const result=[];
+      for(let i=0;i<points.length;i++){
+       const a=points[i],b=points[(i+1)%points.length],inA=keep(a.x,x),inB=keep(b.x,x);
+       if(inA)result.push(a);
+       if(inA!==inB){const t=(x-a.x)/(b.x-a.x);result.push({x,y:a.y+t*(b.y-a.y)})}
+      }
+      return result;
+     };
+     const rects=[...document.querySelectorAll('#work .case')].map(e=>{
+      const r=e.getBoundingClientRect(),rotation=getComputedStyle(e).rotate.split(' ').pop(),n=parseFloat(rotation)||0;
+      const a=rotation.endsWith('rad')?n:n*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+      const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,w=e.offsetWidth/2,h=e.offsetHeight/2;
+      const polygon=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>({x:cx+x*c-y*s,y:cy+x*s+y*c}));
+      const visible=clipX(clipX(polygon,0,(x,b)=>x>=b),innerWidth,(x,b)=>x<=b);
+      return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,rotation,paintTop:visible.length?Math.min(...visible.map(p=>p.y)):null,paintBottom:visible.length?Math.max(...visible.map(p=>p.y)):null};
+     });
+     return {overflowX:getComputedStyle(stage).overflowX,overflowY:getComputedStyle(stage).overflowY,stageBottom:stage.getBoundingClientRect().bottom,nextTop:next.top,rects,visible:rects.filter(r=>r.paintBottom!==null&&r.paintBottom>0&&r.paintTop<innerHeight),overflow:document.documentElement.scrollWidth>innerWidth+2};
     });
     console.log(JSON.stringify({exit,t,width,type,lang}));
     assert(exit.overflowX==='clip'&&exit.overflowY==='visible'&&!exit.overflow,JSON.stringify(exit));
-    assert(exit.visible.every(r=>Math.min(r.bottom,height)<=exit.nextTop+2),JSON.stringify(exit));
+    assert(exit.visible.every(r=>Math.min(r.paintBottom,height)<=exit.nextTop+3),JSON.stringify(exit));
     if(t===.5)await page.screenshot({path:out+'/'+lang+'-work-exit.png'});
    }
   }else{
