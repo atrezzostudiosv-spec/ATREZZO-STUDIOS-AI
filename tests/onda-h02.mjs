@@ -32,6 +32,7 @@ try{
   await open(page,root+lang+'/');
   const f=await font(page);assert(f.style.includes('Gabarito')&&f.status.includes('loaded'),JSON.stringify(f));
   assert.equal(await page.locator('#work .case').count(),3);
+  assert.equal(await page.locator('.h02-handoff').count(),0);
   assert.equal(await page.locator('#work .case__link').count(),3);
   const links=await page.locator('#work .case__link').evaluateAll(a=>a.map(e=>e.getAttribute('href')));assert.deepEqual(links,['https://www.dfwlegacygroup.com/','https://printdeptusa.com/','https://www.premiumenergysolutionsinc.com/']);
   assert((await page.locator('#work .case').last().innerText()).includes(lang==='es'?'Website en desarrollo':'Website in development'));
@@ -52,7 +53,19 @@ try{
    await page.screenshot({path:out+'/'+lang+'-work-scroll.png'});
    await scroll(page,p.top+p.run*.2);const reverse=await position(page);
    assert(reverse.trackLeft>last.trackLeft+80,JSON.stringify({last,reverse}));
-   await scroll(page,p.top+p.run+height+50);
+   // Keep the rotated cards paintable past the former sticky stage's lower edge.
+   for(const t of [.22,.5,.75]){
+    await scroll(page,p.top+p.run+height*.7*t);
+    const exit=await page.evaluate(()=>{
+     const stage=document.querySelector('#work .work__stage'), next=document.querySelector('#websites').getBoundingClientRect();
+     const rects=[...document.querySelectorAll('#work .case')].map(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}});
+     return {overflowX:getComputedStyle(stage).overflowX,overflowY:getComputedStyle(stage).overflowY,stageBottom:stage.getBoundingClientRect().bottom,nextTop:next.top,rects,visible:rects.filter(r=>r.right>1&&r.left<innerWidth-1&&r.bottom>0&&r.top<innerHeight),overflow:document.documentElement.scrollWidth>innerWidth+2};
+    });
+    console.log(JSON.stringify({exit,t,width,type,lang}));
+    assert(exit.overflowX==='clip'&&exit.overflowY==='visible'&&!exit.overflow,JSON.stringify(exit));
+    assert(exit.visible.every(r=>Math.min(r.bottom,height)<=exit.nextTop+2),JSON.stringify(exit));
+    if(t===.5)await page.screenshot({path:out+'/'+lang+'-work-exit.png'});
+   }
   }else{
    assert(p.stageStyle!=='sticky'&&p.trackStyle==='grid',JSON.stringify(p));
    assert(p.rects.every(c=>Math.abs(c.width-p.rects[0].width)<3&&Math.abs(c.height-p.rects[0].height)<3),JSON.stringify(p.rects));
@@ -61,6 +74,12 @@ try{
   for(const img of await page.locator('#work img').all()){await img.evaluate(n=>{n.loading='eager'});await img.evaluate(n=>n.decode());assert(await img.evaluate(n=>n.naturalWidth>0))}
   assert(!errors.some(x=>/8b|onda|work-case|Gabarito/i.test(x)),JSON.stringify(errors));
   if(mode==='normal'){
+   const h06=page.locator('#h06-title');
+   await h06.scrollIntoViewIfNeeded();
+   await page.waitForTimeout(800);
+   const typography=await h06.evaluate(el=>({tracking:getComputedStyle(el).letterSpacing,chars:[...el.querySelectorAll('.am-char')].map(c=>({tracking:getComputedStyle(c).letterSpacing,padding:parseFloat(getComputedStyle(c).paddingInlineStart)})),overflow:document.documentElement.scrollWidth>innerWidth+2}));
+   assert(!typography.overflow&&typography.chars.every(c=>(c.tracking==='normal'||parseFloat(c.tracking)>=0)&&c.padding>0),JSON.stringify(typography));
+   await h06.screenshot({path:out+'/'+lang+'-h06-title.png'});
    for(const route of routes){
     await open(page,root+lang+'/'+route+'/');const fh=await font(page);
     const audit=await page.evaluate(()=>({h1:document.querySelectorAll('h1').length,overflow:document.documentElement.scrollWidth>innerWidth+2,robots:document.querySelector('meta[name=robots]').content,allHeadings:[...document.querySelectorAll('main h1,main h2,main h3')].every(e=>getComputedStyle(e).fontFamily.includes('Gabarito'))}));

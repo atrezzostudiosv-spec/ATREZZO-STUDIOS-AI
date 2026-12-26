@@ -8,6 +8,12 @@
  font-family:var(--atz-heading-font) !important;
  font-synthesis:none;
 }
-#site-main :is(h1,h2){font-weight:800 !important;letter-spacing:-.055em !important;}
-#site-main :is(h3,h4,h5,h6){font-weight:700 !important;letter-spacing:-.04em !important;}
-/* Keep the existing scene dimensions, colors and copy. No paragraph, label or navigation font changes. */
+#site-main :is(h1,h2){font-weight:800 !important;letter-spacing:-.02em !important;}
+#site-main :is(h3,h4,h5,h6){font-weight:700 !important;letter-spacing:-.015em !important;}
+/* Split-glyph reveals need natural spacing and a small paint area for accents.
+   Negative tracking on independent inline-block glyphs overlaps their ink. */
+#site-main :is(h1,h2,h3,h4,h5,h6) :is(.am-char,.ty-unit){
+ letter-spacing:normal !important;
+ padding-inline:.012em;
+}
+/* Keep the font, scene dimensions, colors, copy and existing reveal motion. */
