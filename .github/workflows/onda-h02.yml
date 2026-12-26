@@ -1,0 +1,55 @@
+name: ATREZZO — Gabarito and Selected Work 8B
+on:
+  push:
+    branches: [onda-h02-type-r1, main]
+    paths:
+      - 'public/preview/v08/site/**'
+      - 'tests/onda-h02.mjs'
+      - '.github/workflows/onda-h02.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        width: [375, 768, 1440, 1920]
+        lang: [en, es]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm protected launch and production remain unchanged
+        run: |
+          git fetch --no-tags --depth=1 origin 640ed59a18210d37d4efd4cb1772f283b7173b79
+          for p in public/index.html public/_headers public/preview/v08/en/launch.html public/preview/v08/es/launch.html public/preview/v08/host-launch.js public/preview/v08/launch-h02.css public/preview/v08/launch-h03.css; do
+            git show 640ed59a18210d37d4efd4cb1772f283b7173b79:$p | cmp - "$p"
+          done
+          node --check public/preview/v08/site/onda-work.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          mkdir -p "$RUNNER_TEMP/onda"
+          cd "$RUNNER_TEMP/onda"
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Serve exact candidate
+        run: |
+          mkdir -p "$RUNNER_TEMP/preview-root"
+          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/preview-root/ATREZZO-STUDIOS-AI"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/preview-root" > "$RUNNER_TEMP/preview-server.log" 2>&1 &
+      - name: Verify Gabarito and gallery
+        run: |
+          cp tests/onda-h02.mjs "$RUNNER_TEMP/onda/"
+          cd "$RUNNER_TEMP/onda"
+          QA_ROOT=http://127.0.0.1:8765/ATREZZO-STUDIOS-AI/public/preview/v08/site/ QA_BROWSER=${{ matrix.browser }} QA_WIDTH=${{ matrix.width }} QA_LANG=${{ matrix.lang }} QA_OUTPUT="$RUNNER_TEMP/onda-evidence" node onda-h02.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onda-${{ matrix.browser }}-${{ matrix.width }}-${{ matrix.lang }}
+          path: ${{ runner.temp }}/onda-evidence/
+          if-no-files-found: warn
+          retention-days: 7

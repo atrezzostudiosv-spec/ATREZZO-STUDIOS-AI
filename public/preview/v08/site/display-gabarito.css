@@ -1,0 +1,12 @@
+/* ATREZZO — approved heading typography only. Gabarito, SIL OFL 1.1; see fonts/Gabarito-OFL.txt. */
+@font-face {
+ font-family:"Gabarito"; src:url("fonts/Gabarito-Variable.ttf") format("truetype");
+ font-style:normal; font-weight:400 900; font-display:swap;
+}
+#site-main :is(h1,h2,h3,h4,h5,h6){
+ font-family:"Gabarito","Inter",Arial,sans-serif !important;
+ font-synthesis:none;
+}
+#site-main :is(h1,h2){font-weight:800 !important;letter-spacing:-.055em !important;}
+#site-main :is(h3,h4,h5,h6){font-weight:700 !important;letter-spacing:-.04em !important;}
+/* Keep the existing scene dimensions, colors and copy. No paragraph, label or navigation font changes. */

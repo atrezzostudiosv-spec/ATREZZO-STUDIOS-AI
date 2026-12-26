@@ -20,3 +20,11 @@ Autorización: el propietario pide elevar la composición de interiores, sin rea
 | Studio | Hero de marca, manifiesto existente; filosofía compacta; método lateral/timeline; estándar en matriz abierta; experiencia con enlace integrado | Manifiesto accesible, texto intacto, variar ritmo |
 | Contact | Introducción y pasos en columna izquierda junto a formulario existente en escritorio; flujo vertical intro/form/pasos en móvil | Nueve campos, no habilitar envío ni modificar datos/CTA |
 Legal no se modifica; noindex y restricciones de formulario conservadas. QA previa en rama y QA publicada en main: Chromium/WebKit, 375/768/1024/1440/1920, ambos idiomas, normal/reduced/noJS; capturas de todas las rutas. Textos visibles de main comparados programáticamente con base.
+
+## 2026-12-26 — Revisión autorizada de tipografía y H02 (único alcance)
+El propietario selecciona expresamente Gabarito para los títulos de todas las rutas ES/EN y el componente Selected work del tema 8B / Onda para H02 Diseño en acción. No se sustituye el sitio por una plantilla ni se reabren H01/H03–H07, excepto la tipografía de sus titulares. No cambiar estructura, colores, textos, navegación, precio, formularios ni casos interiores. Referencia visual: vídeo suministrado por el propietario el 26/12.
+| Escena | Objetivo y contenido | Composición / componente | Adaptación y aceptación |
+|---|---|---|---|
+| Titulares globales | Preservar todos los textos y jerarquía | Gabarito original OFL, 800 H1/H2, 700 H3–H6, tracking editorial del tema; fuente local, textos secundarios intactos | 16 rutas, carga fuente y no desbordamiento |
+| H02 | Mostrar tres proyectos existentes: The Legacy Group, Print Dept. USA, PES (en desarrollo) | Selected work 8B MIT, fuente fijada 9ab7c430bccbbc3db721a62497d13d2de91d4320; galería horizontal de tarjetas iguales; CSS timeline, desplazamiento, parallax de imágenes y curva original, sin rueda propia ni otro motor | Desktop compatible: scroll vertical reversible; móvil/altura baja/reduced/noJS/soporte ausente: flujo estático con tarjetas iguales; CTA reales, foco, sin demo ni nuevos casos. Conservar handoff a H03. |
+Estado: EN VALIDACIÓN. El componente se registra como recurso externo solicitado por el propietario, no un ID ATZ inventado. Verificación técnica y visual antes de afirmar cierre. Sin publicación comercial.
