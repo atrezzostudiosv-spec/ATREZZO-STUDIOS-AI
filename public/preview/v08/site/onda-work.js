@@ -89,8 +89,10 @@ let frame=0, mismatch=0;
 const updateProgress=()=>{
  frame=0;
  if(!section.hasAttribute('data-onda-ready') || !live.matches){
-  section.removeAttribute('data-onda-sync'); track.style.removeProperty('--work-p');
-  cards.forEach(card=>card.style.removeProperty('--work-q')); mismatch=0; return;
+  section.removeAttribute('data-onda-sync');
+  track.style.removeProperty('--work-p'); track.style.removeProperty('transform');
+  section.querySelector('.work__window').style.removeProperty('transform');
+  cards.forEach(card=>{card.style.removeProperty('--work-q');card.style.removeProperty('transform');card.querySelector('.case__img').style.removeProperty('transform')}); mismatch=0; return;
  }
  const r=section.getBoundingClientRect();
  const stageHeight=stage.offsetHeight || innerHeight;
@@ -98,7 +100,10 @@ const updateProgress=()=>{
  if(run<1 || r.top>innerHeight || r.bottom<-innerHeight) return;
  const p=clamp01(-r.top/run);
  const q=clamp01((-r.top-run)/(innerHeight*.7))**2;
- const native=Number.parseFloat(getComputedStyle(track).getPropertyValue('--work-p'));
+ // A browser can report the animated custom property correctly while its compositor
+ // leaves the physical track frozen. Verify actual geometry, not only the property.
+ const stageLeft=stage.getBoundingClientRect().left+(parseFloat(getComputedStyle(stage).paddingLeft)||0);
+ const native=(stageLeft-track.getBoundingClientRect().left)/run;
  if(!section.hasAttribute('data-onda-sync')){
   const drift=Number.isFinite(native)?Math.abs(native-p):1;
   if(p>.07 && p<.93 && drift>.12){
@@ -108,7 +113,20 @@ const updateProgress=()=>{
   } else { mismatch=0; return; }
  }
  track.style.setProperty('--work-p',String(p));
- cards.forEach(card=>card.style.setProperty('--work-q',String(q)));
+ track.style.transform='translate3d('+(-p*run)+'px,0,0)';
+ const windowNode=section.querySelector('.work__window');
+ windowNode.style.transform='translate3d('+(-.20*innerWidth*q)+'px,0,0)';
+ cards.forEach((card,index)=>{
+  card.style.setProperty('--work-q',String(q));
+  const style=getComputedStyle(card);
+  const x=parseFloat(style.getPropertyValue('--work-case-x'))||0;
+  const w=parseFloat(style.getPropertyValue('--work-case-w'))||card.offsetWidth;
+  const radius=.95*innerWidth, off=x+w/2-run-innerWidth/2, a=off/radius;
+  const dx=q*(radius*Math.sin(a)-off),dy=q*radius*(1-Math.cos(a));
+  card.style.transform='translate3d('+dx+'px,'+dy+'px,0) rotate('+(q*a)+'rad)';
+  const shift=index===0||index===cards.length-1?-2+4*p:-5+10*p;
+  card.querySelector('.case__img').style.transform='translate3d('+shift+'%,0,0)';
+ });
  section.style.setProperty('--onda-exit',String(q));
  section.style.setProperty('--onda-img-shift',(-5+10*p)+'%');
  section.style.setProperty('--onda-img-branded',(-2+4*p)+'%');

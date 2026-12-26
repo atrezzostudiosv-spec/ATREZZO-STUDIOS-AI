@@ -171,3 +171,8 @@ Selected work only, adapted for ATREZZO. No demo assets or claims.
   #site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .work__plate{clip-path:inset(0 var(--onda-plate-inset,0%) round var(--onda-plate-radius,0px))}
  }
 }
+
+/* Physical translation fallback for engines that animate the typed property without
+   compositing its dependent translate/rotate declarations. The JS uses the same equations. */
+#site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] :is(.work__track,.work__window,.case,.case__img){translate:none!important;rotate:none!important}
+#site-main #work[data-8b-section="work"][data-onda-ready][data-onda-sync] .case:is(:first-child,:last-child) .case__img{translate:none!important}
