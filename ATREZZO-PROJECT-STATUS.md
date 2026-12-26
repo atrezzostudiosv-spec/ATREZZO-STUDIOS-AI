@@ -330,3 +330,6 @@ Base f45a31072b42fc3c9e4bc29d1cdf06efebb6bbff. El propietario proporciona tres c
 
 #### Comprobación visual y geometría de salida
 51969123813: 10/16 combinaciones sin escena animada superadas. Las capturas 1440 ES confirman que el borde inferior de las tarjetas vuelve a pintarse completo y el texto H06 conserva letras separadas y acentos. La primera medición de salida hizo una comparación conservadora con el rectángulo envolvente inclinado que contabiliza esquinas fuera de pantalla. Se sustituye por recorte geométrico del polígono rotado contra el viewport y se comprueba también el cierre del giro al 95%. Sin cambio de diseño ni ampliación de alcance; verificar antes de integrar.
+
+#### Gate de revisión superado
+51969432629: 16/16 combinaciones Chromium/WebKit ES/EN 375/768/1440/1920 superadas. Se verifican cuatro posiciones del giro incluyendo 95%, polígonos visibles frente a H03, reversibilidad, ausencia de overflow, ausencia de handoff, Gabarito y glifos del manifiesto. Capturas del 1440 ES confirman borde redondeado sin corte inferior y legibilidad. Candidata b5acbc79ca329219ff42dadaedf182be0d886b9a lista para integrar en main como preview, no producción. WebKit conserva fallback estático. Pendiente validación visual del propietario; otras escenas no se reabren.
