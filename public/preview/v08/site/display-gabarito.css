@@ -20,3 +20,5 @@
 /* An immediately accessible commercial contact path; preserve the approved hero composition. */
 #hero-section .hero-caption .hero-contact-direct{display:inline-flex;align-items:center;gap:7px;margin-top:8px;color:#f5f5fa;text-decoration:underline;text-underline-offset:4px;font-size:13px;font-weight:600;line-height:1.35}
 #hero-section .hero-caption .hero-contact-direct:focus-visible{outline:2px solid #aa79ff;outline-offset:4px}
+
+@media (min-width:768px){#hero-section .hero-caption{max-width:320px}#hero-section .hero-caption p{margin-top:6px}#hero-section .hero-caption .hero-contact-direct{margin-top:4px}}
