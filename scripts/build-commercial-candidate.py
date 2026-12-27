@@ -11,7 +11,7 @@ SOURCE=PUBLIC/'preview/v08/site'
 PREFIX='/ATREZZO-STUDIOS-AI/public/'
 SITE_PREFIX=PREFIX+'preview/v08/site/'
 DOMAIN='https://atrezzostudios.com'
-ROUTES={'es':['','diseno-web','web-express','portfolio','estudio','contacto','aviso-legal','privacidad'],'en':['','websites','express-websites','work','studio','contact','legal','privacy']}
+ROUTES={'es':['','diseno-web','web-express','portfolio','estudio','contacto','aviso-legal','privacidad','portfolio/the-legacy-group-dfw','portfolio/print-dept-usa','portfolio/premium-energy-solutions','portfolio/advantage-roofing-solutions','portfolio/design-in-motion','portfolio/motion-lab'],'en':['','websites','express-websites','work','studio','contact','legal','privacy','work/the-legacy-group-dfw','work/print-dept-usa','work/premium-energy-solutions','work/advantage-roofing-solutions','work/design-in-motion','work/motion-lab']}
 MOTION_CSP="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
 def route(lang, slug): return '/'+lang+'/'+(slug+'/' if slug else '')
 def build(out):

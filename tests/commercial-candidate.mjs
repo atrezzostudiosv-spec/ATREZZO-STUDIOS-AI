@@ -7,7 +7,7 @@ await mkdir(out,{recursive:true});
 const browser=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 let count=0; const failures=[];
 try {
- for(const width of [375,768,1440]) for(const [lang,pages] of [['es',['','diseno-web','web-express','portfolio','estudio','contacto','aviso-legal','privacidad']],['en',['','websites','express-websites','work','studio','contact','legal','privacy']]]){
+ for(const width of [375,768,1440]) for(const [lang,pages] of [['es',['','diseno-web','web-express','portfolio','estudio','contacto','aviso-legal','privacidad','portfolio/the-legacy-group-dfw','portfolio/print-dept-usa','portfolio/premium-energy-solutions','portfolio/advantage-roofing-solutions','portfolio/design-in-motion','portfolio/motion-lab']],['en',['','websites','express-websites','work','studio','contact','legal','privacy','work/the-legacy-group-dfw','work/print-dept-usa','work/premium-energy-solutions','work/advantage-roofing-solutions','work/design-in-motion','work/motion-lab']]]){
   const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
   for(const slug of pages){
    const path=`/${lang}/${slug?slug+'/':''}`; const p=await ctx.newPage();const errors=[];const bad=[];
@@ -19,7 +19,13 @@ try {
     const accents=await p.evaluate(()=>[...document.querySelectorAll('#site-main :is(.atz-luminous,.luminous,.h07-accent)')].map(e=>{const c=getComputedStyle(e);return {text:e.textContent,color:c.color,fill:c.webkitTextFillColor,bg:c.backgroundImage}}));
     assert(accents.every(x=>x.color==='rgb(116, 54, 245)'&&x.fill==='rgb(116, 54, 245)'&&x.bg==='none'),JSON.stringify(accents));assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);
     if(slug===''){const link=p.locator('.hero-contact-direct');assert(await link.isVisible());const box=await link.boundingBox();assert(box&&box.y+box.height<=850+2,'Hero contact link outside first viewport');assert.equal(await link.getAttribute('href'),`/${lang}/${pages[5]}/`);}
-    if(slug===pages[3]){for(const id of ['the-legacy-group-dfw','print-dept-usa','premium-energy-solutions']){const el=p.locator('#'+id);assert.equal(await el.count(),1);await el.locator('img').evaluate(async img=>{await img.decode()}); assert(await el.locator('details').evaluate(d=>d.open));}}
+    if(slug===pages[3]){
+      const ids=["the-legacy-group-dfw","print-dept-usa","premium-energy-solutions","advantage-roofing-solutions","design-in-motion","motion-lab"];assert.equal(await p.locator('.portfolio-slide').count(),6);
+      assert.equal(await p.locator('main details.case-detail').count(),0);
+      for(const id of ids){const el=p.locator('#'+id);assert.equal(await el.count(),1);const link=el.locator('a.portfolio-slide-link');assert.equal(await link.getAttribute('href'),`/${lang}/${pages[3]}/${id}/`);const box=await el.boundingBox();assert(box&&box.x>=-1&&Math.abs(box.width-width)<=3,'Slide must fill viewport width');const target=await ctx.request.get(base+await link.getAttribute('href'));assert.equal(target.status(),200);for(const img of await el.locator('img').all())await img.evaluate(async e=>{await e.decode()});}
+    }
+    if(slug.startsWith(pages[3]+'/')){assert.equal(await p.locator('main h1').count(),1);assert.equal(await p.locator('.portfolio-story-row').count(),3);assert.equal(await p.locator('.portfolio-back').getAttribute('href'),`/${lang}/${pages[3]}/`);const other=lang==='es'?'en':'es';const otherSlug=lang==='es'?'work':'portfolio';assert.equal(await p.locator('.language').getAttribute('href'),`/${other}/${otherSlug}/${slug.split('/')[1]}/`);assert.equal(await p.locator('.portfolio-attribution').count(),1);await p.screenshot({path:`${out}/${lang}-${slug.replace('/','-')}-${width}.png`,fullPage:true});}
+
     if(slug===pages[5]){assert.equal(await p.locator('form').count(),0);assert.equal(await p.locator('main a[href^="mailto:atrezzostudiosv@gmail.com?subject="]').count(),1);assert(await p.locator('main a[href^="mailto:atrezzostudiosv@gmail.com?subject="]').isVisible());}
     if(slug===''||slug===pages[3]||slug===pages[5])await p.screenshot({path:`${out}/${lang}-${slug||'home'}-${width}.png`,fullPage:slug!==''});
     count++;console.log('PASS',width,path);
