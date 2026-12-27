@@ -20,19 +20,10 @@ jobs:
       - run: |
           mkdir -p review
           find evidence -maxdepth 1 -type f | sort
-          python3 - <<'PY'
-          import pathlib, shutil
-          from PIL import Image
-          source=pathlib.Path('evidence')
-          target=pathlib.Path('review')
-          gallery=[p for p in source.glob('es-portfolio-*.png') if p.stem.split('-')[-1] in ('1440','390','375','1280')]
-          case=[p for p in source.glob('es-portfolio-the-legacy-group-dfw-*.png')]
-          slides=[p for p in source.glob('editorial-es-the-legacy-group-dfw-*.png')]
-          assert gallery and case, (gallery,case)
-          for p in gallery+case+slides:
-              im=Image.open(p).convert('RGB'); im.thumbnail((1300,6000)); im.save(target/(p.stem+'.jpg'),quality=85)
-          for p in source.glob('*.json'): shutil.copy2(p,target/p.name)
-          PY
+          cp evidence/es-portfolio-1440.png evidence/es-portfolio-375.png review/
+          cp evidence/es-portfolio-the-legacy-group-dfw-1440.png evidence/es-portfolio-the-legacy-group-dfw-375.png review/
+          du -sh review
+
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-visual-subset
