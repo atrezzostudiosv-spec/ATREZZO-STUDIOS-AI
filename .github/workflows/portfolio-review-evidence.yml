@@ -1,0 +1,40 @@
+name: ATREZZO — Portfolio preview evidence subset
+on:
+  push:
+    branches: ['release/atrezzo-commercial-dec28']
+    paths: ['.github/workflows/portfolio-review-evidence.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52164068282
+          name: commercial-candidate-evidence
+          path: evidence
+      - run: |
+          mkdir -p review
+          find evidence -maxdepth 1 -type f | sort
+          python3 - <<'PY'
+          import pathlib, shutil
+          from PIL import Image
+          source=pathlib.Path('evidence')
+          target=pathlib.Path('review')
+          gallery=[p for p in source.glob('es-portfolio-*.png') if p.stem.split('-')[-1] in ('1440','390','375','1280')]
+          case=[p for p in source.glob('es-portfolio-the-legacy-group-dfw-*.png')]
+          slides=[p for p in source.glob('editorial-es-the-legacy-group-dfw-*.png')]
+          assert gallery and case, (gallery,case)
+          for p in gallery+case+slides:
+              im=Image.open(p).convert('RGB'); im.thumbnail((1300,6000)); im.save(target/(p.stem+'.jpg'),quality=85)
+          for p in source.glob('*.json'): shutil.copy2(p,target/p.name)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-visual-subset
+          path: review
+          retention-days: 7
