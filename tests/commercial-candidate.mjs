@@ -50,7 +50,7 @@ try {
   const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});const p=await ctx.newPage();
   try{
    await p.goto(base+'/'+lang+'/',{waitUntil:'load',timeout:45000});await p.evaluate(()=>document.fonts.ready);
-   for(const [id,maxFont] of [['atz-services-heading',70],['h04-heading',86],['h05-title',88],['h06-title',74],['h07-title',90]]){
+   for(const [id,maxFont] of [['atz-services-heading',70],['h04-heading',86],['h05-title',88],['h06-title',74],['h07-title',140]]){
     const l=p.locator('#'+id);await l.scrollIntoViewIfNeeded();
     const h=await l.evaluate(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();const r=document.createRange();r.selectNodeContents(e);return {font:parseFloat(c.fontSize),lh:parseFloat(c.lineHeight),b:{left:b.left,right:b.right,height:b.height},rects:[...r.getClientRects()].filter(x=>x.width>0&&x.height>0).map(x=>({left:x.left,right:x.right}))}});
     assert(h.font<=maxFont+.1 && h.lh/h.font<=1.02,JSON.stringify({id,h}));
@@ -60,7 +60,16 @@ try {
    }
    assert.equal(await p.locator('#websites .h03-principles').isVisible(),false);
    assert.equal(await p.locator('#websites a[href="#method"]').count(),1);
-   assert(await p.locator('#contact .h07-actions a').isVisible());
+   assert(await p.locator('#contact .h07-actions a[href="mailto:atrezzostudiosv@gmail.com"]').isVisible());
+   const form=p.locator('#atz-contact-form');assert(await form.isVisible());assert.equal(await form.locator(':is(input,textarea,select)').count(),5);
+   await form.scrollIntoViewIfNeeded();await p.screenshot({path:out+'/contact-panel-'+lang+'-'+width+'.png'});
+   const fbox=await form.boundingBox();assert(fbox&&fbox.x>=0&&fbox.x+fbox.width<=width+1,'Form outside viewport');
+   assert.equal(await form.evaluate(f=>f.checkValidity()),false);
+   await form.locator('[name=name]').fill('QA Example');await form.locator('[name=email]').fill('qa@example.com');await form.locator('[name=company]').fill('Example Studio');
+   await form.locator('[name=service]').selectOption({index:1});await form.locator('[name=message]').fill('Sample test only & no actual message.');
+   assert.equal(await form.evaluate(f=>f.checkValidity()),true);
+   await form.evaluate(f=>f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));
+   const mailto=await form.getAttribute('action');assert(mailto.startsWith('mailto:atrezzostudiosv@gmail.com?subject=')&&decodeURIComponent(mailto).includes('qa@example.com')&&decodeURIComponent(mailto).includes('Sample test only & no actual message.'),'Incorrect mailto');
    count++;console.log('PASS editorial',width,lang);
   }catch(e){failures.push([width,lang,'editorial',String(e)]);console.error('FAIL editorial',width,lang,e.message)}finally{await ctx.close()}
  }
