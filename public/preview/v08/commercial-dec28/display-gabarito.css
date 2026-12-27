@@ -125,3 +125,52 @@
  #site-main #websites .h03-card h3{font-size:clamp(27px,6.8vw,36px)}
  #site-main #contact.h07-threshold{min-height:clamp(510px,81svh,740px);padding-block:68px}
 }
+
+
+/* Final contact panel: a single, useful closing section instead of two CTAs.
+   Solid brand purple, the existing motion retained as a quiet line field. */
+#site-main #contact.h07-contact-panel{
+ background:#7436f5;color:#fff;min-height:0;
+ padding:clamp(54px,7vw,105px) var(--gutter) clamp(58px,7vw,105px);
+ display:block;overflow:hidden;
+}
+#site-main #contact.h07-contact-panel .h07-space{background:none;opacity:.10;mask-image:none;z-index:0}
+#site-main #contact.h07-contact-panel .h07-plane{background:transparent;box-shadow:none;border-color:#fff8}
+#site-main #contact.h07-contact-panel .h07-center-light,#site-main #contact.h07-contact-panel .h07-index{display:none}
+#site-main #contact.h07-contact-panel .h07-copy{
+ width:min(100%,1440px);margin-inline:auto;display:grid;grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr);
+ align-items:start;justify-items:stretch;text-align:left;gap:clamp(30px,5vw,76px)
+}
+#site-main #contact.h07-contact-panel .h07-heading{grid-column:1/-1}
+#site-main #contact.h07-contact-panel .eyebrow{display:block;color:#fff;margin:0 0 12px;opacity:.84}
+#site-main #contact.h07-contact-panel #h07-title{font-size:clamp(58px,9vw,140px);line-height:.96!important;max-width:100%;margin:0;color:#fff;text-wrap:pretty;letter-spacing:-.035em!important}
+#site-main #contact.h07-contact-panel .h07-description{color:white;max-width:25ch;font-size:clamp(19px,2.1vw,30px);line-height:1.35;font-weight:600;margin:0 0 34px}
+#site-main #contact.h07-contact-panel .h07-actions{display:block}
+#site-main #contact.h07-contact-panel .h07-email-link{color:#fff;font-family:"Gabarito","Inter",sans-serif;font-weight:700;font-size:clamp(20px,2.6vw,36px);line-height:1.2;overflow-wrap:anywhere;display:inline;text-underline-offset:7px;text-decoration-thickness:1px}
+#site-main #contact.h07-contact-panel .h07-email-link:focus-visible{outline:2px solid #fff;outline-offset:6px}
+#site-main #contact.h07-contact-panel .h07-contact-form{
+ box-sizing:border-box;min-width:0;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;
+ background:#f5f5fa;color:#090812;padding:clamp(22px,3vw,42px);border-radius:20px;
+}
+#site-main #contact.h07-contact-panel .h07-contact-form label{display:grid;gap:8px;min-width:0;font:600 13px/1.35 var(--atz-body-font);color:#403a4b}
+#site-main #contact.h07-contact-panel .h07-contact-form :is(input,textarea,select){
+ box-sizing:border-box;width:100%;min-width:0;max-width:100%;border:0;border-bottom:1px solid #8e879e;border-radius:0;padding:9px 0 11px;background:transparent;
+ color:#090812;font:400 16px/1.45 var(--atz-body-font);
+}
+#site-main #contact.h07-contact-panel .h07-contact-form :is(input,textarea,select):focus{outline:2px solid #7436f5;outline-offset:3px}
+#site-main #contact.h07-contact-panel .h07-contact-form textarea{min-height:96px;resize:vertical}
+#site-main #contact.h07-contact-panel .h07-form-wide{grid-column:1/-1}
+#site-main #contact.h07-contact-panel .h07-form-end{grid-column:1/-1;display:grid;justify-items:start;gap:12px}
+#site-main #contact.h07-contact-panel .h07-form-end button{font:600 15px/1.35 var(--atz-body-font);color:#fff;background:#7436f5;border:0;border-radius:999px;cursor:pointer;min-height:48px;padding:12px 23px;display:inline-flex;align-items:center;gap:10px}
+#site-main #contact.h07-contact-panel .h07-form-end button:hover{background:#5d25d4}
+#site-main #contact.h07-contact-panel .h07-form-end button:focus-visible{outline:2px solid #090812;outline-offset:4px}
+#site-main #contact.h07-contact-panel .h07-form-note{font:400 12px/1.5 var(--atz-body-font);color:#514a61;margin:0;max-width:55ch}
+body.h07-continuous>#footer.h07-footer{background:#050509}
+@media(max-width:767px){
+ #site-main #contact.h07-contact-panel{padding-block:46px 54px}
+ #site-main #contact.h07-contact-panel .h07-copy{grid-template-columns:1fr;gap:26px}
+ #site-main #contact.h07-contact-panel #h07-title{font-size:clamp(49px,12vw,80px);line-height:.96!important;letter-spacing:-.025em!important}
+ #site-main #contact.h07-contact-panel .h07-description{font-size:20px;margin-bottom:18px}
+ #site-main #contact.h07-contact-panel .h07-contact-form{grid-template-columns:1fr;gap:18px;padding:24px 20px}
+}
+@media(prefers-reduced-motion:reduce){#site-main #contact.h07-contact-panel .h07-space{display:none}}
