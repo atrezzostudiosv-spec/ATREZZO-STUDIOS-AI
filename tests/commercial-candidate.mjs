@@ -28,5 +28,19 @@ try {
   const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});const p=await ctx.newPage(),bad=[],errors=[];p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)bad.push(`${r.status()} ${r.url()}`)});
   try{await p.goto(base+'/'+lang+'/',{waitUntil:'load',timeout:45000});await p.waitForTimeout(1500);await p.locator('#keyfacts-section').scrollIntoViewIfNeeded();await p.waitForTimeout(500);await p.screenshot({path:`${out}/${lang}-home-motion.png`});assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);count++;console.log('PASS',lang,'normal motion');}catch(e){failures.push([lang,'normal motion',String(e),bad,errors]);console.error('FAIL',lang,e.message,bad,errors)}finally{await ctx.close()}
  }
+
+ // Regression from Rafael's screenshot: all five navigation links fit at wide/short/mobile viewports.
+ for(const [width,height] of [[2048,1039],[1440,850],[1280,600],[1024,520],[768,650],[375,667],[390,844]]) for(const lang of ['es','en']) for(const slug of ['',lang==='es'?'portfolio/':'work/']){
+  const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});const p=await ctx.newPage();
+  try{
+   await p.goto(base+'/'+lang+'/'+slug,{waitUntil:'load',timeout:45000});await p.evaluate(()=>document.fonts.ready);
+   const button=p.locator('[data-azn1-menu-trigger]');await button.click();
+   await p.waitForFunction(()=>document.querySelector('[data-azn1-menu]').classList.contains('is-open'));
+   const state=await p.evaluate(()=>{const panel=document.querySelector('.atz-nav-dialog-left'),rows=[...panel.querySelectorAll('[data-azn1-menu-link]')];return {count:rows.length,height:innerHeight,panelScroll:panel.scrollHeight-panel.clientHeight,rows:rows.map(a=>{const r=a.getBoundingClientRect(),t=a.querySelector('strong').getBoundingClientRect();return {text:a.textContent,top:r.top,bottom:r.bottom,left:r.left,right:r.right,textRight:t.right,textBottom:t.bottom}})}});
+   assert.equal(state.count,5);assert(state.rows.every(r=>r.top>=-1&&r.bottom<=height+1&&r.left>=-1&&r.right<=width+1&&r.textBottom<=r.bottom+1&&r.textRight<=r.right+1),JSON.stringify(state));
+   await p.screenshot({path:out+'/menu-'+lang+'-'+(slug?'interior':'home')+'-'+width+'x'+height+'.png'});
+   await p.keyboard.press('Escape');assert.equal(await button.getAttribute('aria-expanded'),'false');count++;console.log('PASS menu',width,height,lang,slug||'home');
+  }catch(e){failures.push([width,height,lang,slug,'menu',String(e)]);console.error('FAIL menu',width,height,lang,slug,e.message)}finally{await ctx.close()}
+ }
 }finally{await browser.close()}
 console.log(JSON.stringify({passed:count,failures})); if(failures.length)process.exitCode=1;
