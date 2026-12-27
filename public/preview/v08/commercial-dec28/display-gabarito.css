@@ -57,3 +57,25 @@
 @media(max-height:400px){
   #private-nav .atz-nav-dialog-left{justify-content:flex-start;gap:12px}
 }
+
+/* Approved commercial accent: use the same solid purple as the Selected Work dot. Text only. */
+#site-main { --atz-commercial-accent:#7436f5; --atz-luminous-fallback:#7436f5; --atz-luminous-glow:none; }
+#site-main :is(.atz-luminous,.luminous,.h07-accent),
+#site-main :is(.atz-luminous,.luminous,.h07-accent) :is(.am-char,.ty-unit),
+#site-main #websites #atz-services-heading .am-word:last-child,
+#site-main #websites #atz-services-heading .am-word:last-child .am-char,
+#site-main #studio #h06-title .am-word:nth-of-type(n+4),
+#site-main #studio #h06-title .am-word:nth-of-type(n+4) .am-char,
+#site-main #websites .h03-card h3:not(:has(.ty-unit)),
+#site-main #websites .h03-card h3 .ty-word:nth-of-type(n+2),
+#site-main #websites .h03-card h3 .ty-word:nth-of-type(n+2) .ty-unit {
+ color:var(--atz-commercial-accent)!important;
+ background-image:none!important;
+ background-clip:border-box!important;
+ -webkit-background-clip:border-box!important;
+ -webkit-text-fill-color:var(--atz-commercial-accent)!important;
+ text-shadow:none!important;
+}
+@media(forced-colors:active){
+ #site-main {--atz-commercial-accent:CanvasText}
+}
