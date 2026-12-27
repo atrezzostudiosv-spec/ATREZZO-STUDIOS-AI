@@ -31,3 +31,6 @@ Estado: EN VALIDACIÓN. El componente se registra como recurso externo solicitad
 
 ### Revisión visual 26/12 — ajustes de cierre H02 / tipografía
 El propietario elimina el handoff redundante entre H02 y H03. H02 conserva la escena Selected Work y su salida en curva, sin corte vertical del stage; únicamente se reserva espacio para que la tarjeta girada termine de abandonar el área antes de H03. El contenido de H03 no cambia. Titulares conservan Gabarito y pesos; tracking menos cerrado y glifos individuales del reveal sin tracking negativo ni recorte de pintura. Fallback WebKit/móvil/reduced/noJS intacto. Aceptación: salida verificable en tres posiciones, título H06 legible y sin overflow en rutas existentes, sin añadir escenas.
+
+## 2026-12-27 — Candidata comercial independiente
+Objetivo lunes 28/12: mejorar claridad del contenido y captación, conservar Gabarito/Selected Work y motores de movimiento. Portfolio único con casos TLG, Print Dept. y PES (colaboración visual, web en desarrollo); los conceptos se separan. Servicios Shopify y mantenimiento con alcance separado, Express sin cambios de precio ni plazos. Contacto por correo directo real, sin formulario deshabilitado ni simulación de envío. El generador de paquete de revisión normaliza las rutas al dominio; noindex, legales pendientes y despliegue público sin cambios. Ver COMMERCIAL-RELEASE-DEC28.md.

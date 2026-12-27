@@ -1,0 +1,31 @@
+name: ATREZZO — Portfolio preview evidence subset
+on:
+  push:
+    branches: ['release/atrezzo-commercial-dec28']
+    paths: ['.github/workflows/portfolio-review-evidence.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52164068282
+          name: commercial-candidate-evidence
+          path: evidence
+      - run: |
+          mkdir -p review
+          find evidence -maxdepth 1 -type f | sort
+          cp evidence/es-portfolio-1440.png evidence/es-portfolio-375.png review/
+          cp evidence/es-portfolio-the-legacy-group-dfw-1440.png evidence/es-portfolio-the-legacy-group-dfw-375.png review/
+          du -sh review
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-visual-subset
+          path: review
+          retention-days: 7

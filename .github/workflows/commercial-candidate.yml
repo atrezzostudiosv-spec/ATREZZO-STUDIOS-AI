@@ -1,0 +1,34 @@
+name: ATREZZO — Commercial candidate review
+on:
+  push:
+    branches: ['release/atrezzo-commercial-dec28']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build domain-root review (no deploy)
+        run: python3 scripts/build-commercial-candidate.py "$RUNNER_TEMP/atz-review"
+      - name: Install Chromium test environment
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test full bilingual candidate
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/atz-review" > "$RUNNER_TEMP/http.log" 2>&1 &
+          sleep 1
+          QA_OUTPUT="$RUNNER_TEMP/atz-evidence" node tests/commercial-candidate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: commercial-candidate-evidence
+          path: ${{ runner.temp }}/atz-evidence
+          if-no-files-found: warn
+          retention-days: 7
