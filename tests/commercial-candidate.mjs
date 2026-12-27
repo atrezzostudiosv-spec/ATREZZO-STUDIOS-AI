@@ -1,0 +1,31 @@
+import {createRequire} from 'node:module'; const {chromium}=createRequire(import.meta.url)('playwright');
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const base=process.env.QA_BASE||'http://127.0.0.1:8765';
+const out=process.env.QA_OUTPUT||'/tmp/atrezzo-commercial-qa';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+let count=0; const failures=[];
+try {
+ for(const width of [375,768,1440]) for(const [lang,pages] of [['es',['','diseno-web','web-express','portfolio','estudio','contacto','aviso-legal','privacidad']],['en',['','websites','express-websites','work','studio','contact','legal','privacy']]]){
+  const ctx=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+  for(const slug of pages){
+   const path=`/${lang}/${slug?slug+'/':''}`; const p=await ctx.newPage();const errors=[];const bad=[];
+   p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)bad.push(`${r.status()} ${r.url()}`)});
+   try{
+    const r=await p.goto(base+path,{waitUntil:'load',timeout:45000});assert.equal(r.status(),200);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(100);
+    const state=await p.evaluate(()=>({lang:document.documentElement.lang,overflow:document.documentElement.scrollWidth>innerWidth+3,headings:document.querySelectorAll('h1').length,links:[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(x=>x.startsWith('/ATREZZO-STUDIOS-AI/public/')||x.startsWith('#')&&x.length>1&&!document.getElementById(x.slice(1))),images:[...document.querySelectorAll('main img')].filter(x=>x.loading!=='lazy'&&(!x.complete||!x.naturalWidth)).map(x=>x.src)}));
+    assert.equal(state.lang,lang);assert(!state.overflow,`overflow ${JSON.stringify(state)}`);assert(state.headings>=1);assert.deepEqual(state.links,[]);assert.deepEqual(state.images,[]);assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);
+    if(slug===pages[3]){for(const id of ['the-legacy-group-dfw','print-dept-usa','premium-energy-solutions']){const el=p.locator('#'+id);assert.equal(await el.count(),1);await el.locator('img').evaluate(async img=>{await img.decode()}); assert(await el.locator('details').evaluate(d=>d.open));}}
+    if(slug===pages[5]){assert.equal(await p.locator('form').count(),0);assert.equal(await p.locator('main a[href^="mailto:atrezzostudiosv@gmail.com?subject="]').count(),1);assert(await p.locator('main a[href^="mailto:atrezzostudiosv@gmail.com?subject="]').isVisible());}
+    if(slug===''||slug===pages[3]||slug===pages[5])await p.screenshot({path:`${out}/${lang}-${slug||'home'}-${width}.png`,fullPage:slug!==''});
+    count++;console.log('PASS',width,path);
+   }catch(e){failures.push([width,path,String(e),bad,errors]);console.error('FAIL',width,path,e.message,bad,errors)}finally{await p.close()}
+  }await ctx.close();
+ }
+ for(const lang of ['es','en']){
+  const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'});const p=await ctx.newPage(),bad=[],errors=[];p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)bad.push(`${r.status()} ${r.url()}`)});
+  try{await p.goto(base+'/'+lang+'/',{waitUntil:'load',timeout:45000});await p.waitForTimeout(1500);await p.locator('#keyfacts-section').scrollIntoViewIfNeeded();await p.waitForTimeout(500);await p.screenshot({path:`${out}/${lang}-home-motion.png`});assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);count++;console.log('PASS',lang,'normal motion');}catch(e){failures.push([lang,'normal motion',String(e),bad,errors]);console.error('FAIL',lang,e.message,bad,errors)}finally{await ctx.close()}
+ }
+}finally{await browser.close()}
+console.log(JSON.stringify({passed:count,failures})); if(failures.length)process.exitCode=1;
