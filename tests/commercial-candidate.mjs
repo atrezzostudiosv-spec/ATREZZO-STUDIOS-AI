@@ -44,5 +44,25 @@ try {
    await p.keyboard.press('Escape');assert.equal(await button.getAttribute('aria-expanded'),'false');count++;console.log('PASS menu',width,height,lang,slug||'home');
   }catch(e){failures.push([width,height,lang,slug,'menu',String(e)]);console.error('FAIL menu',width,height,lang,slug,e.message)}finally{await ctx.close()}
  }
+
+ // Editorial hierarchy: the five home headings must stay compact and fully readable.
+ for(const [width,height] of [[2048,1039],[1440,850],[768,850],[375,667]]) for(const lang of ['es','en']){
+  const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});const p=await ctx.newPage();
+  try{
+   await p.goto(base+'/'+lang+'/',{waitUntil:'load',timeout:45000});await p.evaluate(()=>document.fonts.ready);
+   for(const [id,maxFont] of [['atz-services-heading',70],['h04-heading',86],['h05-title',88],['h06-title',74],['h07-title',90]]){
+    const l=p.locator('#'+id);await l.scrollIntoViewIfNeeded();
+    const h=await l.evaluate(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();const r=document.createRange();r.selectNodeContents(e);return {font:parseFloat(c.fontSize),lh:parseFloat(c.lineHeight),b:{left:b.left,right:b.right,height:b.height},rects:[...r.getClientRects()].filter(x=>x.width>0&&x.height>0).map(x=>({left:x.left,right:x.right}))}});
+    assert(h.font<=maxFont+.1 && h.lh/h.font<=1.02,JSON.stringify({id,h}));
+    assert(h.rects.every(x=>x.left>=-1&&x.right<=width+1),JSON.stringify({id,h}));
+    assert(h.b.height<=h.lh*(width>=1440?2.5:4.5)+3,JSON.stringify({id,h}));
+    await p.screenshot({path:out+'/editorial-'+lang+'-'+id+'-'+width+'.png'});
+   }
+   assert.equal(await p.locator('#websites .h03-principles').isVisible(),false);
+   assert.equal(await p.locator('#websites a[href="#method"]').count(),1);
+   assert(await p.locator('#contact .h07-actions a').isVisible());
+   count++;console.log('PASS editorial',width,lang);
+  }catch(e){failures.push([width,lang,'editorial',String(e)]);console.error('FAIL editorial',width,lang,e.message)}finally{await ctx.close()}
+ }
 }finally{await browser.close()}
 console.log(JSON.stringify({passed:count,failures})); if(failures.length)process.exitCode=1;
