@@ -22,3 +22,38 @@
 #hero-section .hero-caption .hero-contact-direct:focus-visible{outline:2px solid #aa79ff;outline-offset:4px}
 
 @media (min-width:768px){#hero-section .hero-caption{max-width:320px}#hero-section .hero-caption p{margin-top:6px}#hero-section .hero-caption .hero-contact-direct{margin-top:4px}}
+
+/* Fit the five-item commercial menu to the actual viewport height; preserve its split-screen visual. */
+#private-nav .atz-nav-dialog {
+  grid-template-rows:minmax(0,1fr);
+  height:100vh;
+  height:100dvh;
+  overflow:hidden;
+}
+#private-nav .atz-nav-dialog-left {
+  box-sizing:border-box;
+  min-height:0;
+  max-height:100vh;
+  max-height:100dvh;
+  padding-block:clamp(14px,4dvh,42px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#private-nav .atz-nav-dialog-left > *{flex-shrink:0}
+#private-nav .atz-nav-dialog-links {margin-block:clamp(10px,2.4dvh,22px)}
+#private-nav .atz-nav-dialog-links a {padding-block:clamp(7px,1.35dvh,15px);gap:clamp(8px,2vw,25px)}
+#private-nav .atz-nav-dialog-links strong {
+  min-width:0;
+  font-size:clamp(24px,min(4.65vw,7.4dvh),68px);
+  line-height:1.04;
+  overflow-wrap:anywhere;
+}
+#private-nav .atz-nav-dialog-links small{flex-shrink:0}
+@media(max-width:760px){
+  #private-nav .atz-nav-dialog-left{padding-inline:24px}
+  #private-nav .atz-nav-dialog-links strong{font-size:clamp(24px,min(8vw,6.7dvh),50px)}
+}
+@media(max-height:400px){
+  #private-nav .atz-nav-dialog-left{justify-content:flex-start;gap:12px}
+}
