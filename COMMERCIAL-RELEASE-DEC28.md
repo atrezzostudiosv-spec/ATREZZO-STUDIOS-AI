@@ -10,6 +10,7 @@ Base: `caa7b9c472e6723aab466953d84eae4ac3c8fca7`, revisión del diseño del 26/1
 - Generador de paquete para `atrezzostudios.com` con `/es/` y `/en/`, rutas internas normalizadas, recursos originales y licencias conservados, sin publicar pruebas históricas. `noindex` se mantiene en toda la candidata hasta que el dueño apruebe los datos legales y publicación.
 
 ## Comprobaciones
+- Primera prueba CI: 50/50 casos Chromium correctos. Capturas revisadas: se ajusta la retícula a tres casos de cliente en escritorio, el bloque de próximos pasos y el CTA visible de portada. La segunda prueba verifica estos ajustes.
 - 17 HTML (incluida raíz), 712 referencias internas y recursos: cero enlaces/archivos/fragmentos ausentes en análisis estático del build.
 - CI en rama independiente para verificar navegación y renderizado Chromium, móvil/tablet/escritorio, casos y contacto. Revisar resultados antes de aprobar publicación. El equipo actual no tiene binario Chromium y la descarga de Playwright está bloqueada, no se declara revisión visual local.
 
