@@ -1,6 +1,5 @@
 (()=>{
  const root=document.documentElement;
- if(new URLSearchParams(location.search).get("dot-preview")!=="1")return;
  const chat=document.querySelector('#dot-chat'),launcher=document.querySelector('#dot-launch'),panel=document.querySelector('#dot-panel');
  const historyBox=document.querySelector('#dot-chat-history'),body=document.querySelector('#dot-chat-body'),suggestions=document.querySelector('#dot-suggestions');
  const form=document.querySelector('#dot-chat-form'),input=document.querySelector('#dot-chat-input'),submit=document.querySelector('#dot-send'),status=document.querySelector('#dot-chat-status');
