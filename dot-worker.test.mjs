@@ -15,3 +15,20 @@ test('rejects oversized payload, honeypot, foreign origin and non-POST',async()=
 test('quota and unavailable service fail honestly',async()=>{const e=env();e.DOT_RATE.limit=async()=>({success:false});assert.equal((await worker.fetch(request(),e)).status,429);const e2=env();e2.DOT_AI.run=async()=>{throw new Error('quota');};assert.equal((await worker.fetch(request(),e2)).status,503);assert.equal((await worker.fetch(request(),{})).status,503);});
 test('does not relay markup, arbitrary links and unapproved prices',async()=>{for(const answer of ['Visit https://bad.example','<script>alert(1)</script>','Your shop costs $50.','The price is 500 USD.']){const r=await worker.fetch(request(),env(answer));assert.match((await r.json()).reply,/exact quote/);}});
 test('allows published starting price without making a quote',async()=>{const r=await worker.fetch(request(),env('A simple one-page site starts at $300 USD. The studio will confirm the scope.'));assert.match((await r.json()).reply,/\$300/);});
+test('recognizes ATREZZO link instead of treating it as a new prospect website',async()=>{
+ const initial=calls;
+ const messages=[{role:'user',content:'Quiero renovar mi web.'},{role:'assistant',content:'¿Tienes actualmente una página web activa que podamos revisar?'},{role:'user',content:'si https://atrezzostudios.com/'}];
+ const r=await worker.fetch(request({...valid,language:'es',messages}),env());
+ assert.equal(r.status,200);assert.match((await r.json()).reply,/nuestra propia web/);assert.equal(calls,initial);
+});
+test('receives external website naturally without pretending it was inspected',async()=>{
+ const initial=calls;
+ const r=await worker.fetch(request({...valid,language:'es',messages:[{role:'user',content:'sí https://example.com/'}]}),env());
+ const answer=(await r.json()).reply;assert.match(answer,/gracias por compartir tu web/);assert.doesNotMatch(answer,/no puedo navegar/i);assert.equal(calls,initial);
+});
+test('recognizes portfolio reference and keeps known goals',async()=>{
+ const r=await worker.fetch(request({...valid,language:'en',messages:[{role:'user',content:'https://printdeptusa.com/'}]}),env());
+ assert.match((await r.json()).reply,/our portfolio/);
+ const r2=await worker.fetch(request({...valid,language:'es',messages:[{role:'user',content:'Quiero captar alumnos y conseguir más consultas.'},{role:'assistant',content:'¿Tienes una web?'},{role:'user',content:'https://example.com/'}]}),env());
+ assert.match((await r2.json()).reply,/Ya tenemos tu objetivo/);
+});
