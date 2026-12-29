@@ -33,3 +33,7 @@ https://www.atrezzostudios.com/index.html
   ! X-Robots-Tag
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+
+# Allow approved landing assets while retaining noindex for non-page resources.
+/assets/landing-r05/*
+  ! Content-Security-Policy
