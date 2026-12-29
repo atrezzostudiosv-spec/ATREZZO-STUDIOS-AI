@@ -52,3 +52,42 @@ html.journey-docked .journey-orb{visibility:hidden}
 .contact__form .btn:disabled{opacity:.6;cursor:wait;transform:none}
 .contact__status[data-state="error"]{color:#9e2635!important}
 .contact__status[data-state="success"]{color:#246448!important}
+
+/* ATREZZO Dot: the same luminous, upright character across the existing route. */
+.atz-dot{
+  position:relative; isolation:isolate; container-type:inline-size;
+  background:
+    radial-gradient(ellipse at 28% 12%,rgba(139,76,255,.96),transparent 40%),
+    radial-gradient(ellipse at 93% 89%,rgba(124,57,255,.91),transparent 38%),
+    radial-gradient(circle at 50% 49%,#17102c 0%,#20123c 54%,#38206a 77%,#6836be 93%,#9264fb 100%);
+  box-shadow:none;
+}
+.atz-dot::before{
+  content:""; position:absolute; inset:-17%; z-index:-1; border-radius:50%;
+  background:radial-gradient(circle closest-side,transparent 65%,rgba(143,76,255,.17) 73%,rgba(145,76,255,.30) 76%,rgba(122,51,255,.12) 87%,transparent 100%);
+  opacity:.86; pointer-events:none;
+}
+.atz-dot::after{
+  content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+  box-shadow:inset 0 0 0 .45cqw rgba(215,182,255,.6),inset 0 0 1.1cqw #d9b8ff,inset 0 0 5cqw #9459ff,0 0 2.8cqw rgba(151,88,255,.68);
+}
+.dot-face{
+  position:absolute; left:var(--dot-face-x,27%); top:var(--dot-face-y,47%);
+  transform:translate(-50%,-50%); display:flex; align-items:center;
+  justify-content:space-between; width:18%; height:10.5%; z-index:1;
+  transition:left .22s ease-out,top .22s ease-out;
+}
+.dot-eye{
+  display:block; width:25%; height:100%; border-radius:999px;
+  background:#fff6ff; box-shadow:0 0 1.3cqw #f7c7ff,0 0 3.4cqw rgba(245,164,255,.65);
+  transform-origin:center;
+}
+#footer .footer__aperture{overflow:visible;background:transparent}
+#footer .footer__tint{border-radius:50%;pointer-events:none}
+#footer .footer__img.atz-dot{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .atz-dot::before{animation:atz-dot-breathe 4.8s ease-in-out infinite}
+ .atz-dot .dot-eye{animation:atz-dot-blink 6.4s ease-in-out infinite}
+}
+@keyframes atz-dot-breathe{0%,100%{opacity:.68;transform:scale(.99)}50%{opacity:1;transform:scale(1.035)}}
+@keyframes atz-dot-blink{0%,32%,36%,72%,76%,100%{transform:scaleY(1)}34%,74%{transform:scaleY(.13)}}

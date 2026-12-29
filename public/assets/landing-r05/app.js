@@ -4,6 +4,7 @@
   const items = [...document.querySelectorAll('.reveal')];
   let observer = null;
   let frame = 0;
+  let previousDot = null;
   const orb = document.querySelector('.hero-orb-mover');
   const travelling = document.querySelector('.journey-orb');
   const hero = document.querySelector('.hero');
@@ -17,6 +18,7 @@
   function updateOrb() {
     frame = 0;
     if (reduced.matches || !travelling) {
+      previousDot = null;
       root.classList.remove('journey-active','journey-docked');
       return;
     }
@@ -71,6 +73,17 @@
     travelling.style.width=size+'px';
     travelling.style.height=size+'px';
     travelling.style.transform='translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0)';
+    // Eyes lead in the direction of travel, then gently settle towards the copy.
+    // The face stays on the surface; neither pointer nor scroll targets change.
+    const dx=previousDot?x-previousDot.x:0;
+    const dy=previousDot?y-previousDot.y:0;
+    const strength=clamp(Math.hypot(dx,dy)/24);
+    const lookX=lerp(49,clamp(50+dx*1.1,28,72),strength);
+    const lookY=lerp(47,clamp(49+dy*.8,32,63),strength);
+    const settle=1-smooth(clamp(depart/.55));
+    travelling.style.setProperty('--dot-face-x',lerp(lerp(lookX,27,settle),27,arrival)+'%');
+    travelling.style.setProperty('--dot-face-y',lerp(lookY,47,Math.max(settle,arrival))+'%');
+    previousDot={x,y};
   }
   function queueOrb() { if (!frame) frame = requestAnimationFrame(updateOrb); }
   function setup() {
