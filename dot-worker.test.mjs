@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker from './contact-worker.mjs';
 let calls=0;
 function env(reply='I can help with a website redesign. What is your goal?'){
- return {DOT_AI:{run:async(model,options)=>{calls++;assert.equal(model,'@cf/google/gemma-4-26b-a4b-it');assert.equal(options.messages[0].role,'system');assert.equal(options.max_completion_tokens,160);assert.equal(options.store,false);return {choices:[{message:{content:reply}}]};}},DOT_RATE:{limit:async()=>({success:true})},DOT_GLOBAL_RATE:{limit:async()=>({success:true})}};
+ return {DOT_AI:{run:async(model,options)=>{calls++;assert.equal(model,'@cf/google/gemma-4-26b-a4b-it');assert.equal(options.messages[0].role,'system');assert.equal(options.max_completion_tokens,300);assert.equal(options.chat_template_kwargs.enable_thinking,false);assert.equal(options.store,false);return {choices:[{message:{content:reply}}]};}},DOT_RATE:{limit:async()=>({success:true})},DOT_GLOBAL_RATE:{limit:async()=>({success:true})}};
 }
 const valid={messages:[{role:'user',content:'I need a new website for my business.'}],language:'en',website_confirm:''};
 const request=(data=valid,headers={},method='POST',host='https://atrezzostudios.com')=>new Request(host+'/api/dot',{method,headers:{'origin':host,'content-type':'application/json','cf-connecting-ip':'203.0.113.1',...headers},...(method==='POST'?{body:JSON.stringify(data)}:{})});

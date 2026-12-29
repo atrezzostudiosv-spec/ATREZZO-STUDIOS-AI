@@ -56,7 +56,8 @@ export async function handleDot(request, env){
  try{
   if(!(await env.DOT_RATE.limit({key:'dot:'+ip})).success||!(await env.DOT_GLOBAL_RATE.limit({key:'dot'})).success)return reply(429,{ok:false,error:'limit'});
   const system=BRIEF+' The UI selected language is '+(data.language==='es'?'Spanish':'English')+'. Answer in that language, unless the visitor clearly uses the other one.';
-  const result=await env.DOT_AI.run(MODEL,{messages:[{role:'system',content:system},...data.messages],max_completion_tokens:160,temperature:.25,stream:false,store:false});
-  return reply(200,{ok:true,reply:cleanReply(result,data.language)});
+  const result=await env.DOT_AI.run(MODEL,{messages:[{role:'system',content:system},...data.messages],max_completion_tokens:300,chat_template_kwargs:{enable_thinking:false},temperature:.25,stream:false,store:false});
+  const answer=cleanReply(result,data.language);
+  return reply(200,{ok:true,reply:answer,mode:answer===fallback(data.language)?'guide':'ai'});
  }catch{return reply(503,{ok:false,error:'unavailable'});}
 }
