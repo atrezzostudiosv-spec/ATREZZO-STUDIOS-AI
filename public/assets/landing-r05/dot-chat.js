@@ -68,23 +68,23 @@
  const answers={
   en:{
    contact:'Of course. Use the “Contact us / Get a quote” button below to tell us about your project. We’ll review your request and get back to you by email.',
-   price:'Our year-end offer starts at $300 USD total for a straightforward business website of up to 5 pages. Your first design proposal is ready in 24 hours once we’ve agreed on the project and are ready to start. Online stores and custom features are quoted separately. Request your quote below.',
+   price:'Our year-end promotion starts at $300 USD total for a professional business website of up to 5 pages. The first design proposal is ready in 24 hours once we’ve agreed on the project and are ready to start. Larger websites, online stores and custom projects are quoted separately. Request your quote below.',
    time:'The first design proposal is ready in 24 hours once we’ve agreed on the project and are ready to start. The final website is reviewed with you before launch. Tell us about your project below.',
    store:'We design and improve online stores, including Shopify. E-commerce is quoted separately depending on what you need. Use the contact button below and tell us about your products.',
    redesign:'We can refresh your current website, improving its appearance, mobile experience and clarity. Share your website and what you want to improve in the form below.',
-   newsite:'We build professional, mobile-friendly websites for small businesses. Our offer starts at $300 USD total for up to 5 pages. Tell us about your business in the contact form below.',
-   services:'We design new websites, redesign existing websites and develop online stores. Tell us what your business needs; we’ll help you choose the right starting point.',
+   newsite:'We design professional, mobile-friendly websites, from simple business sites to larger custom projects and online stores. Our year-end promotion starts at $300 USD total for a website of up to 5 pages. Larger websites and custom projects are quoted separately. Tell us about your project below.',
+   services:'We design new websites, redesign existing websites and develop online stores, from straightforward business sites to larger custom projects. Tell us what your business needs; we’ll help you choose the right starting point.',
    thanks:'You’re welcome! If you’d like to discuss your website with our team, use the contact button below.',
    fallback:'Thanks for telling us about your project. Our team can help you with the details and a tailored quote. Use the contact button below; your project notes can be carried to the form.'
   },
   es:{
    contact:'Claro. Pulsa «Contactar / Solicitar presupuesto» abajo y cuéntanos qué necesitas. Revisaremos tu solicitud y te responderemos por correo.',
-   price:'Nuestra oferta parte de $300 USD en total por una web profesional sencilla de hasta 5 páginas. La primera propuesta de diseño estará lista en 24 horas una vez acordado el proyecto y listos para empezar. Las tiendas online y funciones especiales se cotizan aparte. Solicita tu presupuesto abajo.',
+   price:'Nuestra promoción de fin de año parte de $300 USD en total por una web profesional de hasta 5 páginas. La primera propuesta de diseño estará lista en 24 horas una vez acordado el proyecto y listos para empezar. Las webs de mayor alcance, tiendas online y proyectos a medida se cotizan aparte. Solicita tu presupuesto abajo.',
    time:'La primera propuesta de diseño estará lista en 24 horas una vez acordado el proyecto y listos para empezar. Revisamos la web final contigo antes de publicarla. Cuéntanos tu proyecto abajo.',
    store:'Diseñamos y mejoramos tiendas online, también en Shopify. El comercio electrónico se cotiza aparte según lo que necesites. Pulsa el botón de contacto y cuéntanos sobre tus productos.',
    redesign:'Podemos renovar tu web actual, mejorar su aspecto, la experiencia móvil y la claridad. Comparte en el formulario tu web y qué te gustaría mejorar.',
-   newsite:'Creamos webs profesionales adaptadas al móvil para pequeños negocios. Nuestra oferta parte de $300 USD en total por hasta 5 páginas. Cuéntanos sobre tu negocio en el formulario de contacto.',
-   services:'Diseñamos nuevas webs, renovamos webs existentes y desarrollamos tiendas online. Cuéntanos qué necesita tu negocio y te ayudaremos a encontrar el punto de partida adecuado.',
+   newsite:'Diseñamos webs profesionales adaptadas al móvil, desde sitios sencillos hasta proyectos a medida y tiendas online. Nuestra promoción de fin de año parte de $300 USD en total por una web de hasta 5 páginas. Los proyectos de mayor alcance se cotizan aparte. Cuéntanos sobre tu proyecto en el formulario de contacto.',
+   services:'Diseñamos nuevas webs, renovamos webs existentes y desarrollamos tiendas online, desde sitios sencillos hasta proyectos de mayor alcance y a medida. Cuéntanos qué necesita tu negocio y te ayudaremos a encontrar el punto de partida adecuado.',
    thanks:'¡Con mucho gusto! Si quieres hablar sobre tu web con nuestro equipo, utiliza el botón de contacto abajo.',
    fallback:'Gracias por contarnos sobre tu proyecto. Nuestro equipo puede ayudarte con los detalles y un presupuesto personalizado. Pulsa el botón de contacto: puedes llevar tus notas al formulario.'
   }
