@@ -1,3 +1,4 @@
+import { handleDot } from './dot-worker.mjs';
 const DESTINATION = 'atrezzostudiosv@gmail.com';
 const TOPICS = new Set(['A new website','Website redesign','Online store','Something else']);
 const MAX_BYTES = 16384;
@@ -55,6 +56,7 @@ function normalize(data){
 export default {
   async fetch(request,env){
     const u=new URL(request.url);
+    if(u.pathname === '/api/dot') return handleDot(request,env);
     if(u.pathname !== '/api/contact') return env.ASSETS.fetch(request);
     if(request.method!=='POST') return reply(405,'Method not allowed.');
     if(request.headers.get('origin')!==u.origin || (request.headers.has('sec-fetch-site') && request.headers.get('sec-fetch-site')!=='same-origin')) return reply(403,'Request not allowed.');

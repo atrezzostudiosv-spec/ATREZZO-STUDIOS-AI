@@ -6,7 +6,8 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/contact"
+      "/api/contact",
+      "/api/dot"
     ]
   },
   "send_email": [
@@ -34,6 +35,25 @@
         "limit": 25,
         "period": 60
       }
+    },
+    {
+      "name": "DOT_RATE",
+      "namespace_id": "2941202603",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    },
+    {
+      "name": "DOT_GLOBAL_RATE",
+      "namespace_id": "2941202604",
+      "simple": {
+        "limit": 35,
+        "period": 60
+      }
     }
-  ]
+  ],
+  "ai": {
+    "binding": "DOT_AI"
+  }
 }
