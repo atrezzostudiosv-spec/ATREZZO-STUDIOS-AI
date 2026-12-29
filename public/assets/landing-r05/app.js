@@ -4,7 +4,10 @@
   const items = [...document.querySelectorAll('.reveal')];
   let observer = null;
   let frame = 0;
-  let previousDot = null;
+  let renderedDot = null;
+  let previousFrame = 0;
+  let pointer = null;
+  const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
   const orb = document.querySelector('.hero-orb-mover');
   const travelling = document.querySelector('.journey-orb');
   const hero = document.querySelector('.hero');
@@ -15,10 +18,16 @@
   const clamp = (x, a=0, b=1) => Math.min(b, Math.max(a, x));
   const smooth = x => { x=clamp(x); return x*x*(3-2*x); };
   const lerp = (a,b,t) => a+(b-a)*t;
-  function updateOrb() {
+  function updateOrb(now=performance.now()) {
     frame = 0;
     if (reduced.matches || !travelling) {
-      previousDot = null;
+      renderedDot = null;
+      previousFrame = 0;
+      pointer = null;
+      for(const dot of [travelling,destination]){
+        dot?.style.removeProperty('--dot-face-x');
+        dot?.style.removeProperty('--dot-face-y');
+      }
       root.classList.remove('journey-active','journey-docked');
       return;
     }
@@ -29,27 +38,27 @@
     // The safe side gutter is a continuous route between section entrances.
     const gutter = Math.max(12,(w-document.querySelector('.hero-stage').offsetWidth)/2);
     const edgeX=w-gutter/2;
-    const edgeSize=clamp(gutter-10,12,48);
+    const edgeSize=clamp(gutter-10,12,42);
     const centreY=top+(h-top)*.52;
     const scroll=window.scrollY;
-    let x=edgeX, y=centreY + Math.sin(scroll / Math.max(200,h*.45))*(h-top)*.16, size=edgeSize;
+    let x=edgeX, y=centreY + Math.sin(scroll / Math.max(200,h*.45))*(h-top)*.075, size=edgeSize;
     // At each section's clear upper margin the sphere arcs in, grows, then returns
     // to the safe track. Its entire journey is driven reversibly by scroll.
     for(const scene of scenes){
       const b=scene.getBoundingClientRect();
       const p=parseFloat(getComputedStyle(scene).paddingTop)||0;
       const ay=b.top+p*.43;
-      const desired=clamp(p*.62,edgeSize,mobile?47:72);
+      const desired=clamp(p*.49,edgeSize,mobile?35:56);
       const margin=Math.max(desired/2+6,10);
       if(ay<top+margin || ay>h-margin) continue;
       const weight=smooth((ay-top-margin)/Math.max(30,p*.7))*smooth((h-margin-ay)/Math.max(70,h*.22));
       if(weight<=0) continue;
-      x=lerp(x,w-Math.max(gutter+desired*.67,w*.12),weight);
+      x=lerp(x,w-Math.max(gutter+desired*.58,w*.085),weight);
       y=lerp(y,ay,weight);
       size=lerp(size,desired,weight);
     }
     // Preserve the approved hero composition before moving to the side.
-    const depart=smooth(clamp(-heroBox.top/Math.max(180,heroBox.height*.62)));
+    const depart=smooth(clamp(-heroBox.top/Math.max(180,heroBox.height*.70)));
     if(depart<1){
       x=lerp(begin.left+begin.width/2,x,depart);
       y=lerp(begin.top+begin.height/2,y,depart);
@@ -67,23 +76,52 @@
       y=lerp(y,targetY,arrival);
       size=lerp(size,db.width,arrival);
     }
-    const docked=arrival>=.995;
+    // A damped visual position follows the scroll-derived geometry instead of
+    // jumping directly to every scroll event. Snap the exact endpoints once
+    // settled, so the hero and footer retain their original alignment.
+    const dt=previousFrame?clamp(now-previousFrame,8,140):16;
+    previousFrame=now;
+    const target={x,y,size};
+    const last=renderedDot;
+    const alreadyDocked=root.classList.contains('journey-docked') && arrival>=.995;
+    if(!last || alreadyDocked) renderedDot={...target};
+    else {
+      const distance=Math.hypot(x-last.x,y-last.y,size-last.size);
+      const blend=1-Math.exp(-dt/(distance>180?44:86));
+      renderedDot={
+        x:lerp(last.x,x,blend), y:lerp(last.y,y,blend),
+        size:lerp(last.size,size,blend)
+      };
+      if(distance<.55) renderedDot={...target};
+    }
+    const current=renderedDot;
+    const remaining=Math.hypot(x-current.x,y-current.y,size-current.size);
+    const docked=arrival>=.995 && (alreadyDocked || remaining<1.6);
     root.classList.add('journey-active');
     root.classList.toggle('journey-docked',docked);
-    travelling.style.width=size+'px';
-    travelling.style.height=size+'px';
-    travelling.style.transform='translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0)';
-    // Eyes lead in the direction of travel, then gently settle towards the copy.
-    // The face stays on the surface; neither pointer nor scroll targets change.
-    const dx=previousDot?x-previousDot.x:0;
-    const dy=previousDot?y-previousDot.y:0;
-    const strength=clamp(Math.hypot(dx,dy)/24);
-    const lookX=lerp(49,clamp(50+dx*1.1,28,72),strength);
-    const lookY=lerp(47,clamp(49+dy*.8,32,63),strength);
-    const settle=1-smooth(clamp(depart/.55));
-    travelling.style.setProperty('--dot-face-x',lerp(lerp(lookX,27,settle),27,arrival)+'%');
-    travelling.style.setProperty('--dot-face-y',lerp(lookY,47,Math.max(settle,arrival))+'%');
-    previousDot={x,y};
+    travelling.style.width=current.size+'px';
+    travelling.style.height=current.size+'px';
+    travelling.style.transform='translate3d('+(current.x-current.size/2)+'px,'+(current.y-current.size/2)+'px,0)';
+
+    // Both eyes look towards the actual pointer, limited to a natural area of
+    // the face. Touch and keyboard retain the gentle, original resting gaze.
+    const home=1-smooth(clamp(depart/.55));
+    let lookX=lerp(49,27,Math.max(home,arrival)), lookY=47;
+    if(pointer && finePointer.matches){
+      const vx=pointer.x-current.x, vy=pointer.y-current.y;
+      const length=Math.hypot(vx,vy);
+      const reach=Math.tanh(length/Math.max(28,current.size*.6));
+      if(length>0){
+        lookX=50+25*vx/length*reach;
+        lookY=48+19*vy/length*reach;
+      }
+    }
+    travelling.style.setProperty('--dot-face-x',lookX.toFixed(2)+'%');
+    travelling.style.setProperty('--dot-face-y',lookY.toFixed(2)+'%');
+    destination.style.setProperty('--dot-face-x',lookX.toFixed(2)+'%');
+    destination.style.setProperty('--dot-face-y',lookY.toFixed(2)+'%');
+    if(remaining>=.55)queueOrb();
+    else previousFrame=0;
   }
   function queueOrb() { if (!frame) frame = requestAnimationFrame(updateOrb); }
   function setup() {
@@ -107,7 +145,16 @@
   }
   setup();
   window.addEventListener('scroll',queueOrb,{passive:true});
-  window.addEventListener('resize',queueOrb,{passive:true});
+  window.addEventListener('resize',()=>{renderedDot=null;queueOrb();},{passive:true});
+  window.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse' || !finePointer.matches || reduced.matches)return;
+    pointer={x:event.clientX,y:event.clientY};
+    queueOrb();
+  },{passive:true});
+  function restGaze(){pointer=null;queueOrb();}
+  document.addEventListener('pointerleave',restGaze,{passive:true});
+  window.addEventListener('blur',restGaze);
+  if(finePointer.addEventListener)finePointer.addEventListener('change',restGaze);
   if (reduced.addEventListener) reduced.addEventListener('change',setup);
 
   const form=document.querySelector('#project-form');
