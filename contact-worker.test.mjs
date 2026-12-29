@@ -35,3 +35,10 @@ test('native browser form submits with HTML confirmation',async()=>{const {env,s
 test('native form error is HTML with no reflected input',async()=>{const {env,sent}=createEnv();const r=await worker.fetch(formRequest(new URLSearchParams({...valid,email:'<script>bad</script>'}).toString()),env);assert.equal(r.status,400);assert.doesNotMatch(await r.text(),/<script>bad/);assert.equal(sent.length,0);});
 test('native form rejects duplicated keys',async()=>{const {env,sent}=createEnv();const r=await worker.fetch(formRequest(new URLSearchParams(valid).toString()+'&email=other%40example.com'),env);assert.equal(r.status,400);assert.equal(sent.length,0);});
 test('native form retains send failure and does not show success',async()=>{const {env}=createEnv();env.CONTACT_EMAIL={send:async()=>({})};const r=await worker.fetch(formRequest(),env);assert.equal(r.status,502);assert.doesNotMatch(await r.text(),/Your enquiry has been sent/);});
+test('Spanish native confirmation and errors return to Spanish landing',async()=>{
+ const {env,sent}=createEnv();const headers={'content-type':'application/x-www-form-urlencoded','sec-fetch-site':'same-origin','referer':origin+'/es/'};
+ const r=await worker.fetch(request(new URLSearchParams(valid).toString(),headers),env);
+ assert.equal(r.status,200);const html=await r.text();assert.match(html,/<html lang="es">/);assert.match(html,/Tu consulta se ha enviado/);assert.match(html,/href="\/es\/#contact"/);assert.equal(sent[0].to,'atrezzostudiosv@gmail.com');assert.equal(sent[0].replyTo,valid.email);
+ const failed=await worker.fetch(request(new URLSearchParams({...valid,email:'invalid'}).toString(),headers),env);
+ assert.equal(failed.status,400);assert.match(await failed.text(),/No pudimos enviar tu consulta/);
+});

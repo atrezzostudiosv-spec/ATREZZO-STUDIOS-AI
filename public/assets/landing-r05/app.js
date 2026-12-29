@@ -157,6 +157,7 @@
   if(finePointer.addEventListener)finePointer.addEventListener('change',restGaze);
   if (reduced.addEventListener) reduced.addEventListener('change',setup);
 
+  const local=(en,es)=>root.lang.toLowerCase().startsWith('es')?es:en;
   const form=document.querySelector('#project-form');
   const status=form.querySelector('.contact__status');
   const submit=form.querySelector('button[type="submit"]');
@@ -168,11 +169,11 @@
     e.preventDefault();
     if(submit.disabled)return;
     if(location.protocol==='file:'){
-      report('The direct contact service runs on the published website. For now, please use our email link.','error');
+      report(local('The direct contact service runs on the published website. For now, please use our email link.','El servicio de contacto funciona en la web publicada. Por ahora, utiliza nuestro enlace de correo.'),'error');
       return;
     }
     submit.disabled=true;
-    report('Sending your enquiry…','pending');
+    report(local('Sending your enquiry…','Enviando tu consulta…'),'pending');
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),15000);
     try{
@@ -184,9 +185,9 @@
       const result=await response.json();
       if(!response.ok||result.ok!==true)throw new Error('send failed');
       form.reset();
-      report('Thank you. Your enquiry has been sent. We’ll be in touch soon.','success');
+      report(local('Thank you. Your enquiry has been sent. We’ll be in touch soon.','Gracias. Tu consulta se ha enviado. Nos pondremos en contacto contigo pronto.'),'success');
     }catch(error){
-      report('We couldn’t send your enquiry. Please try again or email us directly.','error');
+      report(local('We couldn’t send your enquiry. Please try again or email us directly.','No pudimos enviar tu consulta. Inténtalo otra vez o escríbenos directamente.'),'error');
     }finally{
       clearTimeout(timer);
       submit.disabled=false;
