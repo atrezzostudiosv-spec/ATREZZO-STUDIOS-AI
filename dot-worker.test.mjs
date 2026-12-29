@@ -14,7 +14,7 @@ test('does not send personal data to model',async()=>{const initial=calls;for(co
 test('rejects oversized payload, honeypot, foreign origin and non-POST',async()=>{assert.equal((await worker.fetch(request({...valid,messages:[{role:'user',content:'x'.repeat(9000)}]}),env())).status,413);assert.equal((await worker.fetch(request({...valid,website_confirm:'bot'}),env())).status,400);assert.equal((await worker.fetch(request(valid,{},'POST','https://other.example'),env())).status,403);assert.equal((await worker.fetch(request(valid,{},'GET'),env())).status,405);});
 test('quota and unavailable service fail honestly',async()=>{const e=env();e.DOT_RATE.limit=async()=>({success:false});assert.equal((await worker.fetch(request(),e)).status,429);const e2=env();e2.DOT_AI.run=async()=>{throw new Error('quota');};assert.equal((await worker.fetch(request(),e2)).status,503);assert.equal((await worker.fetch(request(),{})).status,503);});
 test('does not relay markup, arbitrary links and unapproved prices',async()=>{for(const answer of ['Visit https://bad.example','<script>alert(1)</script>','Your shop costs $50.','The price is 500 USD.']){const r=await worker.fetch(request(),env(answer));assert.match((await r.json()).reply,/exact quote/);}});
-test('allows published starting price without making a quote',async()=>{const r=await worker.fetch(request(),env('A simple one-page site starts at $300 USD. The studio will confirm the scope.'));assert.match((await r.json()).reply,/\$300/);});
+test('allows published starting price without making a quote',async()=>{const r=await worker.fetch(request(),env('A simple business website of up to 5 pages starts at $300 USD. The studio will confirm the scope.'));assert.match((await r.json()).reply,/\$300/);});
 test('recognizes ATREZZO link instead of treating it as a new prospect website',async()=>{
  const initial=calls;
  const messages=[{role:'user',content:'Quiero renovar mi web.'},{role:'assistant',content:'¿Tienes actualmente una página web activa que podamos revisar?'},{role:'user',content:'si https://atrezzostudios.com/'}];
@@ -31,4 +31,12 @@ test('recognizes portfolio reference and keeps known goals',async()=>{
  assert.match((await r.json()).reply,/our portfolio/);
  const r2=await worker.fetch(request({...valid,language:'es',messages:[{role:'user',content:'Quiero captar alumnos y conseguir más consultas.'},{role:'assistant',content:'¿Tienes una web?'},{role:'user',content:'https://example.com/'}]}),env());
  assert.match((await r2.json()).reply,/Ya tenemos tu objetivo/);
+});
+
+test('year-end offer includes up to five pages, not only a landing page',async()=>{
+ const initial=calls;
+ const r=await worker.fetch(request({...valid,language:'es',messages:[{role:'user',content:'¿La oferta de $300 es solo para una página?'}]}),env());
+ const answer=(await r.json()).reply;assert.match(answer,/hasta 5 páginas desde \$300 USD en total/);assert.match(answer,/tiendas online y funciones especiales se cotizan aparte/);assert.equal(calls,initial);
+ const r2=await worker.fetch(request({...valid,language:'en',messages:[{role:'user',content:'Can I get 5 pages for $300?'}]}),env());
+ assert.match((await r2.json()).reply,/up to 5 pages, starting at \$300 USD total/);
 });
