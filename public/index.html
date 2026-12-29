@@ -9,6 +9,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="ATREZZO Studios | Websites for small businesses"><meta property="og:description" content="New websites, redesigns and online stores. Professional one-page websites from $300 USD."><meta property="og:url" content="https://atrezzostudios.com/"><meta property="og:image" content="https://atrezzostudios.com/assets/brand-social.webp"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d0c11">
 <link rel="icon" href="/assets/landing-r05/favicon.png"><link rel="preload" href="/assets/landing-r05/gabarito.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/landing-r05/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/landing-r05/onda.css"><link rel="stylesheet" href="/assets/landing-r05/style.css">
+<link rel="stylesheet" href="/assets/landing-r05/dot-chat.css">
 </head>
 <body class="m-text">
 <a class="skip" href="#main">Skip to content</a>
@@ -121,4 +122,17 @@
 </footer>
 <div class="journey-orb" aria-hidden="true"><div class="sphere journey-orb__surface atz-dot"><span class="dot-face"><span class="dot-eye"></span><span class="dot-eye"></span></span></div></div>
 <script src="/assets/landing-r05/app.js"></script>
+<div class="dot-chat" id="dot-chat" hidden>
+<button class="dot-launch" id="dot-launch" type="button" aria-controls="dot-panel" aria-expanded="false"><span class="dot-launch-light" aria-hidden="true"></span><span id="dot-launch-label">Ask Dot</span></button>
+<section class="dot-panel" id="dot-panel" role="dialog" aria-modal="false" aria-labelledby="dot-panel-title" hidden>
+<header class="dot-panel-head"><div class="sphere atz-dot dot-chat-avatar" aria-hidden="true"><span class="dot-face"><span class="dot-eye"></span><span class="dot-eye"></span></span></div><div><h2 id="dot-panel-title">Dot</h2><p id="dot-panel-subtitle">ATREZZO AI assistant</p></div><div class="dot-language" aria-label="Language"><button type="button" data-dot-lang="en" aria-pressed="true">EN</button><button type="button" data-dot-lang="es" aria-pressed="false">ES</button></div><button type="button" class="dot-close" aria-label="Close chat" id="dot-close">×</button></header>
+<div class="dot-chat-body" id="dot-chat-body"><div class="dot-chat-history" id="dot-chat-history" role="log" aria-live="polite" aria-label="Conversation"></div>
+<div class="dot-suggestions" id="dot-suggestions"></div></div>
+<div class="dot-chat-bottom"><p id="dot-chat-notice" class="dot-chat-notice">AI chat processed through Cloudflare. Please don’t enter personal, financial or sensitive information.</p>
+<form id="dot-chat-form"><label class="dot-sr-only" id="dot-chat-label" for="dot-chat-input">Your message</label><textarea id="dot-chat-input" rows="2" maxlength="500" required placeholder="Ask a question about your website…"></textarea><div aria-hidden="true" class="dot-chat-trap"><input id="dot-chat-trap" tabindex="-1" autocomplete="off"></div><button id="dot-send" type="submit">Send</button></form>
+<button class="dot-quote" id="dot-quote" type="button">Request a quote</button>
+<p class="dot-chat-status" id="dot-chat-status" role="status" aria-live="polite"></p></div>
+</section>
+</div>
+<script src="/assets/landing-r05/dot-chat.js"></script>
 </body></html>

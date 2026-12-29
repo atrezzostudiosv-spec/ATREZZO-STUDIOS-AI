@@ -1,0 +1,49 @@
+/* A self-contained, opt-in assistant; never opens automatically. */
+.dot-chat[hidden],.dot-panel[hidden]{display:none!important}
+.dot-chat{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:45;font:400 15px/1.5 var(--font-2),system-ui;color:#fff}
+.dot-launch{display:flex;align-items:center;gap:10px;justify-content:center;min-height:48px;padding:0 19px;border:1px solid #a68aff75;border-radius:999px;background:#1f1437;color:#fff;box-shadow:0 8px 26px #15092260;font-weight:650;cursor:pointer}
+.dot-launch-light{width:12px;height:12px;border-radius:50%;background:#cbb6ff;box-shadow:0 0 11px #9655ff}
+.dot-chat.is-open .dot-launch{visibility:hidden}
+.dot-panel{position:absolute;right:0;bottom:0;width:min(375px,calc(100vw - 32px));height:min(555px,calc(100dvh - 38px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #9777df60;background:#13111b;border-radius:23px;box-shadow:0 24px 70px #08051390}
+.dot-panel-head{display:flex;align-items:center;gap:10px;padding:16px;background:linear-gradient(115deg,#231741,#16121e 85%);border-bottom:1px solid #fff1;flex:none}
+.dot-chat-avatar{width:40px;height:40px;flex:none}
+.dot-panel-head h2{font:700 22px/1.05 var(--font-1),system-ui;margin:0;color:#fff}
+.dot-panel-head p{font-size:11px;color:#c7badf;margin:3px 0 0;white-space:nowrap}
+.dot-language{margin-left:auto;display:flex;gap:2px;border-radius:8px;background:#ffffff0b;padding:2px}
+.dot-language button,.dot-close{border:0;background:transparent;color:#cabedc;cursor:pointer}
+.dot-language button{border-radius:6px;padding:5px 6px;font-size:12px;font-weight:650}
+.dot-language button[aria-pressed=true]{background:#6040a6;color:#fff}
+.dot-close{font-size:28px;line-height:1;width:32px;height:36px;border-radius:8px}
+.dot-close:hover{background:#ffffff15}
+.dot-chat-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px}
+.dot-chat-history{display:flex;flex-direction:column;gap:12px}
+.dot-bubble{white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%;padding:11px 13px;border-radius:15px;line-height:1.45;font-size:14px}
+.dot-bubble.assistant{background:#282333;color:#f5f2fa;border-bottom-left-radius:5px;align-self:flex-start}
+.dot-bubble.user{background:#6338cf;color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.dot-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.dot-suggestions:empty{display:none}
+.dot-suggestions button{font-size:12px;padding:7px 12px;border:1px solid #9877e476;border-radius:999px;cursor:pointer;background:transparent;color:#f2eaff}
+.dot-suggestions button:hover{background:#6040a6}
+.dot-chat-bottom{padding:10px 15px 14px;flex:none;border-top:1px solid #fff1}
+.dot-chat-notice{margin:0 0 9px;font-size:11px;line-height:1.35;color:#b8adca}
+#dot-chat-form{display:flex;gap:8px;align-items:center}
+#dot-chat-input{flex:1;min-width:0;resize:none;background:#211b2c;color:white;border:1px solid #6c578c80;border-radius:12px;padding:10px 11px;font:inherit;font-size:14px;line-height:1.3}
+#dot-chat-input::placeholder{color:#b0a7bc}
+#dot-send{min-height:42px;border:0;border-radius:12px;font:inherit;font-weight:650;background:#6c3cff;color:#fff;padding:0 14px;cursor:pointer}
+#dot-send:disabled{opacity:.5;cursor:wait}
+.dot-quote{border:0;background:transparent;color:#cbb6ff;padding:8px 0 0;font-size:13px;font-weight:650;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.dot-panel :focus-visible,.dot-launch:focus-visible{outline:2px solid #bca4ff;outline-offset:3px}
+.dot-chat-status{font-size:12px;margin:6px 0 0;color:#cbb6ff;min-height:0}
+.dot-chat-status:empty{display:none}
+.dot-chat-trap,.dot-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.dot-chat-enabled .journey-orb,.dot-chat-enabled .hero-orb,.dot-chat-enabled #footer .footer__img.atz-dot{pointer-events:auto;cursor:pointer}
+@media(max-width:500px){
+ .dot-chat{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
+ .dot-panel{width:calc(100vw - 24px);height:min(555px,calc(100dvh - 24px));border-radius:19px}
+ #dot-chat-input{font-size:16px}
+}
+/* Opening the conversation docks the original character in the chat header;
+   closing returns it to its current scroll position. */
+html.dot-chat-open .journey-orb,html.dot-chat-open .hero-orb-mover,html.dot-chat-open #footer .footer__aperture{visibility:hidden!important}
+.dot-chat.dot-in-flight .dot-chat-avatar{visibility:hidden}
+.dot-chat-fly{position:fixed;z-index:60;pointer-events:none;transform-origin:center;border-radius:50%;aspect-ratio:1}
