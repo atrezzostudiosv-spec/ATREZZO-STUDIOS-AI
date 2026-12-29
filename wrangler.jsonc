@@ -1,5 +1,39 @@
 {
   "name": "atrezzo-studios",
   "compatibility_date": "2026-11-16",
-  "assets": { "directory": "./public" }
+  "main": "./contact-worker.mjs",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/contact"
+    ]
+  },
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL",
+      "destination_address": "atrezzostudiosv@gmail.com"
+    }
+  ],
+  "vars": {
+    "CONTACT_FROM": "enquiries@atrezzostudiosv.workers.dev"
+  },
+  "ratelimits": [
+    {
+      "name": "CONTACT_RATE",
+      "namespace_id": "2941202601",
+      "simple": {
+        "limit": 4,
+        "period": 60
+      }
+    },
+    {
+      "name": "CONTACT_GLOBAL_RATE",
+      "namespace_id": "2941202602",
+      "simple": {
+        "limit": 25,
+        "period": 60
+      }
+    }
+  ]
 }
